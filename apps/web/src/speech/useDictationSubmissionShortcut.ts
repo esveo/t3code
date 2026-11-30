@@ -1,7 +1,11 @@
 import { useEffect, useRef, type RefObject } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
-import { shouldRedirectInputToComposer } from "../components/chat/composerFocusRedirect";
+import {
+  eventPathContainsSelector,
+  shouldRedirectInputToComposer,
+  TYPE_TO_FOCUS_INTERACTIVE_SELECTOR,
+} from "../components/chat/composerFocusRedirect";
 
 function isFrozenComposerTarget(target: Element, form: HTMLFormElement | null) {
   return (
@@ -29,6 +33,7 @@ export function useDictationSubmissionShortcut(input: {
       if (event.defaultPrevented || isCommandPaletteOpen()) return;
       const target = event.target;
       if (!(target instanceof Element)) return;
+      if (eventPathContainsSelector(event, TYPE_TO_FOCUS_INTERACTIVE_SELECTOR)) return;
       if (
         target !== document.body &&
         target !== document.documentElement &&
