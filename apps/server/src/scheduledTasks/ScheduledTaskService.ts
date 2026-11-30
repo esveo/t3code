@@ -1062,7 +1062,7 @@ export const layer = Layer.effect(
             ThreadId.make(active.threadId),
           ).pipe(Effect.orElseSucceed(() => null));
           if (occurrence !== null) {
-            yield* rescheduleMissedRunAt(
+            yield* rescheduleMissedRun(
               active,
               startedAt,
               "previous occurrence still queued",
@@ -1319,7 +1319,7 @@ export const layer = Layer.effect(
       );
     });
 
-    const rescheduleMissedRunAt = Effect.fn("ScheduledTaskService.rescheduleMissedRun")(function* (
+    const rescheduleMissedRun = Effect.fn("ScheduledTaskService.rescheduleMissedRun")(function* (
       task: ScheduledTask,
       now: DateTime.DateTime,
       reason = "missed",
@@ -1358,12 +1358,6 @@ export const layer = Layer.effect(
       );
       if (updated.length > 0) yield* notifyChanged;
     });
-    const rescheduleMissedRun = (
-      task: ScheduledTask,
-      runError: string,
-      reason: string,
-      now: DateTime.DateTime,
-    ) => rescheduleMissedRunAt(task, now, reason, runError);
 
     const runDueTasks = Effect.fn("ScheduledTaskService.runDueTasks", { attributes: routineSpan })(
       function* () {
@@ -1407,9 +1401,9 @@ export const layer = Layer.effect(
                   ? catchUpMissedRun(task, (scheduledTask) => runTask(scheduledTask, "scheduled"))
                   : rescheduleMissedRun(
                       task,
-                      "Missed a scheduled run because the server was not running at that time.",
-                      "missed",
                       now,
+                      "missed",
+                      "Missed a scheduled run because the server was not running at that time.",
                     )
                 : runTask(task, "scheduled"),
             ).pipe(

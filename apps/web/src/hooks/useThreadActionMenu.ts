@@ -397,10 +397,11 @@ export function useThreadActionMenu(input: {
       }
       const thread = readThreadShell(threadRef);
       if (!thread) return;
+      const { items } = menu;
       const clicked = await settlePromise(() =>
         forkParentActions
-          ? forkParentActions.showMenu(api, thread)(menu.items, position, source)
-          : api.contextMenu.show(menu.items, position, source),
+          ? forkParentActions.showMenu(api, thread)(items, position, source)
+          : api.contextMenu.show(items, position, source),
       );
       if (clicked._tag === "Failure" || clicked.value === null) return;
       if (clicked.value === "assign-parent" || clicked.value === "detach-parent") {

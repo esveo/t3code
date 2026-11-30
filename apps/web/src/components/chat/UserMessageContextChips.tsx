@@ -84,36 +84,37 @@ function UserMessageMentionChip(props: {
   return (
     <SharedTooltipTrigger
       render={
+        // oxfmt-ignore
         <ContextChip
-          {...nativeDrag}
-          kind={documentChipKindForFileName(props.record.path) ?? "mention"}
-          render={<button type="button" />}
-          aria-label={gt("Preview {name}", { name: props.record.path })}
-          data-markdown-copy={props.copyMarkdown}
-          onClick={() => {
-            if (ctx.threadRef)
-              useRightPanelStore.getState().openFile(ctx.threadRef, props.record.path);
-          }}
-          onContextMenu={(event) => {
-            event.preventDefault();
-            onFileContextMenu(
-              {
-                environmentId: ctx.activeThreadEnvironmentId,
-                filePath: props.record.path,
-                workspaceRoot: ctx.workspaceRoot,
-              },
-              event,
-            );
-          }}
-        >
-          <WorkspaceEntryIcon
-            path={props.record.path}
-            environmentId={ctx.activeThreadEnvironmentId}
-            cwd={ctx.workspaceRoot}
-            theme={ctx.resolvedTheme}
-          />
-          <ContextChipLabel>{props.record.label}</ContextChipLabel>
-        </ContextChip>
+            {...nativeDrag}
+            kind={documentChipKindForFileName(props.record.path) ?? "mention"}
+            render={<button type="button" />}
+            aria-label={gt("Preview {name}", { name: props.record.path })}
+            data-markdown-copy={props.copyMarkdown}
+            onClick={() => {
+              if (ctx.threadRef)
+                useRightPanelStore.getState().openFile(ctx.threadRef, props.record.path);
+            }}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              onFileContextMenu(
+                {
+                  environmentId: ctx.activeThreadEnvironmentId,
+                  filePath: props.record.path,
+                  workspaceRoot: ctx.workspaceRoot,
+                },
+                event,
+              );
+            }}
+          >
+            <WorkspaceEntryIcon
+              path={props.record.path}
+              environmentId={ctx.activeThreadEnvironmentId}
+              cwd={ctx.workspaceRoot}
+              theme={ctx.resolvedTheme}
+            />
+            <ContextChipLabel>{props.record.label}</ContextChipLabel>
+          </ContextChip>
       }
       label={
         <>
