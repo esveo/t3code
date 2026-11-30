@@ -3124,7 +3124,9 @@ export default function ChatView(props: ChatViewProps) {
         composerRef.current?.isModelPickerOpen() !== true &&
         shouldRedirectInputToComposer(event),
       insertText: (text, { bypassAutoAttachment }) => {
-        if (!composerRef.current?.pasteTextAtEnd(text, { bypassAutoAttachment })) {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData("text/plain", text);
+        if (!composerRef.current?.pasteTextAtEnd(clipboardData, { bypassAutoAttachment })) {
           composerRef.current?.insertTextAtEnd(text);
         }
       },

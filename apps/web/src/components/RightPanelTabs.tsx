@@ -177,7 +177,7 @@ export interface RightPanelTabsProps {
   onActivate: (surface: RightPanelSurface) => void;
   onRenameDevice?: (surfaceId: string, title: string) => void;
   onCloseSurface: (surface: RightPanelSurface) => void;
-  onCloseSelectedSurfaces: (surfaces: readonly RightPanelSurface[]) => void;
+  onCloseSelectedSurfaces?: (surfaces: readonly RightPanelSurface[]) => void;
   /** Moves a subagent, side chat or linked thread tab to the main screen. */
   onOpenInMainView?: (
     surface: Extract<RightPanelSurface, { kind: "thread" | "linked-thread" }>,
@@ -1418,7 +1418,8 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   useImperativeHandle(ref, () => ({
     closeSelectedTabs: () => {
       if (!hasSelection) return false;
-      props.onCloseSelectedSurfaces(selectedSurfaces);
+      if (props.onCloseSelectedSurfaces) props.onCloseSelectedSurfaces(selectedSurfaces);
+      else selectedSurfaces.forEach(props.onCloseSurface);
       return true;
     },
   }));
@@ -1721,7 +1722,8 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         props.onCloseSurface(surface);
         break;
       case "close-selected":
-        props.onCloseSelectedSurfaces(selectedSurfaces);
+        if (props.onCloseSelectedSurfaces) props.onCloseSelectedSurfaces(selectedSurfaces);
+        else selectedSurfaces.forEach(props.onCloseSurface);
         break;
       case "close-others":
         props.onCloseOtherSurfaces(surface);
