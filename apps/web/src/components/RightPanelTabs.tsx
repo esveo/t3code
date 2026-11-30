@@ -1320,11 +1320,13 @@ function RightPanelTab(
               onClick={(event) => onActivate(surface, event.shiftKey)}
             >
               <span className="truncate">{title}</span>
-              {surface.kind === "notes" && props.notesOpenCount > 0 ? (
-                <span className="ms-1 tabular-nums text-muted-foreground">
-                  {props.notesOpenCount}
-                </span>
-              ) : null}
+              <>
+                {surface.kind === "notes" && props.notesOpenCount > 0 ? (
+                  <span className="ms-1 tabular-nums text-muted-foreground">
+                    {props.notesOpenCount}
+                  </span>
+                ) : null}
+              </>
             </button>
           }
           label={

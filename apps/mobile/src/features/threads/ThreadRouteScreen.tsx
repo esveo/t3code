@@ -1152,12 +1152,14 @@ function ThreadRouteContent(
         onSubmitUserInput={requests.onSubmitUserInput}
         onDismissUserInput={requests.onDismissUserInput}
       />
-      <CoordinatorTabs
-        threadRef={{
-          environmentId: selectedThread.environmentId,
-          threadId: selectedThread.id,
-        }}
-      />
+      <>
+        <CoordinatorTabs
+          threadRef={{
+            environmentId: selectedThread.environmentId,
+            threadId: selectedThread.id,
+          }}
+        />
+      </>
     </>
   );
 }

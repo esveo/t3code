@@ -1062,7 +1062,7 @@ export const layer = Layer.effect(
             ThreadId.make(active.threadId),
           ).pipe(Effect.orElseSucceed(() => null));
           if (occurrence !== null) {
-            yield* rescheduleMissedRun(
+            yield* rescheduleMissedRunAt(
               active,
               startedAt,
               "previous occurrence still queued",
@@ -1319,7 +1319,7 @@ export const layer = Layer.effect(
       );
     });
 
-    const rescheduleMissedRun = Effect.fn("ScheduledTaskService.rescheduleMissedRun")(function* (
+    const rescheduleMissedRunAt = Effect.fn("ScheduledTaskService.rescheduleMissedRun")(function* (
       task: ScheduledTask,
       now: DateTime.DateTime,
       reason = "missed",
@@ -1358,6 +1358,12 @@ export const layer = Layer.effect(
       );
       if (updated.length > 0) yield* notifyChanged;
     });
+    const rescheduleMissedRun = (
+      task: ScheduledTask,
+      runError: string,
+      reason: string,
+      now: DateTime.DateTime,
+    ) => rescheduleMissedRunAt(task, now, reason, runError);
 
     const runDueTasks = Effect.fn("ScheduledTaskService.runDueTasks", { attributes: routineSpan })(
       function* () {
@@ -1393,15 +1399,17 @@ export const layer = Layer.effect(
         yield* Effect.forEach(
           due,
           ({ task, dueAt }) =>
-            Effect.suspend(() =>
+            Effect.suspend(
+              // oxfmt-ignore
+              () =>
               isMissedFixedTimeRun(task.schedule, dueAt, now)
                 ? catchesUpMissedRuns(task.schedule)
                   ? catchUpMissedRun(task, (scheduledTask) => runTask(scheduledTask, "scheduled"))
                   : rescheduleMissedRun(
                       task,
-                      now,
-                      "missed",
                       "Missed a scheduled run because the server was not running at that time.",
+                      "missed",
+                      now,
                     )
                 : runTask(task, "scheduled"),
             ).pipe(

@@ -570,7 +570,7 @@ export const make = Effect.gen(function* () {
     ) {
       return;
     }
-    const settings = yield* serverSettings.getSettings;
+    const settings = yield* readSettings;
     const entry: Types.Mutable<ProjectSettingsOverrides> = {
       ...settings.projectSettingsOverrides[projectId],
     };

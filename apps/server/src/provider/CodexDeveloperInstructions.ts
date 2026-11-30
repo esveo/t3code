@@ -12,7 +12,10 @@ import {
 /** Codex silently truncates additionalContext values over 1,000 tokens, counted as UTF-8 bytes / 4. */
 export const CODEX_ADDITIONAL_CONTEXT_VALUE_MAX_BYTES = 4_000;
 
-const T3_CODE_DEVICE_TOOL_INSTRUCTIONS = esveoAgentText(UPSTREAM_T3_CODE_DEVICE_TOOL_INSTRUCTIONS);
+// oxfmt-ignore
+const T3_CODE_DEVICE_TOOL_INSTRUCTIONS = esveoAgentText(
+  UPSTREAM_T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
+);
 
 export interface T3CodeToolAvailability {
   readonly browser: boolean;
