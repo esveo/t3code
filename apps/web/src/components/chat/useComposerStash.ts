@@ -790,7 +790,7 @@ export function useComposerStash(input: {
   // Capture phase while the composer is mounted, so Mod+S never reaches the browser's save
   // dialog even when a focused widget (the model picker search) stops the key.
   const embedded = use(BackgroundThreadContext);
-  const hiddenThread = use(HiddenThreadContext);
+  const backgroundThread = use(HiddenThreadContext);
   const isActivePane = useIsActiveChatPane();
   const readShortcutContext = useStableCallback(() => ({
     terminalOpen: Boolean(
@@ -802,7 +802,7 @@ export function useComposerStash(input: {
   }));
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers the capture-phase stash shortcut with the command registry while the composer is mounted
   useEffect(() => {
-    if (hiddenThread || !isActivePane) return;
+    if (backgroundThread || !isActivePane) return;
     return registerCommands(
       { "composer.stash": handleStashShortcut },
       {
@@ -812,7 +812,7 @@ export function useComposerStash(input: {
         when: (event) => isInSideChatPane(event.target) === embedded,
       },
     );
-  }, [embedded, hiddenThread, handleStashShortcut, isActivePane, readShortcutContext]);
+  }, [backgroundThread, embedded, handleStashShortcut, isActivePane, readShortcutContext]);
 
   return {
     stashQueue,

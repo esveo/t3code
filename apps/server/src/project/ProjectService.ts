@@ -5,6 +5,7 @@ import {
   ProjectId,
   type Project,
   type ProjectCreatePayload,
+  type ProjectSettingsOverrides,
   type ProjectTrackedFolder,
   type ProjectUpdatePayload,
   type ProjectSnapshot,
@@ -25,6 +26,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
+import type * as Types from "effect/Types";
 
 import { withCommandMetrics } from "../observability/Metrics.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
@@ -552,50 +554,45 @@ export const make = Effect.gen(function* () {
     return Option.isNone(row) ? Option.none() : Option.some(yield* hydrate(row.value));
   });
 
-  // Once project settings are folded, project defaults resolve from Settings only, where the app's editor saves them.
-  const saveProjectSettings = (
+  // Clients read these from the project's settings override; the row's copies apply only before settings fold.
+  const writeSettingsOverrides = Effect.fn("ProjectService.writeSettingsOverrides")(function* (
     projectId: ProjectId,
     input: Pick<
-      ProjectUpdateInput,
+      ProjectUpdatePayload,
       "scripts" | "defaultModelSelection" | "defaultThreadEnvMode" | "autoPull"
     >,
-  ) =>
-    input.scripts === undefined &&
-    input.defaultModelSelection === undefined &&
-    input.defaultThreadEnvMode === undefined &&
-    input.autoPull === undefined
-      ? Effect.void
-      : serverSettings.getSettings.pipe(
-          // A patch replaces the project's whole entry, so its other overrides are carried over.
-          Effect.flatMap(({ projectSettingsOverrides }) => {
-            const entry = {
-              ...projectSettingsOverrides[projectId],
-              ...(input.scripts === undefined ? {} : { defaultProjectScripts: input.scripts }),
-              ...(input.defaultModelSelection == null
-                ? {}
-                : { defaultModelSelection: input.defaultModelSelection }),
-              ...(input.defaultThreadEnvMode == null
-                ? {}
-                : { defaultThreadEnvMode: input.defaultThreadEnvMode }),
-              ...(input.autoPull === undefined ? {} : { defaultAutoPull: input.autoPull }),
-            };
-            // A cleared project default inherits the machine's setting again.
-            if (input.defaultModelSelection === null) delete entry.defaultModelSelection;
-            if (input.defaultThreadEnvMode === null) delete entry.defaultThreadEnvMode;
-            return serverSettings.updateSettings({
-              projectSettingsOverrides: { [projectId]: entry },
-            });
-          }),
-          Effect.asVoid,
-          Effect.mapError(
-            (cause) =>
-              new ProjectOperationError({
-                operation: "dispatch-project-command",
-                projectId,
-                cause,
-              }),
-          ),
-        );
+  ) {
+    if (
+      input.scripts === undefined &&
+      input.defaultModelSelection === undefined &&
+      input.defaultThreadEnvMode === undefined &&
+      input.autoPull === undefined
+    ) {
+      return;
+    }
+    const settings = yield* serverSettings.getSettings;
+    const entry: Types.Mutable<ProjectSettingsOverrides> = {
+      ...settings.projectSettingsOverrides[projectId],
+    };
+    if (input.scripts !== undefined) entry.defaultProjectScripts = input.scripts;
+    if (input.autoPull !== undefined) entry.defaultAutoPull = input.autoPull;
+    // A null project field meant "use the environment default", which is no override.
+    if (input.defaultModelSelection === null) delete entry.defaultModelSelection;
+    else if (input.defaultModelSelection !== undefined) {
+      entry.defaultModelSelection = input.defaultModelSelection;
+    }
+    if (input.defaultThreadEnvMode === null) delete entry.defaultThreadEnvMode;
+    else if (input.defaultThreadEnvMode !== undefined) {
+      entry.defaultThreadEnvMode = input.defaultThreadEnvMode;
+    }
+    yield* serverSettings
+      .updateSettings({ projectSettingsOverrides: { [projectId]: entry } })
+      .pipe(
+        Effect.mapError(
+          (cause) => new ProjectOperationError({ operation: "update-settings", projectId, cause }),
+        ),
+      );
+  });
 
   const create: ProjectService["Service"]["create"] = Effect.fn("ProjectService.create")(
     function* (input) {
@@ -622,7 +619,7 @@ export const make = Effect.gen(function* () {
           trackedFolders,
         },
         undefined,
-        saveProjectSettings(input.projectId, { scripts: input.scripts }),
+        writeSettingsOverrides(input.projectId, { scripts: input.scripts }),
       );
       yield* projectEnrichment.invalidate([workspaceRoot]);
       return yield* readCommitted(input.projectId);
@@ -706,7 +703,7 @@ export const make = Effect.gen(function* () {
           );
           return { ...command, trackedFolders };
         }),
-        saveProjectSettings(input.projectId, input),
+        writeSettingsOverrides(input.projectId, input),
       );
       if (workspaceRoot !== previousRoot || input.faviconPath !== undefined) {
         yield* projectEnrichment.invalidate([previousRoot, workspaceRoot]);
