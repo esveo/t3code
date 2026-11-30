@@ -376,6 +376,8 @@ describe("add surface launcher", () => {
         pullRequestAvailable={false}
         pullRequestsAvailable={false}
         deviceAvailable={false}
+        gitGraphAvailable={false}
+        agentStageAvailable={false}
         onAddSideChat={() => {}}
         sideChatAvailable={sideChatAvailable}
       >
