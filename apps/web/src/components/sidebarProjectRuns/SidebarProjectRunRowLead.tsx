@@ -37,6 +37,6 @@ export function SidebarProjectRunRowLead(props: {
 }
 
 /** Fork: the coordinator's stand-in for a project favicon. */
-export function SidebarCoordinatorIcon() {
+function SidebarCoordinatorIcon() {
   return <NetworkIcon aria-hidden className="size-4 shrink-0 text-sidebar-muted-foreground" />;
 }
