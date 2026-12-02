@@ -5,9 +5,9 @@ import {
   ProjectId,
   type Project,
   type ProjectCreatePayload,
+  type ProjectSettingsOverrides,
   type ProjectTrackedFolder,
   type ProjectUpdatePayload,
-  type ProjectSettingsOverrides,
   type ProjectSnapshot,
   type ThreadId,
 } from "@t3tools/contracts";
@@ -287,46 +287,6 @@ export const make = Effect.gen(function* () {
     Effect.mapError((cause) => new ProjectOperationError({ operation: "read-project", cause })),
   );
 
-  // Clients read these from the project's settings override; the row's copies apply only before settings fold.
-  const writeSettingsOverrides = Effect.fn("ProjectService.writeSettingsOverrides")(function* (
-    projectId: ProjectId,
-    input: Pick<
-      ProjectUpdatePayload,
-      "scripts" | "defaultModelSelection" | "defaultThreadEnvMode" | "autoPull"
-    >,
-  ) {
-    if (
-      input.scripts === undefined &&
-      input.defaultModelSelection === undefined &&
-      input.defaultThreadEnvMode === undefined &&
-      input.autoPull === undefined
-    ) {
-      return;
-    }
-    const settings = yield* readSettings;
-    const entry: Types.Mutable<ProjectSettingsOverrides> = {
-      ...settings.projectSettingsOverrides[projectId],
-    };
-    if (input.scripts !== undefined) entry.defaultProjectScripts = input.scripts;
-    if (input.autoPull !== undefined) entry.defaultAutoPull = input.autoPull;
-    // A null project field meant "use the environment default", which is no override.
-    if (input.defaultModelSelection === null) delete entry.defaultModelSelection;
-    else if (input.defaultModelSelection !== undefined) {
-      entry.defaultModelSelection = input.defaultModelSelection;
-    }
-    if (input.defaultThreadEnvMode === null) delete entry.defaultThreadEnvMode;
-    else if (input.defaultThreadEnvMode !== undefined) {
-      entry.defaultThreadEnvMode = input.defaultThreadEnvMode;
-    }
-    yield* serverSettings
-      .updateSettings({ projectSettingsOverrides: { [projectId]: entry } })
-      .pipe(
-        Effect.mapError(
-          (cause) => new ProjectOperationError({ operation: "update-settings", projectId, cause }),
-        ),
-      );
-  });
-
   const readRow = (projectId: ProjectId, options?: { readonly includeDeleted?: boolean }) =>
     projects
       .get(projectId, options)
@@ -374,39 +334,46 @@ export const make = Effect.gen(function* () {
       Effect.provideService(Path.Path, path),
     );
 
-  const normalizeTrackedFolders = (
+  const normalizeTrackedFolders = Effect.fn("ProjectService.normalizeTrackedFolders")(function* (
     projectId: ProjectId,
     workspaceRoot: string,
     folders: ReadonlyArray<ProjectTrackedFolder>,
     known: ReadonlyArray<ProjectTrackedFolder> = [],
-  ) => {
+  ) {
     const invalid = (detail: string) => Effect.fail(new ProjectInvalidError({ projectId, detail }));
+    const realPath = (target: string) =>
+      fileSystem.realPath(target).pipe(Effect.orElseSucceed(() => target));
+    // Compared by what a symlink points at, so an alias cannot pass for another folder.
+    const realRoot = yield* realPath(workspaceRoot);
     const normalized: Array<ProjectTrackedFolder> = [];
+    const seen = new Set<string>();
     // The server finds the repositories inside the project folder itself; callers add the rest.
     for (const folder of folders.filter((entry) => entry.discovered !== true)) {
       if (!path.isAbsolute(folder.path)) {
-        return invalid(`Tracked folder '${folder.path}' must be an absolute path.`);
+        return yield* invalid(`Tracked folder '${folder.path}' must be an absolute path.`);
       }
       const folderPath = path.resolve(folder.path);
-      if (isWithinRoot(path, workspaceRoot, folderPath)) {
-        return invalid(
-          folderPath === workspaceRoot
+      const real = yield* realPath(folderPath);
+      if (isWithinRoot(path, workspaceRoot, folderPath) || isWithinRoot(path, realRoot, real)) {
+        return yield* invalid(
+          folderPath === workspaceRoot || real === realRoot
             ? "The project's own folder is always part of it; track other folders."
             : `Tracked folder '${folderPath}' contains the project's own folder.`,
         );
       }
-      if (normalized.some((existing) => existing.path === folderPath)) {
-        return invalid(`Tracked folder '${folderPath}' is listed twice.`);
+      if (seen.has(real)) {
+        return yield* invalid(`Tracked folder '${folderPath}' is listed twice.`);
       }
+      seen.add(real);
       normalized.push({ path: folderPath, name: folder.name });
     }
     if (normalized.length > PROJECT_TRACKED_FOLDERS_MAX) {
-      return invalid(
+      return yield* invalid(
         `A project tracks at most ${PROJECT_TRACKED_FOLDERS_MAX} added folders; ${normalized.length} were given.`,
       );
     }
     // Only a folder being added has to be there: one already tracked may have gone missing since.
-    return Effect.forEach(
+    return yield* Effect.forEach(
       normalized.filter((folder) => !known.some((existing) => existing.path === folder.path)),
       (folder) =>
         fileSystem.stat(folder.path).pipe(
@@ -418,7 +385,7 @@ export const make = Effect.gen(function* () {
         ),
       { discard: true },
     ).pipe(Effect.andThen(withDiscovered(workspaceRoot, normalized)));
-  };
+  });
 
   // Git for Windows can't trust an index written inside the distro and rereads every file across the
   // share, so git status can hit its timeout. Checked before normalizing, which already stats the share.
@@ -440,6 +407,9 @@ export const make = Effect.gen(function* () {
     refine?: (
       current: ProjectStore.ProjectRow | undefined,
     ) => Effect.Effect<ProjectCommand | null, ProjectServiceError>,
+    // Runs under the same lock only when this call commits, so retries skip it and writes keep
+    // the commit order.
+    onCommitted?: Effect.Effect<void, ProjectOperationError>,
   ) {
     const { projectId } = initial;
     const dispatchError = (cause: unknown) =>
@@ -473,13 +443,14 @@ export const make = Effect.gen(function* () {
         now,
       });
       if (Result.isSuccess(planned)) {
-        const { receipt } = yield* eventSink.commitProjectCommand({
+        const { receipt, committed } = yield* eventSink.commitProjectCommand({
           commandId: command.commandId,
           projectId,
           commandType: command.type,
           acceptedAt: now,
           event: planned.success,
         });
+        if (committed && onCommitted !== undefined) yield* onCommitted;
         return { receipt };
       }
       const receipt = yield* eventSink.commitRejectedProjectCommand({
@@ -583,6 +554,46 @@ export const make = Effect.gen(function* () {
     return Option.isNone(row) ? Option.none() : Option.some(yield* hydrate(row.value));
   });
 
+  // Clients read these from the project's settings override; the row's copies apply only before settings fold.
+  const writeSettingsOverrides = Effect.fn("ProjectService.writeSettingsOverrides")(function* (
+    projectId: ProjectId,
+    input: Pick<
+      ProjectUpdatePayload,
+      "scripts" | "defaultModelSelection" | "defaultThreadEnvMode" | "autoPull"
+    >,
+  ) {
+    if (
+      input.scripts === undefined &&
+      input.defaultModelSelection === undefined &&
+      input.defaultThreadEnvMode === undefined &&
+      input.autoPull === undefined
+    ) {
+      return;
+    }
+    const settings = yield* readSettings;
+    const entry: Types.Mutable<ProjectSettingsOverrides> = {
+      ...settings.projectSettingsOverrides[projectId],
+    };
+    if (input.scripts !== undefined) entry.defaultProjectScripts = input.scripts;
+    if (input.autoPull !== undefined) entry.defaultAutoPull = input.autoPull;
+    // A null project field meant "use the environment default", which is no override.
+    if (input.defaultModelSelection === null) delete entry.defaultModelSelection;
+    else if (input.defaultModelSelection !== undefined) {
+      entry.defaultModelSelection = input.defaultModelSelection;
+    }
+    if (input.defaultThreadEnvMode === null) delete entry.defaultThreadEnvMode;
+    else if (input.defaultThreadEnvMode !== undefined) {
+      entry.defaultThreadEnvMode = input.defaultThreadEnvMode;
+    }
+    yield* serverSettings
+      .updateSettings({ projectSettingsOverrides: { [projectId]: entry } })
+      .pipe(
+        Effect.mapError(
+          (cause) => new ProjectOperationError({ operation: "update-settings", projectId, cause }),
+        ),
+      );
+  });
+
   const create: ProjectService["Service"]["create"] = Effect.fn("ProjectService.create")(
     function* (input) {
       yield* rejectWslSharePath(input.projectId, input.workspaceRoot);
@@ -597,16 +608,19 @@ export const make = Effect.gen(function* () {
         workspaceRoot,
         input.trackedFolders ?? [],
       );
-      yield* commit({
-        type: "project.create",
-        commandId: input.commandId,
-        projectId: input.projectId,
-        title: input.title,
-        workspaceRoot,
-        ...(input.scripts === undefined ? {} : { scripts: input.scripts }),
-        trackedFolders,
-      });
-      yield* writeSettingsOverrides(input.projectId, input);
+      yield* commit(
+        {
+          type: "project.create",
+          commandId: input.commandId,
+          projectId: input.projectId,
+          title: input.title,
+          workspaceRoot,
+          ...(input.scripts === undefined ? {} : { scripts: input.scripts }),
+          trackedFolders,
+        },
+        undefined,
+        writeSettingsOverrides(input.projectId, { scripts: input.scripts }),
+      );
       yield* projectEnrichment.invalidate([workspaceRoot]);
       return yield* readCommitted(input.projectId);
     },
@@ -689,8 +703,8 @@ export const make = Effect.gen(function* () {
           );
           return { ...command, trackedFolders };
         }),
+        writeSettingsOverrides(input.projectId, input),
       );
-      yield* writeSettingsOverrides(input.projectId, input);
       if (workspaceRoot !== previousRoot || input.faviconPath !== undefined) {
         yield* projectEnrichment.invalidate([previousRoot, workspaceRoot]);
       }

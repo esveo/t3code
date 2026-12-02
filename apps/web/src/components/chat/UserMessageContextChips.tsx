@@ -34,7 +34,6 @@ import type { ComposerContextId, KnownComposerContextRecord } from "@t3tools/con
 import { buildExpandedImagePreview } from "./ExpandedImagePreview";
 import { WorkspaceEntryIcon, WorkspaceEntryTooltip } from "./WorkspaceEntryIcon";
 import { TerminalContextInlineChip } from "./TerminalContextInlineChip";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import {
   ContextChipPopover as UserMessageContextPopover,
   FileChip,
@@ -70,6 +69,7 @@ import {
 import { TimelineRowCtx } from "./timelineRowContext";
 import { useFileContextMenuHandler } from "../../fileContextMenu";
 import { userMessageFileLabel } from "./TimelineUserMessageRow.logic";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 function UserMessageMentionChip(props: {
   record: Extract<KnownComposerContextRecord, { kind: "mention" }>;
@@ -82,10 +82,10 @@ function UserMessageMentionChip(props: {
     resolvePathLinkTarget(props.record.path, ctx.workspaceRoot ?? ""),
   );
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <ContextChip
+    <SharedTooltipTrigger
+      render={
+        // oxfmt-ignore
+        <ContextChip
             {...nativeDrag}
             kind={documentChipKindForFileName(props.record.path) ?? "mention"}
             render={<button type="button" />}
@@ -115,16 +115,18 @@ function UserMessageMentionChip(props: {
             />
             <ContextChipLabel>{props.record.label}</ContextChipLabel>
           </ContextChip>
-        }
-      />
-      <TooltipPopup className="pointer-events-auto">
-        <WorkspaceEntryTooltip
-          path={props.record.path}
-          environmentId={ctx.activeThreadEnvironmentId}
-          cwd={ctx.workspaceRoot}
-        />
-      </TooltipPopup>
-    </Tooltip>
+      }
+      label={
+        <>
+          <WorkspaceEntryTooltip
+            path={props.record.path}
+            environmentId={ctx.activeThreadEnvironmentId}
+            cwd={ctx.workspaceRoot}
+          />
+        </>
+      }
+      className="pointer-events-auto"
+    />
   );
 }
 
@@ -457,7 +459,6 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
         record.kind === "terminal" ? (
           <span data-markdown-copy={context.copyMarkdown}>
             <TerminalContextInlineChip
-              label={record.label}
               terminalLabel={record.terminalLabel}
               lineStart={record.lineStart}
               lineEnd={record.lineEnd}
