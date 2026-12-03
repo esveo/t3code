@@ -923,6 +923,21 @@ export const SETTINGS_SEARCH_ITEMS = [
       msg("sprites stations subagents thinking editing terminal right panel everything"),
     ],
   },
+  // Fork: own quick replies beside Cite.
+  {
+    id: "citation-quick-replies",
+    title: msg("Own quick replies"),
+    to: "/settings/chat",
+    fork: true,
+    searchTerms: [msg("cite quote selection yes no comment reply suggest lightbulb zitieren")],
+  },
+  {
+    id: "citation-reply-suggestions-auto",
+    title: msg("Suggest replies automatically"),
+    to: "/settings/chat",
+    fork: true,
+    searchTerms: [msg("cite quote selection suggest replies haiku model automatic lightbulb")],
+  },
   // Fork: easter eggs.
   {
     id: "easter-eggs",

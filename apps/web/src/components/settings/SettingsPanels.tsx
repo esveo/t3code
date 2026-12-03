@@ -142,6 +142,7 @@ import { SidebarChildThreadsSettingRow } from "../threadOrchestration/SidebarChi
 import { AgentStageSettingRow } from "../agentStage/AgentStageSetting";
 import { EasterEggsSettingRow } from "../easterEggs/EasterEggsSettingRow";
 import { EsveoComposerReadoutSettingRows } from "../esveoSettings/EsveoSettingRows";
+import { CitationQuickReplySettingRow } from "../citationQuickReply/CitationQuickReplySettingRow";
 
 const RESPONSE_STREAMING_MODE_LABELS: Record<ResponseStreamingMode, string> = {
   turn: msg("Wait for the full response"),
@@ -1333,6 +1334,7 @@ export function ChatSettingsPanel() {
           }
         />
         <EsveoComposerReadoutSettingRows />
+        <CitationQuickReplySettingRow />
         <AdvancedSettings targetIds={[setting("skills-in-slash-menu").id]}>
           <SettingsRow
             {...setting("skills-in-slash-menu")}

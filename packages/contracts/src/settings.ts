@@ -615,6 +615,14 @@ export const ClientSettingsSchema = Schema.Struct({
   // Fork: whether a thread's details card (workspace, version control) starts
   // open. A thread the user opened or closed keeps that choice.
   threadDetailsOpenByDefault: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
+  // Fork: the user's own quick replies beside Cite, Yes and No in the selection popover.
+  citationQuickReplies: Schema.Array(Schema.String).pipe(
+    Schema.withDecodingDefault(Effect.succeed([])),
+  ),
+  // Fork: suggest replies as soon as the selection popover opens, not only on the lightbulb.
+  citationReplySuggestionsAuto: Schema.Boolean.pipe(
+    Schema.withDecodingDefault(Effect.succeed(false)),
+  ),
   sidebarProjectGroupingMode: SidebarProjectGroupingMode.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_SIDEBAR_PROJECT_GROUPING_MODE)),
   ),
@@ -2322,6 +2330,8 @@ export const ClientSettingsPatch = Schema.Struct({
   twoLineThreadCards: Schema.optionalKey(Schema.Boolean),
   groupSidebarThreadsByProject: Schema.optionalKey(Schema.Boolean),
   threadDetailsOpenByDefault: Schema.optionalKey(Schema.Boolean),
+  citationQuickReplies: Schema.optionalKey(Schema.Array(Schema.String)), // Fork
+  citationReplySuggestionsAuto: Schema.optionalKey(Schema.Boolean), // Fork
   sidebarProjectGroupingMode: Schema.optionalKey(SidebarProjectGroupingMode),
   sidebarProjectGroupingOverrides: Schema.optionalKey(
     Schema.Record(TrimmedNonEmptyString, SidebarProjectGroupingMode),

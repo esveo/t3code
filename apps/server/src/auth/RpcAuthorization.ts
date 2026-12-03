@@ -28,6 +28,7 @@ import {
   PROVIDER_SUBAGENT_CONTROL_WS_METHODS,
   AGENT_TIME_WS_METHODS,
   THREAD_IMAGES_WS_METHODS,
+  CITATION_REPLIES_WS_METHODS,
   THREAD_COORDINATORS_WS_METHODS,
   THREAD_DECISIONS_WS_METHODS,
   FORK_NOTES_WS_METHODS,
@@ -301,6 +302,8 @@ export const RPC_REQUIRED_SCOPES = {
   [ESVEO_NOTION_WS_METHODS.page]: AuthOrchestrationReadScope,
   [ESVEO_NOTION_WS_METHODS.pageRefs]: AuthOrchestrationReadScope,
   [ESVEO_NOTION_WS_METHODS.fileUrl]: AuthOrchestrationReadScope,
+  // Fork: suggested replies beside Cite run a model, as sending a turn does.
+  [CITATION_REPLIES_WS_METHODS.suggest]: AuthOrchestrationOperateScope,
 } as const satisfies Readonly<Record<WsRpcMethod, AuthEnvironmentScope>>;
 
 export function requiredScopeForRpcMethod(method: string): AuthEnvironmentScope {

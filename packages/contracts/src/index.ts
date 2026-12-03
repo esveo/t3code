@@ -86,6 +86,7 @@ export * from "./providerSubagentControl.ts";
 export * from "./forkWsRpc.ts";
 export * from "./agentTime.ts";
 export * from "./threadImages.ts";
+export * from "./citationReplies.ts"; // Fork
 export * from "./secretRequest.ts";
 export * from "./agentFeedback.ts";
 export * from "./secretReference.ts";

@@ -12,6 +12,8 @@ describe("esveo settings search", () => {
     ).toEqual(
       [
         "agent-stage",
+        "citation-quick-replies",
+        "citation-reply-suggestions-auto",
         "context-window-control",
         "cross-project-threads",
         "easter-eggs",

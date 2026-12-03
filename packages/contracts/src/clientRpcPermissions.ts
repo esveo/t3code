@@ -14,6 +14,7 @@ import {
   type AuthEnvironmentScope,
   mcpClientScopes,
 } from "./auth.ts";
+import { CITATION_REPLIES_WS_METHODS } from "./citationReplies.ts";
 import { ESVEO_NOTION_WS_METHODS } from "./esveoNotion.ts";
 import { FORK_INSTRUCTIONS_WS_METHODS } from "./forkInstructions.ts";
 import { PeerLinkLinkPairingInput } from "./peerLink.ts";
@@ -101,6 +102,8 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   // Fork: the Notion secret is a server credential, saved like a source control token.
   [ESVEO_NOTION_WS_METHODS.connect]: AuthSettingsWriteScope,
   [ESVEO_NOTION_WS_METHODS.disconnect]: AuthSettingsWriteScope,
+  // Fork: suggesting replies runs a model on the environment's provider, as sending a turn does.
+  [CITATION_REPLIES_WS_METHODS.suggest]: AuthOrchestrationOperateScope,
   // Force stop kills agent processes, as Stop on a terminal does.
   [ORCHESTRATION_V2_WS_METHODS.forceStopThread]: AuthOrchestrationOperateScope,
   // A guest link hands thread access to someone outside, like a pairing link.

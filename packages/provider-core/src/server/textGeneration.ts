@@ -112,6 +112,8 @@ export interface TranscriptionPostProcessingInput {
   cwd: string;
   prompt: string;
   modelSelection: ModelSelection;
+  /** Fork: the project whose provider choices a fallback model must respect. */
+  projectId?: ProjectId | null;
 }
 
 export interface TranscriptionPostProcessingResult {

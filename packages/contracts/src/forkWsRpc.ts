@@ -1,6 +1,7 @@
 import * as RpcGroup from "effect/rpc/RpcGroup";
 
 import { AGENT_TIME_WS_METHODS, WsAgentTimeSummaryRpc } from "./agentTime.ts";
+import { CITATION_REPLIES_WS_METHODS, WsCitationRepliesSuggestRpc } from "./citationReplies.ts";
 import {
   ESVEO_NOTION_WS_METHODS,
   WsEsveoNotionConnectRpc,
@@ -83,6 +84,8 @@ export const ForkWsRpcGroup = RpcGroup.make(
   WsEsveoNotionPageRpc,
   WsEsveoNotionPageRefsRpc,
   WsEsveoNotionFileUrlRpc,
+  // Suggested quick replies beside Cite.
+  WsCitationRepliesSuggestRpc,
 );
 
 /** The methods of `ForkWsRpcGroup`, for leaving them out of upstream's handler map. */
@@ -112,4 +115,5 @@ export const FORK_WS_RPC_TAGS = [
   ESVEO_NOTION_WS_METHODS.page,
   ESVEO_NOTION_WS_METHODS.pageRefs,
   ESVEO_NOTION_WS_METHODS.fileUrl,
+  CITATION_REPLIES_WS_METHODS.suggest,
 ] as const;

@@ -89,6 +89,8 @@ import {
   PROVIDER_SUBAGENT_CONTROL_WS_METHODS,
   AGENT_TIME_WS_METHODS,
   THREAD_IMAGES_WS_METHODS,
+  CITATION_REPLIES_WS_METHODS,
+  CitationRepliesError,
   ThreadImagesReadError,
   ForkWsRpcGroup,
   type OrchestrationV2ShellStreamItem,
@@ -259,6 +261,7 @@ import * as ThreadCoordinators from "./threadOrchestration/ThreadCoordinators.ts
 import * as ProviderSubagentControl from "./providerSubagentControl/ProviderSubagentControl.ts";
 import * as AgentTime from "./agentTime/AgentTime.ts";
 import { threadImagesList } from "./threadImages/threadImagesList.ts";
+import * as CitationReplies from "./citationReplies/CitationReplies.ts";
 import * as WorkspacePaths from "./workspace/WorkspacePaths.ts";
 import * as VcsStatusBroadcaster from "./vcs/VcsStatusBroadcaster.ts";
 import * as VcsProvisioningService from "./vcs/VcsProvisioningService.ts";
@@ -4003,6 +4006,21 @@ export const layerWsRpc = (
           threadManagement.getThreadProjection(input.threadId).pipe(
             Effect.map(threadImagesList),
             Effect.mapError((cause) => new ThreadImagesReadError({ cause })),
+          ),
+        // suggested replies beside Cite.
+        [CITATION_REPLIES_WS_METHODS.suggest]: (input) =>
+          threadManagement.getThreadShell(input.threadId).pipe(
+            Effect.mapError(
+              (cause) =>
+                new CitationRepliesError({ detail: "The thread could not be read.", cause }),
+            ),
+            Effect.flatMap((shell) =>
+              CitationReplies.suggestRpc(
+                input,
+                shell?.projectId ?? null,
+                config.providerStatusCacheDir,
+              ),
+            ),
           ),
       });
       const firstHandlers: Pick<typeof handlers, FirstWsRpc["_tag"]> = handlers;
