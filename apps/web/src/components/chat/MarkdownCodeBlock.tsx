@@ -19,6 +19,7 @@ import {
 } from "../../pierre-icons";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { isRunnableTextCommand } from "../esveoRunKnownCommands/knownShellCommand";
 import { HighlightedCodeLines } from "./HighlightedCodeLines";
 import {
   createHighlightCacheKey,
@@ -174,7 +175,8 @@ export function MarkdownCodeBlock({
   const canRun =
     onRunShellCommand !== undefined &&
     !isStreaming &&
-    /^(?:sh|bash|zsh|fish|shell|powershell|pwsh)$/.test(language) &&
+    (/^(?:sh|bash|zsh|fish|shell|powershell|pwsh)$/.test(language) ||
+      isRunnableTextCommand(language, command)) &&
     code.endsWith("\n") &&
     command.length > 0 &&
     !command.endsWith("\\") &&
