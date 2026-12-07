@@ -8,9 +8,11 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 /** esveo fork: "Run in terminal" for a block of several commands, all at once or one line. */
 export function RunCommandLinesMenu({
   lines,
+  chainable,
   onRun,
 }: {
   lines: readonly string[];
+  chainable: boolean;
   onRun: (command: string) => void;
 }) {
   const gt = useGT();
@@ -34,13 +36,17 @@ export function RunCommandLinesMenu({
         <PlayIcon className="size-3" />
       </SharedTooltipTrigger>
       <MenuPopup align="end" className="max-w-[min(36rem,90vw)]">
-        <MenuItem onClick={() => onRun(lines.join(" && "))}>
-          {gt`Run all, stop at the first error`}
-        </MenuItem>
-        <MenuSeparator />
+        {chainable ? (
+          <>
+            <MenuItem onClick={() => onRun(lines.join(" && "))}>
+              {gt`Run all, stop at the first error`}
+            </MenuItem>
+            <MenuSeparator />
+          </>
+        ) : null}
         {[...new Set(lines)].map((line) => (
           <MenuItem key={line} onClick={() => onRun(line)}>
-            <code className="truncate font-mono text-xs">{line}</code>
+            <code className="font-mono text-xs break-all whitespace-pre-wrap">{line}</code>
           </MenuItem>
         ))}
       </MenuPopup>

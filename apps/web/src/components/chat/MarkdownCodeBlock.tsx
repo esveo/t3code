@@ -187,7 +187,7 @@ export function MarkdownCodeBlock({
     // Control and invisible format characters (bidi overrides, zero-width) can
     // make the rendered command differ from what the terminal would receive.
     !/[\p{Cc}\p{Cf}]/u.test(code.slice(0, -1));
-  const commandLines =
+  const commandBlock =
     onRunShellCommand !== undefined && !isStreaming && !canRun && code.endsWith("\n")
       ? runnableCommandLines(language, code)
       : null;
@@ -269,8 +269,8 @@ export function MarkdownCodeBlock({
               <PlayIcon className="size-3" />
             </SharedTooltipTrigger>
           ) : null}
-          {commandLines && onRunShellCommand ? (
-            <RunCommandLinesMenu lines={commandLines} onRun={onRunShellCommand} />
+          {commandBlock && onRunShellCommand ? (
+            <RunCommandLinesMenu {...commandBlock} onRun={onRunShellCommand} />
           ) : null}
           {viewToggle}
           {copyButton}
