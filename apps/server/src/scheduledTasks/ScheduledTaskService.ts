@@ -1484,20 +1484,23 @@ export const layer = Layer.effect(
         yield* Effect.forEach(
           due,
           ({ task, dueAt }) =>
-            Effect.suspend(
-              // oxfmt-ignore
-              () =>
-              isMissedFixedTimeRun(task.schedule, dueAt, now)
-                ? catchesUpMissedRuns(task.schedule)
-                  ? catchUpMissedRun(task, (scheduledTask) => runTask(scheduledTask, "scheduled"))
-                  : rescheduleMissedRun(
-                      task,
-                      now,
-                      "missed",
-                      "Missed a scheduled run because the server was not running at that time.",
-                    )
-                : runTask(task, "scheduled"),
-            ).pipe(
+            Effect.suspend(() => {
+              if (!isMissedFixedTimeRun(task.schedule, dueAt, now)) {
+                return runTask(task, "scheduled");
+              }
+              const currentSlot = currentFixedTimeSlot(task.schedule, now);
+              if (currentSlot !== null) {
+                return runTask(task, "scheduled", undefined, currentSlot);
+              }
+              return catchesUpMissedRuns(task.schedule)
+                ? catchUpMissedRun(task, (scheduledTask) => runTask(scheduledTask, "scheduled"))
+                : rescheduleMissedRun(
+                    task,
+                    now,
+                    "missed",
+                    "Missed a scheduled run because the server was not running at that time.",
+                  );
+            }).pipe(
               Effect.catch((cause) =>
                 Effect.logWarning("Scheduled task run failed", { taskId: task.id, cause }),
               ),

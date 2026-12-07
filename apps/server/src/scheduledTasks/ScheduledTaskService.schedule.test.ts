@@ -360,8 +360,8 @@ it.effect("a fixed-time slot missed while the server was off shows on the task",
       error: null,
     });
 
-    // Off again across the next slot, it comes back five minutes into the one after: that one runs.
-    yield* TestClock.setTime(DateTime.toEpochMillis(at(9, 5, 3)));
+    // Off again across the next slot, it comes back within the grace window of the one after.
+    yield* TestClock.setTime(DateTime.toEpochMillis(at(9, 9, 3)));
     const [later] = yield* withServer(
       Effect.gen(function* () {
         const service = yield* ScheduledTaskService.ScheduledTaskService;
@@ -373,11 +373,11 @@ it.effect("a fixed-time slot missed while the server was off shows on the task",
     expect(yield* Ref.get(launches)).toBe(2);
     expect(later?.nextRunAt).toBe(DateTime.formatIso(DateTime.toUtc(at(9, 0, 4))));
 
-    // It stops during that run and stays off across the next slot. Five minutes into the one
+    // It stops during that run and stays off across the next slot. Within the grace window of the one
     // after, that one runs too.
     const sql = yield* SqlClient.SqlClient;
     yield* sql`UPDATE scheduled_tasks SET last_run_status = 'running'`;
-    yield* TestClock.setTime(DateTime.toEpochMillis(at(9, 5, 5)));
+    yield* TestClock.setTime(DateTime.toEpochMillis(at(9, 9, 5)));
     const [recovered] = yield* withServer(
       Effect.gen(function* () {
         const service = yield* ScheduledTaskService.ScheduledTaskService;
