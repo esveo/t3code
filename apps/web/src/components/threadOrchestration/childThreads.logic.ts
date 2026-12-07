@@ -1,6 +1,12 @@
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 /* oxlint-disable t3code/no-low-value-comments -- fork module documents sidebar grouping invariants */
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
+import {
+  filterVisibleThreadListThreads,
+  partitionThreadList,
+  type PartitionThreadListInput,
+  type ThreadListPartition,
+} from "@t3tools/client-runtime/state/thread-list";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { resolveChildThreadState } from "@t3tools/shared/threadOrchestration";
 
@@ -194,4 +200,43 @@ export function sidebarRowsWithCoordinators(
         input.scopedProjectKeys.has(`${thread.environmentId}:${thread.projectId}`))
     );
   });
+}
+
+/**
+ * Upstream's thread-list partition with the fork's rows (`sidebarRowsWithCoordinators`):
+ * children nested under their coordinator leave the sections, and standalone delegated
+ * children join them. Upstream's filter hides subagent lineage, so those children pass
+ * it as stand-ins and come back as the original shells.
+ */
+export function partitionSidebarRows(
+  groups: ChildThreadGroups,
+  input: PartitionThreadListInput<EnvironmentThreadShell>,
+): ThreadListPartition<EnvironmentThreadShell> {
+  const listed = filterVisibleThreadListThreads(input.threads, input);
+  const listedSet = new Set(listed);
+  const originalByStandIn = new Map<EnvironmentThreadShell, EnvironmentThreadShell>();
+  const threads = sidebarRowsWithCoordinators(listed, {
+    threads: input.threads,
+    scopedProjectKeys: input.scopedProjectKeys ?? null,
+    groups,
+  }).map((thread) => {
+    if (listedSet.has(thread)) return thread;
+    const standIn = { ...thread, lineage: { ...thread.lineage, relationshipToParent: null } };
+    originalByStandIn.set(standIn, thread);
+    return standIn;
+  });
+  const partition = partitionThreadList({ ...input, threads });
+  if (originalByStandIn.size === 0) return partition;
+  const restore = (list: readonly EnvironmentThreadShell[]) =>
+    list.map((thread) => originalByStandIn.get(thread) ?? thread);
+  return {
+    ...partition,
+    visibleThreads: restore(partition.visibleThreads),
+    pinnedThreads: restore(partition.pinnedThreads),
+    activeThreads: restore(partition.activeThreads),
+    workingThreads: restore(partition.workingThreads),
+    snoozedThreads: restore(partition.snoozedThreads),
+    settledThreads: restore(partition.settledThreads),
+    searchableThreads: restore(partition.searchableThreads),
+  };
 }

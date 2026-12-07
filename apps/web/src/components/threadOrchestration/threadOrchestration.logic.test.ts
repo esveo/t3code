@@ -8,6 +8,7 @@ import {
   crossProjectCoordinatorKeys,
   groupChildThreads,
   hiddenChildThreadGroups,
+  partitionSidebarRows,
   sidebarRowsWithCoordinators,
   visibleChildThreads,
 } from "./childThreads.logic";
@@ -194,6 +195,26 @@ describe("sidebarRowsWithCoordinators", () => {
       groups: hiddenChildThreadGroups(threads, coordinatorOf),
     });
     expect(rows.map((t) => t.id)).toEqual(["coord", "o1"]);
+  });
+});
+
+describe("partitionSidebarRows", () => {
+  it("keeps linked subthreads under their coordinator and lists released delegated children", () => {
+    const coordinator = thread("coord");
+    // A scheduled run spawned as a subthread: a top-level thread tied to its parent by a link.
+    const scheduledRun = thread("run1");
+    const released = delegated("c2", "coord");
+    const threads = [coordinator, scheduledRun, released];
+    const groups = groupChildThreads(
+      threads,
+      adopted([
+        ["run1", "coord"],
+        ["c2", null],
+      ]),
+    );
+    const partition = partitionSidebarRows(groups, { threads, now: "2026-09-23T12:00:00.000Z" });
+    expect(partition.visibleThreads.map((t) => t.id).toSorted()).toEqual(["c2", "coord"]);
+    expect(partition.activeThreads).toContain(released);
   });
 });
 

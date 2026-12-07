@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
+import { isValidElement, type ReactNode } from "react";
+import { forkSidebarList } from "./forkSidebarList";
 import { buildSidebarProjectRunPlan, sidebarRowLead } from "./sidebarProjectRuns.logic";
 
 interface TestThread {
@@ -175,5 +177,43 @@ describe("sidebarRowLead", () => {
   it("gives any other row, a single-project coordinator too, its branch in a run and its project outside one", () => {
     expect(sidebarRowLead({ crossProjectCoordinator: false, inProjectRun: true })).toBe("branch");
     expect(sidebarRowLead({ crossProjectCoordinator: false, inProjectRun: false })).toBe("project");
+  });
+});
+
+describe("forkSidebarList", () => {
+  it("lists folded active runs above the Working shelf", () => {
+    // Every active run folded and the open thread on the Working shelf: no active row is left.
+    const activePlan = plan(
+      [thread("a1", "alpha"), thread("a2", "alpha"), thread("b1", "beta"), thread("b2", "beta")],
+      { collapsed: ["alpha", "beta"], open: "w1" },
+    );
+    const runs = (runPlan: typeof activePlan) => ({
+      plan: runPlan as never,
+      projectByRunKey: new Map(),
+      toggleRun: () => {},
+    });
+    const list = forkSidebarList({
+      activeRuns: runs(activePlan),
+      settledRuns: runs(plan([])),
+      childThreadGroups: {
+        childrenByParentKey: new Map(),
+        nestedThreadKeys: new Set(),
+        listsChildren: true,
+      },
+      crossProjectRunKeys: new Map(),
+      projectGroupByThreadProjectKey: new Map(),
+      threadByKey: new Map(),
+      routeThreadKey: "w1",
+      onRunHeaderNewThread: () => {},
+    });
+    const keys = (nodes: ReactNode[]) =>
+      nodes.map((node) => (isValidElement(node) ? node.key : null));
+
+    expect(keys(list.beforeMarker("working-header"))).toEqual([
+      "run-header:active:alpha",
+      "run-header:active:beta",
+    ]);
+    expect(list.beforeMarker("snoozed-header")).toEqual([]);
+    expect(list.atEnd()).toEqual([]);
   });
 });

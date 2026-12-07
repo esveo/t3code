@@ -41,7 +41,6 @@ import {
 } from "@t3tools/client-runtime/state/thread-inbox";
 import {
   deriveThreadListShelves,
-  partitionThreadList,
   PROJECT_FOLDER_PREVIEW_COUNT,
   resolveOlderSettledScopes,
   searchThreadList,
@@ -256,7 +255,10 @@ import {
   ThreadParentDialogHost,
   useThreadParentActions,
 } from "./threadOrchestration/ThreadParentActions";
-import type { ChildThreadGroups } from "./threadOrchestration/childThreads.logic";
+import {
+  partitionSidebarRows,
+  type ChildThreadGroups,
+} from "./threadOrchestration/childThreads.logic";
 import { useChildThreadGroups } from "./threadOrchestration/coordinatorLinks";
 import { forkSidebarGroups, forkSidebarList } from "./sidebarProjectRuns/forkSidebarList";
 import { useSidebarProjectRuns } from "./sidebarProjectRuns/useSidebarProjectRuns";
@@ -687,7 +689,7 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
   const preciseNow = new Date().toISOString();
   const inboxObservation = inboxReturns.observe(workingShelfEnabled ? threads : null);
   // Availability gates dragging only; sorting stays consistent across clients.
-  const partition = partitionThreadList({
+  const partition = partitionSidebarRows(input.childThreadGroups, {
     threads,
     now: preciseNow,
     scopedProjectKeys,
