@@ -74,3 +74,27 @@ function startsWithKnownCommand(command: string): boolean {
 export function isRunnableTextCommand(language: string, command: string): boolean {
   return isPlainTextLanguage(language) && startsWithKnownCommand(command);
 }
+
+const SHELL_LANGUAGES = new Set(["sh", "bash", "zsh", "fish", "shell", "powershell", "pwsh"]);
+
+/**
+ * The lines of a multi-line block in which every line is one known command, or null.
+ * Each line must also be safe to chain with `&&`: no trailing `\`, `&`, `;` or `|`,
+ * no comment that would swallow the rest, and no control or invisible characters.
+ */
+export function runnableCommandLines(language: string, code: string): string[] | null {
+  if (!SHELL_LANGUAGES.has(language) && !isPlainTextLanguage(language)) return null;
+  const lines = code
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  if (lines.length < 2) return null;
+  const runnable = lines.every(
+    (line) =>
+      startsWithKnownCommand(line) &&
+      !/[\\&;|]$/.test(line) &&
+      !/(?:^|\s)#/.test(line) &&
+      !/[\p{Cc}\p{Cf}]/u.test(line),
+  );
+  return runnable ? lines : null;
+}
