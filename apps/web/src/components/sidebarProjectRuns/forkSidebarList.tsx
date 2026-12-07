@@ -120,8 +120,9 @@ export function forkSidebarList(input: {
         />
       );
     },
+    // The active section ends where the Working shelf starts, so folded runs stay above it.
     beforeMarker: (marker: string): ReactNode[] =>
-      marker === "snoozed-header" || marker === "settled-header"
+      marker === "working-header" || marker === "snoozed-header" || marker === "settled-header"
         ? flushActiveTrailingHeaders()
         : [],
     atEnd: (): ReactNode[] => [
