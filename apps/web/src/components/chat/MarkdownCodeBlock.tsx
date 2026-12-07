@@ -19,7 +19,11 @@ import {
 } from "../../pierre-icons";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { isRunnableTextCommand } from "../esveoRunKnownCommands/knownShellCommand";
+import {
+  isRunnableTextCommand,
+  runnableCommandLines,
+} from "../esveoRunKnownCommands/knownShellCommand";
+import { RunCommandLinesMenu } from "../esveoRunKnownCommands/RunCommandLinesMenu";
 import { HighlightedCodeLines } from "./HighlightedCodeLines";
 import {
   createHighlightCacheKey,
@@ -183,6 +187,10 @@ export function MarkdownCodeBlock({
     // Control and invisible format characters (bidi overrides, zero-width) can
     // make the rendered command differ from what the terminal would receive.
     !/[\p{Cc}\p{Cf}]/u.test(code.slice(0, -1));
+  const commandBlock =
+    onRunShellCommand !== undefined && !isStreaming && !canRun && code.endsWith("\n")
+      ? runnableCommandLines(language, code)
+      : null;
 
   const handleCopy = () => copyToClipboard(code.endsWith("\n") ? code.slice(0, -1) : code);
 
@@ -260,6 +268,9 @@ export function MarkdownCodeBlock({
             >
               <PlayIcon className="size-3" />
             </SharedTooltipTrigger>
+          ) : null}
+          {commandBlock && onRunShellCommand ? (
+            <RunCommandLinesMenu {...commandBlock} onRun={onRunShellCommand} />
           ) : null}
           {viewToggle}
           {copyButton}

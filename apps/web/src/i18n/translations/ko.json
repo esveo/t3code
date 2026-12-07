@@ -34484,5 +34484,6 @@
   "930a28582d2c103f": "The voice that talks to you in a voice call. A change applies from the next call.",
   "591a53f319b0d343": "Reset voice call voice to default",
   "86ca3d79a7d9e0c1": "이 아래의 스레드가 당신을 기다립니다. 열기",
-  "7bb34720f1231beb": "이 아래의 스레드 {count}개가 당신을 기다립니다. 가장 오래된 것 열기"
+  "7bb34720f1231beb": "이 아래의 스레드 {count}개가 당신을 기다립니다. 가장 오래된 것 열기",
+  "b7979df785defd24": "모두 실행, 첫 오류에서 중지"
 }

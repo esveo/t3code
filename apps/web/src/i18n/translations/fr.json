@@ -37981,5 +37981,6 @@
   "930a28582d2c103f": "The voice that talks to you in a voice call. A change applies from the next call.",
   "591a53f319b0d343": "Reset voice call voice to default",
   "86ca3d79a7d9e0c1": "Un fil sous celui-ci vous attend. L'ouvrir",
-  "7bb34720f1231beb": "{count} fils sous celui-ci vous attendent. Ouvrir le plus ancien"
+  "7bb34720f1231beb": "{count} fils sous celui-ci vous attendent. Ouvrir le plus ancien",
+  "b7979df785defd24": "Tout exécuter, s’arrêter à la première erreur"
 }

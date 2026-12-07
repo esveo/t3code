@@ -38148,5 +38148,6 @@
   "930a28582d2c103f": "The voice that talks to you in a voice call. A change applies from the next call.",
   "591a53f319b0d343": "Reset voice call voice to default",
   "86ca3d79a7d9e0c1": "Ein Thread unter diesem wartet auf dich. Öffnen",
-  "7bb34720f1231beb": "{count} Threads unter diesem warten auf dich. Den ältesten öffnen"
+  "7bb34720f1231beb": "{count} Threads unter diesem warten auf dich. Den ältesten öffnen",
+  "b7979df785defd24": "Alle ausführen, beim ersten Fehler stoppen"
 }
