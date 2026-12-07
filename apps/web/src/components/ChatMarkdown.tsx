@@ -26,6 +26,8 @@ import {
 } from "@t3tools/contracts";
 import { parseThreadLinkHref as parseForkThreadLinkHref } from "@t3tools/shared/threadOrchestration";
 import { ThreadLinkChip } from "./threadOrchestration/ThreadLinkChip";
+import { MessageRefChip } from "./esveoMessageRef/MessageRefChip";
+import { parseMessageRefHref } from "./esveoMessageRef/messageRefLink";
 import { pullRequestMediaResource } from "./pullRequest/pullRequestMediaResource";
 import { chatMarkdownImageSource } from "@t3tools/shared/markdownHast";
 import { useAtomValue } from "@effect/atom-react";
@@ -463,6 +465,7 @@ function markdownUrlTransform(href: string) {
   if (parseAssistantCitationHref(href)) return href;
   if (parseComposerContextHref(href)) return href;
   if (parseThreadLinkHref(href) || parseForkThreadLinkHref(href)) return href;
+  if (parseMessageRefHref(href)) return href;
   if (isWindowsDrivePathHref(href)) return href;
   if (isLocalEditorFileHref(href)) return href;
   if (parseMarkdownSandboxFileLink(href)) return href;
@@ -1444,6 +1447,16 @@ const CHAT_MARKDOWN_COMPONENTS = {
           threadId={forkLinkedThreadId}
           label={hastPlainTextDeep(node) || gt`Thread`}
         />
+      );
+    }
+    // Fork: `[label](<t3-ref:quoted words>)` jumps to the earlier message that holds the quote.
+    const messageRefQuote = href ? parseMessageRefHref(href) : null;
+    if (messageRefQuote) {
+      const label = hastPlainTextDeep(node) || messageRefQuote;
+      return threadRef ? (
+        <MessageRefChip threadRef={threadRef} quote={messageRefQuote} label={label} />
+      ) : (
+        <span>{label}</span>
       );
     }
     const contextReference = href ? parseComposerContextHref(href) : null;
