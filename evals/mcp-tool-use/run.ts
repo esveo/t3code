@@ -81,6 +81,8 @@ import {
 import { ThemeToolkit } from "../../apps/server/src/mcp/toolkits/theme/tools.ts";
 import { ThreadToolkit } from "../../apps/server/src/mcp/toolkits/thread/tools.ts";
 import { WorktreeToolkit } from "../../apps/server/src/mcp/toolkits/worktree/tools.ts";
+// Fork: t3_thread_move.
+import { EsveoThreadMoveToolkit } from "../../apps/server/src/mcp/toolkits/esveoThreadMove/tools.ts";
 import {
   CLAUDE_PROVIDER,
   makeClaudeQueryOptions,
@@ -502,6 +504,7 @@ export const normalizeToolInput = (name: string, input: unknown) => {
 const t3SourceTools: ReadonlyArray<Tool.Any> = [
   OrchestratorToolkit,
   ThreadToolkit,
+  EsveoThreadMoveToolkit,
   AttachmentToolkit,
   ProjectToolkit,
   EnvironmentToolkit,

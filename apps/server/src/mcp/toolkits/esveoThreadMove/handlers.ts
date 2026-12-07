@@ -1,0 +1,192 @@
+import {
+  OrchestratorMcpFailure,
+  type OrchestrationV2ThreadShell,
+  type ProjectId,
+  type ThreadId,
+  type ThreadWorkspaceDestination,
+} from "@t3tools/contracts";
+import * as Duration from "effect/Duration";
+import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Option from "effect/Option";
+
+import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
+import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
+import * as ProjectService from "../../../project/ProjectService.ts";
+import * as ThreadWorkspaceService from "../../../project/ThreadWorkspaceService.ts";
+import * as McpToolAccess from "../../McpToolAccess.ts";
+import { readThread, unavailable } from "../../threadAccess.ts";
+import { EsveoThreadMoveToolkit, ThreadMoveTool } from "./tools.ts";
+
+type Input = typeof ThreadMoveTool.parametersSchema.Type;
+type Move =
+  | { readonly type: "workspace"; readonly destination: ThreadWorkspaceDestination }
+  | { readonly type: "promote" };
+
+const invalid = (message: string) =>
+  new OrchestratorMcpFailure({ code: "invalid_request", message });
+const refused = (error: ThreadWorkspaceService.ThreadWorkspaceError) =>
+  new OrchestratorMcpFailure({ code: "invalid_request", message: error.reason });
+
+// A deferred move waits this long for the calling turn, then for a checkpoint save after it.
+const TURN_WAIT = Duration.hours(6);
+const CHECKPOINT_POLLS = 60;
+
+// macOS writes these into any folder a user opens; they are not the thread's work.
+const IGNORED_FILES = new Set([".DS_Store"]);
+
+const plan = Effect.fn("mcp.esveoThreadMove.plan")(function* (
+  input: Input,
+  shell: OrchestrationV2ThreadShell,
+) {
+  const projects = yield* ProjectService.ProjectService;
+  const folders = yield* ManagedProjectFolders.ManagedProjectFolders;
+  const project = (projectId: ProjectId) =>
+    projects.getById(projectId).pipe(
+      Effect.map(Option.getOrUndefined),
+      Effect.mapError(() => unavailable()),
+    );
+  const fromScratch = yield* folders.isScratchProject(shell.projectId);
+  const previousCwd =
+    shell.worktreePath ?? (yield* project(shell.projectId))?.workspaceRoot ?? null;
+  // Where the thread will work, as far as is known before the move; null when it makes a folder.
+  const scratchCwd = fromScratch ? shell.worktreePath : null;
+  const required = <A>(value: A | undefined, name: string) =>
+    value === undefined
+      ? Effect.fail(invalid(`to: "${input.to}" needs \`${name}\`.`))
+      : Effect.succeed(value);
+
+  let move: Move;
+  let cwd: string | null;
+  switch (input.to) {
+    case "project": {
+      const projectId = yield* required(input.projectId, "projectId");
+      const target = yield* project(projectId);
+      if (target === undefined || target.archivedAt != null) {
+        return yield* invalid("The destination project is unavailable.");
+      }
+      move = { type: "workspace", destination: { type: "project", projectId } };
+      cwd = (yield* folders.isScratchProject(projectId)) ? scratchCwd : target.workspaceRoot;
+      break;
+    }
+    case "no_project":
+      move = { type: "workspace", destination: { type: "scratch" } };
+      cwd = scratchCwd;
+      break;
+    case "new_project":
+      move = { type: "promote" };
+      cwd = previousCwd;
+      break;
+    case "folder":
+    case "project_folder": {
+      const path = yield* required(input.path, "path");
+      move = {
+        type: "workspace",
+        destination: { type: input.to === "folder" ? "directory" : "project-directory", path },
+      };
+      cwd = path;
+      break;
+    }
+  }
+
+  // A No project folder belongs to its thread; leaving it would strand the thread's files.
+  if (
+    fromScratch &&
+    shell.worktreePath !== null &&
+    cwd !== shell.worktreePath &&
+    input.leaveFiles !== true
+  ) {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const entries = yield* fileSystem
+      .readDirectory(shell.worktreePath)
+      .pipe(Effect.orElseSucceed((): ReadonlyArray<string> => []));
+    if (entries.some((entry) => !IGNORED_FILES.has(entry))) {
+      return yield* invalid(
+        `The thread's No project folder ${shell.worktreePath} has files it would leave behind. Use to: "new_project" to make that folder a project, or pass leaveFiles: true.`,
+      );
+    }
+  }
+  return { move, previousCwd, cwd };
+});
+
+const perform = Effect.fn("mcp.esveoThreadMove.perform")(function* (
+  threadId: ThreadId,
+  move: Move,
+  previousCwd: string | null,
+) {
+  const workspace = yield* ThreadWorkspaceService.ThreadWorkspaceService;
+  if (move.type === "promote") {
+    const { projectId } = yield* workspace.promote({ threadId }).pipe(Effect.mapError(refused));
+    const projects = yield* ProjectService.ProjectService;
+    const project = yield* projects.getById(projectId).pipe(Effect.mapError(() => unavailable()));
+    const cwd = Option.getOrUndefined(project)?.workspaceRoot ?? previousCwd ?? "";
+    return { projectId, previousCwd, cwd, cwdChanged: cwd !== previousCwd };
+  }
+  const moved = yield* workspace
+    .moveWorkspace({ threadId, target: move.destination })
+    .pipe(Effect.mapError(refused));
+  return { ...moved, previousCwd, cwdChanged: moved.cwd !== previousCwd };
+});
+
+/**
+ * The calling thread cannot move while its own turn runs. Its move waits for the turn,
+ * then for a checkpoint save after it, and gives up when a new turn starts first.
+ */
+const moveAfterTurn = Effect.fn("mcp.esveoThreadMove.afterTurn")(function* <R>(
+  shell: OrchestrationV2ThreadShell,
+  runId: NonNullable<OrchestrationV2ThreadShell["activeRunId"]>,
+  move: Move,
+  previousCwd: string | null,
+  check: Effect.Effect<unknown, OrchestratorMcpFailure, R>,
+) {
+  const threads = yield* ThreadManagement.ThreadManagementService;
+  const waited = yield* threads.waitForThread({
+    projectId: shell.projectId,
+    threadId: shell.id,
+    runId,
+    timeoutMs: Duration.toMillis(TURN_WAIT),
+  });
+  if (waited.timedOut) return yield* Effect.logWarning("esveo-thread-move.turn-wait-timed-out");
+  for (let poll = 0; poll < CHECKPOINT_POLLS; poll++) {
+    const records = yield* threads.getThreadRecords(shell.id, ["runs", "runtimeRequests"], {
+      turnItemTypes: [],
+    });
+    const blocker = yield* threads.getWorkspaceMoveBlocker(records);
+    if (blocker === "unfinished-work") {
+      return yield* Effect.logWarning("esveo-thread-move.new-turn-started");
+    }
+    if (blocker === null) {
+      // The caller's access may have changed during the turn.
+      yield* check;
+      return yield* perform(shell.id, move, previousCwd);
+    }
+    yield* Effect.sleep(Duration.seconds(1));
+  }
+  return yield* Effect.logWarning("esveo-thread-move.checkpoint-wait-timed-out");
+});
+
+export const layer = McpToolAccess.toLayer(EsveoThreadMoveToolkit, {
+  t3_thread_move: McpToolAccess.writesEnvironment((input, check) =>
+    Effect.gen(function* () {
+      const { threads, projection, caller } = yield* readThread(input.threadId);
+      const shell = yield* threads
+        .getThreadShell(projection.thread.id)
+        .pipe(Effect.mapError(() => unavailable()));
+      if (shell === null || shell.deletedAt !== null) {
+        return yield* new OrchestratorMcpFailure({
+          code: "thread_not_found",
+          message: "The thread was not found.",
+        });
+      }
+      const { move, previousCwd, cwd } = yield* plan(input, shell);
+      if (caller?.id === shell.id && shell.activeRunId !== null) {
+        yield* moveAfterTurn(shell, shell.activeRunId, move, previousCwd, check).pipe(
+          Effect.ignoreCause({ log: true }),
+          Effect.forkDetach,
+        );
+        return { movesWhenTurnEnds: true as const, previousCwd, cwd };
+      }
+      return yield* perform(shell.id, move, previousCwd);
+    }),
+  ),
+});
