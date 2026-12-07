@@ -977,6 +977,21 @@ const program = Effect.gen(function* () {
             rawInput: { command: ["child-tool"] },
           },
         });
+        if (idleError === "grok-background") {
+          for (const status of ["in_progress", "completed"] as const) {
+            writeJsonRpcNotification("session/update", {
+              sessionId: requestedSessionId,
+              update: {
+                sessionUpdate: "tool_call_update",
+                toolCallId: "call-idle-error-background",
+                title: "Background command",
+                kind: "execute",
+                status,
+                rawInput: { command: ["background-command"] },
+              },
+            });
+          }
+        }
         writeJsonRpcNotification("session/update", {
           sessionId: requestedSessionId,
           update: {

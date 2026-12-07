@@ -7135,18 +7135,24 @@ describe("AcpAdapterV2", () => {
       const childProcessSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
       const mockAgentPath = yield* bundledMockAgentPath;
       const instanceId = ProviderInstanceId.make("grok-idle-error-background");
-      const adapter = yield* makeGrokAdapterV2({
+      const adapter = yield* makeAcpAdapterV2({
         instanceId,
-        settings: DEFAULT_GROK_SETTINGS,
-        environment: {},
-        hostPlatform: yield* HostProcess.Platform,
         selfInvocation: yield* resolveSelfInvocation(),
-        makeRuntime: (input) =>
-          makeMockRuntime({
+        flavor: {
+          driver: ACP_TEST_DRIVER,
+          capabilities: AcpProviderCapabilitiesV2,
+          isBackgroundCommandTool: (toolCall) =>
+            toolCall.toolCallId === "call-idle-error-background",
+          extractBackgroundTaskId: (toolCall) =>
+            toolCall.toolCallId === "call-idle-error-background"
+              ? "idle-error-background"
+              : undefined,
+          makeRuntime: makeMockRuntime({
             childProcessSpawner,
             mockAgentPath,
             environment: { T3_ACP_IDLE_ERROR: "grok-background" },
-          })(input).pipe(Effect.flatMap(makeXAiPromptCompletionRuntime)),
+          }),
+        },
       });
       const threadId = ThreadId.make("grok-idle-error-background");
       const modelSelection = { instanceId, model: "default" } as const;
