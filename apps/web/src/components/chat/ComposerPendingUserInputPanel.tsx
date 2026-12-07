@@ -149,14 +149,20 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
     }, 200);
   };
 
-  const selectOptionFromShortcut = useEffectEvent(handleOptionSelection);
   const backgroundThread = use(BackgroundThreadContext);
   const isActivePane = useIsActiveChatPane();
+  const selectOptionFromShortcut = useEffectEvent((digit: number, repeat: boolean) => {
+    if (!activeQuestion || responseDisabled || isCollapsed || backgroundThread || !isActivePane)
+      return false;
+    const option = activeQuestion.options[digit - 1];
+    if (!option) return false;
+    if (!repeat) handleOptionSelection(activeQuestion.id, option.value ?? option.label);
+    return true;
+  });
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes a document keydown listener for digit shortcuts while a question is answerable
   useEffect(() => {
-    if (!activeQuestion || responseDisabled || isCollapsed || backgroundThread || !isActivePane)
-      return;
+    if (!activeQuestion) return;
     const handler = (event: globalThis.KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target;
@@ -171,17 +177,12 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       }
       const digit = Number.parseInt(event.key, 10);
       if (Number.isNaN(digit) || digit < 1 || digit > 9) return;
-      const optionIndex = digit - 1;
-      if (optionIndex >= activeQuestion.options.length) return;
-      const option = activeQuestion.options[optionIndex];
-      if (!option) return;
+      if (!selectOptionFromShortcut(digit, event.repeat)) return;
       event.preventDefault();
-      if (event.repeat) return;
-      selectOptionFromShortcut(activeQuestion.id, option.value ?? option.label);
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [activeQuestion, backgroundThread, isActivePane, isCollapsed, responseDisabled]);
+  }, [activeQuestion]);
 
   if (!activeQuestion) {
     return null;
@@ -197,7 +198,10 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       .join(" "),
   );
   const questionTextAlign = promptDirection === "rtl" ? "text-right" : "text-left";
-  const shortcutOptionCount = Math.min(activeQuestion.options.length, 9);
+  const shortcutOptionCount =
+    !responseDisabled && !isCollapsed && !backgroundThread && isActivePane
+      ? Math.min(activeQuestion.options.length, 9)
+      : 0;
 
   return (
     <Collapsible

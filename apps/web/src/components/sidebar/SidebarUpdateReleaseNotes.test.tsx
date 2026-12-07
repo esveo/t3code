@@ -6,6 +6,10 @@ const testState = vi.hoisted(() => ({
   addToast: vi.fn(),
 }));
 
+interface TestGt {
+  (strings: TemplateStringsArray | object, ...values: unknown[]): string | TestGt;
+}
+
 vi.mock("gt-react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("gt-react")>();
   const renderValue = (value: unknown): string => {
@@ -22,10 +26,7 @@ vi.mock("gt-react", async (importOriginal) => {
     }
     return renderValue(Object.values(value)[0]);
   };
-  const fallback = (
-    strings: TemplateStringsArray | object,
-    ...values: unknown[]
-  ): string | typeof fallback => {
+  const fallback: TestGt = (strings, ...values) => {
     if (!Array.isArray((strings as TemplateStringsArray).raw)) return fallback;
     return (strings as TemplateStringsArray).reduce(
       (result, part, index) => result + renderValue(values[index - 1]) + part,

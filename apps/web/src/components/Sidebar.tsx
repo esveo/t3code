@@ -258,7 +258,7 @@ import {
 } from "./threadOrchestration/ThreadParentActions";
 import type { ChildThreadGroups } from "./threadOrchestration/childThreads.logic";
 import { useChildThreadGroups } from "./threadOrchestration/coordinatorLinks";
-import { forkSidebarList, useForkSidebarGroups } from "./sidebarProjectRuns/forkSidebarList";
+import { forkSidebarGroups, forkSidebarList } from "./sidebarProjectRuns/forkSidebarList";
 import { useSidebarProjectRuns } from "./sidebarProjectRuns/useSidebarProjectRuns";
 import { deriveProviderEntriesByEnvironment } from "../providerInstances";
 import { useStableCallback } from "../hooks/useStableCallback";
@@ -1434,7 +1434,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     keepEmptyFolders: (group) =>
       scopedProjectGroups.length > 0 || (group.pinned && !group.archived),
   });
-  const { crossProjectRunKeys, projectGroupByThreadProjectKey } = useForkSidebarGroups({
+  const { crossProjectRunKeys, projectGroupByThreadProjectKey } = forkSidebarGroups({
     threads,
     childThreadGroups,
     projectGroups,
@@ -1654,6 +1654,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     unsubscribeCommit();
     unsubscribeBlocked();
   };
+  const navigateToThreadStable = useStableCallback(navigateToThread);
+  const handleThreadFileDropStable = useStableCallback(handleThreadFileDrop);
 
   const navigateToDraft = (draftId: DraftId) => {
     clearSelection();
@@ -3702,7 +3704,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         }}
                         onSelect={() => selectThreadSearchResult(thread)}
                         onContextMenu={handleSearchResultContextMenu}
-                        onFileDropThreads={handleThreadFileDrop}
+                        onFileDropThreads={handleThreadFileDropStable}
                       />
                     );
                   })}
@@ -3883,7 +3885,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           timestampFormat={timestampFormat}
                           onThreadClick={handleThreadClickStable}
-                          onThreadActivate={navigateToThread}
+                          onThreadActivate={navigateToThreadStable}
                           onStartRename={startThreadRename}
                           onRenameTitleChange={setRenamingTitle}
                           onCommitRename={commitThreadRename}
@@ -3898,8 +3900,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           onUnsnooze={attemptUnsnooze}
                           onUnpin={attemptUnpin}
                           onAcknowledgeWoke={acknowledgeWoke}
-                          onFileDropThreads={handleThreadFileDrop}
-                          {...forkList.rowProps(threadKey, section)}
+                          onFileDropThreads={handleThreadFileDropStable}
+                          crossProjectCoordinator={crossProjectRunKeys.has(threadKey)}
+                          projectRunPlacement={
+                            section === "active"
+                              ? (activeRuns.plan.placementByThreadKey.get(threadKey) ?? null)
+                              : section === "settled"
+                                ? (settledRuns.plan.placementByThreadKey.get(threadKey) ?? null)
+                                : null
+                          }
                         />
                       );
                     };
