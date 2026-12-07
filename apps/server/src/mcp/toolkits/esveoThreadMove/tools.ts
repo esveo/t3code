@@ -7,6 +7,7 @@ import {
   TrimmedNonEmptyString,
 } from "@t3tools/contracts";
 import * as FileSystem from "effect/FileSystem";
+import * as Path from "effect/Path";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
 import { Tool, Toolkit } from "effect/ai";
@@ -51,6 +52,7 @@ export const ThreadMoveTool = Tool.make("t3_thread_move", {
     ProjectService.ProjectService,
     ManagedProjectFolders.ManagedProjectFolders,
     FileSystem.FileSystem,
+    Path.Path,
     SecureRandom.SecureRandom,
   ],
 })

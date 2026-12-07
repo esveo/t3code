@@ -13,6 +13,8 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
+import * as Logger from "effect/Logger";
+import * as Path from "effect/Path";
 import { McpSchema, McpServer } from "effect/ai";
 
 import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementService.ts";
@@ -53,10 +55,13 @@ const setup = (options: {
     const moves: Array<{ threadId: ThreadId; target: ThreadWorkspaceDestination }> = [];
     const moved = yield* Deferred.make<void>();
     const turnEnded = yield* Deferred.make<void>();
+    const warned = yield* Deferred.make<void>();
+    const folderEntries = [...(options.folderEntries ?? [])];
+    let callerRunning = true;
     const shell = (id: ThreadId) => ({
       ...McpToolAccessTestkit.liveThreadShell(id, {
         runtimeMode: id === caller ? (options.callerMode ?? "full-access") : "full-access",
-        activeRunId: id === caller ? RunId.make("run:caller") : null,
+        activeRunId: id === caller && callerRunning ? RunId.make("run:caller") : null,
       }),
       projectId: scratchProjectId,
       worktreePath: folderOf(id),
@@ -76,6 +81,7 @@ const setup = (options: {
             } as never),
           waitForThread: (input) =>
             Deferred.await(turnEnded).pipe(
+              Effect.andThen(Effect.sync(() => (callerRunning = false))),
               Effect.as({ threadId: input.threadId, run: null, timedOut: false }),
             ),
           getThreadRecords: () => Effect.succeed({} as never),
@@ -100,9 +106,10 @@ const setup = (options: {
       ),
       Layer.provide(
         FileSystem.layerNoop({
-          readDirectory: () => Effect.succeed([...(options.folderEntries ?? [])]),
+          readDirectory: () => Effect.sync(() => [...folderEntries]),
         }),
       ),
+      Layer.provide(Path.layer),
       Layer.provide(
         Layer.mock(ThreadWorkspaceService.ThreadWorkspaceService)({
           moveWorkspace: (input) =>
@@ -113,6 +120,7 @@ const setup = (options: {
         }),
       ),
     );
+    const services = yield* Layer.build(layer);
     const call = (args: Record<string, unknown>) =>
       Effect.flatMap(McpServer.McpServer, (server) =>
         server.callTool({ name: "t3_thread_move", arguments: args }),
@@ -130,9 +138,16 @@ const setup = (options: {
           capabilities: new Set(["orchestration"] as const),
         }),
         Effect.provideService(McpSchema.McpServerClient, client),
-        Effect.provide(layer),
+        Effect.provide(services),
+        Effect.provide(
+          Logger.layer([
+            Logger.make(({ logLevel }) => {
+              if (logLevel === "Warn") Deferred.doneUnsafe(warned, Effect.void);
+            }),
+          ]),
+        ),
       );
-    return { call, moves, moved, turnEnded };
+    return { call, moves, moved, turnEnded, warned, folderEntries };
   });
 
 const failureOf = (result: McpSchema.CallToolResult) => {
@@ -187,5 +202,36 @@ it.effect("moves the calling thread once its turn ends", () =>
     expect(moves).toEqual([
       { threadId: caller, target: { type: "project", projectId: targetProjectId } },
     ]);
+  }),
+);
+
+it.effect("moves the calling thread where it was last asked to", () =>
+  Effect.gen(function* () {
+    const { call, moves, moved, turnEnded } = yield* setup({});
+    yield* call({ to: "project", projectId: targetProjectId });
+    yield* call({ to: "no_project" });
+    yield* Deferred.succeed(turnEnded, undefined);
+    yield* Deferred.await(moved);
+    expect(moves).toEqual([{ threadId: caller, target: { type: "scratch" } }]);
+  }),
+);
+
+it.effect("rechecks the No project folder when the turn ends", () =>
+  Effect.gen(function* () {
+    const { call, moves, turnEnded, warned, folderEntries } = yield* setup({});
+    const result = yield* call({ to: "project", projectId: targetProjectId });
+    expect(result.structuredContent).toMatchObject({ movesWhenTurnEnds: true });
+    folderEntries.push("notes.md");
+    yield* Deferred.succeed(turnEnded, undefined);
+    yield* Deferred.await(warned);
+    expect(moves).toEqual([]);
+  }),
+);
+
+it.effect("refuses up front what the calling thread could not do after its turn", () =>
+  Effect.gen(function* () {
+    const { call } = yield* setup({});
+    const result = yield* call({ to: "project_folder", path: "/projects/target" });
+    expect(failureOf(result)).toMatchObject({ code: "invalid_request" });
   }),
 );
