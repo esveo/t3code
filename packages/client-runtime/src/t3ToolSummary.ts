@@ -1095,16 +1095,22 @@ export function summarizeT3ToolCalls(
       const count = selected.length;
       label = done
         ? resolve(
-            msg(
-              "{count, plural, one {Read terminals {count} time} other {Read terminals {count} times}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Read terminals ${{ count }} time`,
+                other: part`Read terminals ${{ count }} times`,
+              },
+            )}`,
           )
         : resolve(
-            msg(
-              "{count, plural, one {Tried to read terminals {count} time} other {Tried to read terminals {count} times}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Tried to read terminals ${{ count }} time`,
+                other: part`Tried to read terminals ${{ count }} times`,
+              },
+            )}`,
           );
       break;
     }
