@@ -91,7 +91,6 @@ import { buildThreadTitleRegenerationMenuItems } from "./thread-title-regenerati
 import { useCanMoveThreadWorkspace } from "./useThreadWorkspace";
 import { canTurnThreadIntoProject, turnThreadIntoProject } from "./turnThreadIntoProject";
 import { threadCanArchive } from "../home/threadArchive";
-import { useCanShareWithGuest } from "./useCanShareWithGuest";
 import { EsveoThreadRowContent } from "../esveoThreadRow/EsveoThreadRowContent";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import {

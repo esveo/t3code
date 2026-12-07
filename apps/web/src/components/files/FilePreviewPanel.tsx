@@ -1359,8 +1359,13 @@ function FilePreviewPanelContent({
     if (pending) useRightPanelStore.getState().keepFile(threadRef, path);
     onPendingChange(path, pending);
   });
-  const relativePath =
-    attachment === undefined ? resolveFilePreviewPath(requestedPath, cwd) : requestedPath;
+  const homePathFallback = useHomePathFallback(
+    environmentId,
+    cwd,
+    attachment === undefined ? resolveFilePreviewPath(requestedPath, cwd) : requestedPath,
+    attachment === undefined,
+  );
+  const relativePath = homePathFallback.path;
   const draft = typeof composerDraftTarget === "string";
   const gt = useGT();
   const sizeFormat = new Intl.NumberFormat(useFormattingLocale());

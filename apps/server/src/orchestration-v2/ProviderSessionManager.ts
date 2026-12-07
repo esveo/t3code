@@ -96,7 +96,7 @@ import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 
 const DEFAULT_IDLE_TIMEOUT_MS = 2 * 60 * 1000;
 // Without native resume, a released session comes back as a summary of the thread, so it stays longer.
-const NO_NATIVE_RESUME_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+const NO_RESUME_IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 // Fork: 24h instead of 4h so long watch loops and monitors keep their session.
 const DEFAULT_MAX_IDLE_PIN_MS = 24 * 60 * 60 * 1000;
 const RELEASE_SCOPE_CLOSE_TIMEOUT_MS = 30 * 1000;

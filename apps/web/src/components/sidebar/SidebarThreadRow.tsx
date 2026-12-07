@@ -923,7 +923,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     : null;
 
   const isUnread = hasUnseenCompletion({ ...thread, lastVisitedAt });
-  const status = resolveThreadListRowStatus({ ...thread, lastVisitedAt });
+  const ownStatus = resolveDoneWhileWaitingStatus(
+    resolveThreadListRowStatus({ ...thread, lastVisitedAt }),
+    thread,
+    isUnread,
+  );
+  const waitingForYou = useWaitingForYou(thread);
+  const status = withWaitingForYou(ownStatus, waitingForYou);
+  const isWaitingForYou = status !== ownStatus;
   const lastVisitedDate = lastVisitedAt === undefined ? null : parseTimestampDate(lastVisitedAt);
   const wokeAtDate = props.wokeAt === null ? null : parseTimestampDate(props.wokeAt);
   const isWoke =
@@ -963,7 +970,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             }
           : status === "input"
             ? {
-                label: gt({ context: "thread status: needs user input" })`Input`,
+                label: isWaitingForYou
+                  ? gt({
+                      context: "thread status: a child thread needs user input",
+                    })`Waiting for you`
+                  : gt({ context: "thread status: needs user input" })`Input`,
                 icon: "input" as const,
                 className: "text-indigo-600 dark:text-indigo-300",
               }
@@ -1838,6 +1849,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               </span>
             )}
             {draftIndicator}
+            {rowLead !== "project" ? (
+              <SidebarProjectRunRowLead
+                thread={thread}
+                crossProject={rowLead === "cross-project"}
+              />
+            ) : null}
             {title}
             {multiline ? titleLineItems : null}
             {pinIndicator}

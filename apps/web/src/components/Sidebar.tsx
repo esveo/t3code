@@ -150,7 +150,8 @@ import { isCommandPaletteOpen, openCommandPalette } from "../commandPaletteBus";
 import { registerAdvanceToNextThread } from "../advanceToNextThread";
 import { registerSettleAndAdvance } from "../settleAndAdvance";
 import { resolveThreadActionProjectRef, startNewThreadFromContext } from "../lib/chatThreadActions";
-import { useClientSettings } from "../hooks/useSettings";
+import { useBoringSidebarEnabled, useClientSettings } from "../hooks/useSettings";
+import { AutoArrangeButton } from "./split/AutoArrangeButton";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useNowMinute } from "../hooks/useNowMinute";
@@ -253,10 +254,7 @@ import {
   ThreadParentDialogHost,
   useThreadParentActions,
 } from "./threadOrchestration/ThreadParentActions";
-import {
-  sidebarRowsWithCoordinators,
-  type ChildThreadGroups,
-} from "./threadOrchestration/childThreads.logic";
+import type { ChildThreadGroups } from "./threadOrchestration/childThreads.logic";
 import { useChildThreadGroups } from "./threadOrchestration/coordinatorLinks";
 import { forkSidebarList, useForkSidebarGroups } from "./sidebarProjectRuns/forkSidebarList";
 import { useSidebarProjectRuns } from "./sidebarProjectRuns/useSidebarProjectRuns";
@@ -324,8 +322,6 @@ declare module "@tanstack/react-router" {
     sidebarFileDropId?: string;
   }
 }
-
-let nextFileDropNavigationId = 0;
 
 function sameSidebarProviderEntries(
   left: ReadonlyMap<string, SidebarProviderEntry>,
@@ -968,6 +964,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     projectIconFallbacksByKey,
     projectScopeItems: lookupProjectScopeItems,
   } = useSidebarLookups();
+  const threadParentActions = useThreadParentActions();
   const delegatedUnderParent = useDelegatedUnderParent();
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebarMobile();
@@ -976,7 +973,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const confirmThreadArchive = useClientSettings((s) => s.confirmThreadArchive);
   const timestampFormat = useClientSettings((s) => s.timestampFormat);
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
-  const twoLineThreadCards = useTwoLineThreadCards();
+  const fileDropNavigationId = useRef(0);
   const {
     settleThread,
     unsettleThread,
@@ -1383,12 +1380,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const {
     pinnedThreads,
     draggableThreadKeys,
-    activeThreads,
+    activeThreads: ungroupedActiveThreads,
     workingThreads,
     snoozedThreads,
     settledThreads,
     snoozeNow,
-    searchableThreads,
+    searchableThreads: baseSearchableThreads,
     settledVisibleCount,
     settledCount,
     olderSettledShelf,
@@ -1636,7 +1633,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     // Hand files to the composer only once this drop's own history entry commits. Wait on that
     // entry, not navigate: TanStack leaves navigate pending when a blocker declines the push,
     // and settles it early when a later navigation starts.
-    const navigationId = `sidebar-file-drop-${(nextFileDropNavigationId += 1)}`;
+    const navigationId = `sidebar-file-drop-${(fileDropNavigationId.current += 1)}`;
     const settled = Promise.withResolvers<void>();
     let queuedId: string | null = null;
     const unsubscribeCommit = router.history.subscribe(({ location }) => {

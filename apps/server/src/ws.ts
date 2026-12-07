@@ -158,7 +158,7 @@ import {
   HttpServerRespondable,
   HttpServerResponse,
 } from "effect/http";
-import { Rpc, RpcGroup, RpcSerialization, RpcServer } from "effect/rpc";
+import { RpcGroup, RpcSerialization, RpcServer } from "effect/rpc";
 
 import * as CheckpointDiffQuery from "./checkpointing/CheckpointDiffQuery.ts";
 import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.ts";
@@ -1215,15 +1215,6 @@ const ForkServerWsRpcGroup =
 // crosses TypeScript's instantiation limit and the layer's requirements degrade to
 // `any`, so the handlers are registered as two disjoint, smaller groups.
 type UpstreamServerWsRpc = RpcGroup.Rpcs<typeof UpstreamServerWsRpcGroup>;
-type ForkServerWsRpc = RpcGroup.Rpcs<typeof ForkServerWsRpcGroup>;
-type ServerWsRpcRequirements =
-  | RpcServer.Protocol
-  | Rpc.ToHandler<UpstreamServerWsRpc>
-  | Rpc.Middleware<UpstreamServerWsRpc>
-  | Rpc.ServicesServer<UpstreamServerWsRpc>
-  | Rpc.ToHandler<ForkServerWsRpc>
-  | Rpc.Middleware<ForkServerWsRpc>
-  | Rpc.ServicesServer<ForkServerWsRpc>;
 const FIRST_WS_RPC_PREFIXES = ["server", "provider"] as const;
 const SECOND_WS_RPC_PREFIXES = [
   "pullRequests",

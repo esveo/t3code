@@ -194,8 +194,10 @@ export function AssistantSelectionToolbar({
     actionsRef.current?.cancel();
     setSelection(null);
   };
-  const cite = () => {
-    if (tooLong || !onCite?.(selection.citation, selection.sourceAnchor)) return false;
+  const cite = (comment?: string) => {
+    const citation =
+      comment === undefined ? selection.citation : { ...selection.citation, comment };
+    if (tooLong || !onCite?.(citation, selection.sourceAnchor)) return false;
     window.getSelection()?.removeAllRanges();
     dismiss();
     return true;
@@ -210,11 +212,11 @@ export function AssistantSelectionToolbar({
   };
   if (!onCite && !readable) return null;
   return createPortal(
-    <div
+    <Group
       ref={toolbarRef}
       role="toolbar"
       aria-label={gt`Selection actions`}
-      className="fixed z-50 flex max-w-[calc(100vw-1rem)] gap-1"
+      className="fixed z-50 max-w-[calc(100vw-1rem)]"
       style={{ left: selection.position.x, top: selection.position.y }}
       onPointerDown={(event) => event.preventDefault()}
       onKeyDown={(event) => {
@@ -226,19 +228,32 @@ export function AssistantSelectionToolbar({
       }}
     >
       {onCite ? (
-        <Button
-          type="button"
-          size="xs"
-          variant="glass"
-          disabled={tooLong}
-          aria-label={tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`}
-          onClick={cite}
-        >
-          <QuoteIcon aria-hidden="true" className="size-3.5" />
-          {tooLong
-            ? gt`Shorten selection`
-            : gt({ context: "verb, button that quotes the selected text" })`Cite`}
-        </Button>
+        <>
+          <Button
+            type="button"
+            size="xs"
+            variant="glass"
+            disabled={tooLong}
+            aria-label={
+              tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`
+            }
+            onClick={cite}
+          >
+            <QuoteIcon aria-hidden="true" className="size-3.5" />
+            {tooLong
+              ? gt`Shorten selection`
+              : gt({ context: "verb, button that quotes the selected text" })`Cite`}
+          </Button>
+          {!tooLong ? (
+            <CitationQuickReplyButtons
+              onReply={cite}
+              threadRef={threadRef}
+              messageId={selection.citation.messageId}
+              selection={selection.citation.text}
+              source={selection.sourceAnchor.source}
+            />
+          ) : null}
+        </>
       ) : null}
       {readable ? (
         <Button type="button" size="xs" variant="glass" onClick={read}>
@@ -246,7 +261,7 @@ export function AssistantSelectionToolbar({
           {gt`Read from here`}
         </Button>
       ) : null}
-    </div>,
+    </Group>,
     document.body,
   );
 }

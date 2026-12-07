@@ -460,6 +460,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
   const rawLinks = thread?.pullRequests ?? [];
   const links = visibleThreadPullRequests(rawLinks);
   const lines = pullRequestListLines(resolveThreadPullRequestChains(rawLinks));
+  const { items: statusItems, toggle: toggleStatusSection } = usePullRequestStatusListItems(lines);
   const lastSynced = latestSyncedAt(links);
   const linkCount = links.length;
   const modifiers = useShortcutModifierState(true);
@@ -610,18 +611,30 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
               </>
             ) : null
           }
-          renderItem={({ item: line }) => (
-            <LinkRow
-              line={line}
-              threadRef={threadRef}
-              reference={references.get(line.link) ?? null}
-              speedMode={speedMode}
-              onUnlink={handleUnlink}
-              onSetWatching={supportsWatch ? handleSetWatching : null}
-              onIntent={intendLink}
-              canStartWatch={canStartWatch}
-            />
-          )}
+          renderItem={({ item }) => {
+            if (item.kind === "header") {
+              return (
+                <PullRequestStatusHeader
+                  group={item.group}
+                  open={item.open}
+                  onToggle={toggleStatusSection}
+                />
+              );
+            }
+            const { line } = item;
+            return (
+              <LinkRow
+                line={line}
+                threadRef={threadRef}
+                reference={references.get(line.link) ?? null}
+                speedMode={speedMode}
+                onUnlink={handleUnlink}
+                onSetWatching={supportsWatch ? handleSetWatching : null}
+                onIntent={intendLink}
+                canStartWatch={canStartWatch}
+              />
+            );
+          }}
           estimatedItemSize={44}
           drawDistance={440}
           className="min-h-0 flex-1 overscroll-contain p-1.5"

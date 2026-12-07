@@ -1435,6 +1435,17 @@ const CHAT_MARKDOWN_COMPONENTS = {
         <span>{label ?? gt`Thread`}</span>
       );
     }
+    const forkLinkedThreadId = href ? parseForkThreadLinkHref(href) : null;
+    const chipEnvironmentId = threadRef?.environmentId ?? environmentId;
+    if (forkLinkedThreadId && chipEnvironmentId) {
+      return (
+        <ThreadLinkChip
+          environmentId={chipEnvironmentId}
+          threadId={forkLinkedThreadId}
+          label={hastPlainTextDeep(node) || gt`Thread`}
+        />
+      );
+    }
     const contextReference = href ? parseComposerContextHref(href) : null;
     if (contextReference) {
       const label = hastPlainTextDeep(node) || contextReference.contextId;
