@@ -13917,7 +13917,15 @@ describe("ClaudeAdapterV2 background wake turns", () => {
             session_id: WAKE_NATIVE_SESSION,
           }),
         );
-      return { configDir, startTurn, call, launchSubagent, finishTurn, plans };
+      return {
+        configDir,
+        taskListDirectory: String(harness.threadId).replace(/[^a-zA-Z0-9_-]/g, "-"),
+        startTurn,
+        call,
+        launchSubagent,
+        finishTurn,
+        plans,
+      };
     });
 
   const makeTaskToolHarness = makeTaskToolHarnessWithOptions();
@@ -14095,7 +14103,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     {
       tool: updateTask({ taskId: "2", status: "completed" }),
       listId: undefined,
-      directory: WAKE_NATIVE_SESSION,
+      directory: undefined,
       status: "completed",
     },
     {
@@ -14110,7 +14118,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const harness = yield* makeTaskToolHarnessWithOptions({ CLAUDE_CODE_TASK_LIST_ID: listId });
-        const tasksDir = `${harness.configDir}/tasks/${directory}`;
+        const tasksDir = `${harness.configDir}/tasks/${directory ?? harness.taskListDirectory}`;
         yield* fs.makeDirectory(tasksDir, { recursive: true });
         // The native tool has already written its result before emitting the SDK frame.
         for (const task of [
@@ -14157,7 +14165,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
         const harness = yield* makeTaskToolHarness;
-        const tasksDir = `${harness.configDir}/tasks/${WAKE_NATIVE_SESSION}`;
+        const tasksDir = `${harness.configDir}/tasks/${harness.taskListDirectory}`;
         // Claude has removed the task file before emitting the SDK frame.
         yield* fs.makeDirectory(tasksDir, { recursive: true });
         yield* fs.writeFileString(`${tasksDir}/.highwatermark`, "1");
@@ -14285,7 +14293,7 @@ describe("ClaudeAdapterV2 background wake turns", () => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const harness = yield* makeTaskToolHarness;
-      const tasksDir = `${harness.configDir}/tasks/${WAKE_NATIVE_SESSION}`;
+      const tasksDir = `${harness.configDir}/tasks/${harness.taskListDirectory}`;
       yield* fs.makeDirectory(tasksDir, { recursive: true });
       yield* fs.writeFileString(
         `${tasksDir}/1.json`,
