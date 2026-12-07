@@ -659,7 +659,7 @@ export const make = Effect.gen(function* () {
           trackedFolders,
         },
         undefined,
-        saveProjectSettings(input.projectId, {
+        writeSettingsOverrides(input.projectId, {
           scripts: input.scripts,
           defaultModelSelection: input.defaultModelSelection,
         }),
