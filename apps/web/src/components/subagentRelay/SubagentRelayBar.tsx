@@ -13,6 +13,7 @@ import {
 } from "@t3tools/contracts";
 import { ArrowUpLeftIcon } from "lucide-react";
 import { type ComponentProps, type FormEvent, useLayoutEffect, useRef, useState } from "react";
+import { T, useGT } from "gt-react";
 
 import { ComposerControl, ComposerControlSeparator } from "~/components/chat/ComposerControl";
 import { ComposerPrimaryActions } from "~/components/chat/ComposerPrimaryActions";
@@ -37,6 +38,7 @@ export function SubagentRelayBar(
     readonly threadId: ThreadId;
   },
 ) {
+  const gt = useGT();
   const { environmentId, threadId, provider, modelLabel, effortLabel, status, onOpenParent } =
     props;
   const target = useEnvironmentQuery(
@@ -92,7 +94,7 @@ export function SubagentRelayBar(
 
   return (
     <form onSubmit={onSubmit}>
-      <ComposerSurface.Main>
+      <ComposerSurface.Host>
         <div className="rounded-3xl">
           {target === null ? null : (
             <div className="relative px-3 pt-3.5 pb-2 sm:px-4 sm:pt-4">
@@ -140,7 +142,7 @@ export function SubagentRelayBar(
                   <ComposerControlSeparator />
                   <ComposerControl onClick={onOpenParent}>
                     <ArrowUpLeftIcon />
-                    Open parent
+                    <T>Open parent</T>
                   </ComposerControl>
                 </>
               ) : null}
@@ -161,7 +163,7 @@ export function SubagentRelayBar(
                   isRunning={showStop}
                   canInterrupt={showStop}
                   isSendBusy={sending}
-                  sendDisabledReason={parent === null ? "Loading the parent thread" : null}
+                  sendDisabledReason={parent === null ? gt`Loading the parent thread` : null}
                   isEnvironmentUnavailable={false}
                   isPreparingWorktree={false}
                   hasSendableContent={hasText}
@@ -172,7 +174,7 @@ export function SubagentRelayBar(
             </div>
           </div>
         </div>
-      </ComposerSurface.Main>
+      </ComposerSurface.Host>
     </form>
   );
 }
@@ -208,6 +210,7 @@ function SubagentStatus(props: {
   readonly status: ComponentProps<typeof ProviderSubagentBar>["status"];
   readonly modelDescription: string;
 }) {
+  const gt = useGT();
   const statusRef = useRef<HTMLSpanElement>(null);
   const { status } = props;
   const live = status !== null && isOrchestrationV2WorkActive(status.status);
@@ -234,10 +237,10 @@ function SubagentStatus(props: {
     <span className="flex min-w-0 items-center gap-1.5 text-muted-foreground text-xs tabular-nums">
       <span ref={statusRef} aria-hidden className="truncate" />
       <span aria-hidden className="shrink-0 @max-[620px]/composer-surface:hidden">
-        · Runs on its own
+        <T>· Runs on its own</T>
       </span>
       <span role="status" className="sr-only">
-        {`${props.modelDescription} subagent: ${announcement}`}
+        {gt`${props.modelDescription} subagent: ${announcement}`}
       </span>
     </span>
   );

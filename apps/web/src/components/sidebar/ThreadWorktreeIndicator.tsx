@@ -16,8 +16,8 @@ export function ThreadWorktreeIndicator({
 
   const displayPath = formatWorktreePathForDisplay(worktreePath);
   const tooltip = thread.branch
-    ? gt("Worktree: {path} ({branch})", { path: displayPath, branch: thread.branch })
-    : gt("Worktree: {path}", { path: displayPath });
+    ? gt`Worktree: ${displayPath} (${thread.branch})`
+    : gt`Worktree: ${displayPath}`;
 
   return (
     <Tooltip>

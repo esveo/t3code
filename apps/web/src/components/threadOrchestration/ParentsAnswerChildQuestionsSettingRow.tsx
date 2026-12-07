@@ -19,9 +19,7 @@ export function ParentsAnswerChildQuestionsSettingRow() {
       {...esveoSearchableSetting("parents-answer-child-questions")}
       serverScoped
       settingKeys={["parentsAnswerChildQuestions"]}
-      description={gt(
-        "Let a coordinating thread answer the questions and approvals of the threads it started. Off, only you answer them, and every thread above one that waits shows Waiting for you.",
-      )}
+      description={gt`Let a coordinating thread answer the questions and approvals of the threads it started. Off, only you answer them, and every thread above one that waits shows Waiting for you.`}
       resetAction={
         settings.parentsAnswerChildQuestions !==
         DEFAULT_UNIFIED_SETTINGS.parentsAnswerChildQuestions ? (

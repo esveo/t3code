@@ -43,15 +43,14 @@ export function getDesktopUpdateInstallConfirmationMessage(
   const version = state.downloadedVersion ?? state.availableVersion;
   return version
     ? resolve(
-        msg(
-          "Install update {version} and restart esveo code?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing.",
-          { version },
-        ),
+        msg`Install update ${{ version }} and restart esveo code?
+
+Any running tasks will be interrupted. Make sure you're ready before continuing.`,
       )
     : resolve(
-        msg(
-          "Install update and restart esveo code?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing.",
-        ),
+        msg`Install update and restart esveo code?
+
+Any running tasks will be interrupted. Make sure you're ready before continuing.`,
       );
 }
 
@@ -217,24 +216,6 @@ export function getDesktopUpdateCardTitle(
     if (state.status === "downloaded") return resolve(msg("Update ready to install"));
   }
   return getDesktopUpdateButtonTooltip(state, resolve);
-}
-
-export function getDesktopUpdateInstallConfirmationMessage(
-  state: Pick<DesktopUpdateState, "availableVersion" | "downloadedVersion">,
-  resolve: MessageResolver = m,
-): string {
-  const version = state.downloadedVersion ?? state.availableVersion;
-  return version
-    ? resolve(
-        msg`Install update ${{ version }} and restart T3 Code?
-
-Any running tasks will be interrupted. Make sure you're ready before continuing.`,
-      )
-    : resolve(
-        msg(
-          "Install update and restart T3 Code?\n\nAny running tasks will be interrupted. Make sure you're ready before continuing.",
-        ),
-      );
 }
 
 export function getDesktopUpdateActionError(result: DesktopUpdateActionResult): string | null {

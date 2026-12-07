@@ -15,9 +15,7 @@ export function EsveoSidebarCardSettingRows() {
     <>
       <SettingsRow
         {...esveoSearchableSetting("two-line-thread-cards")}
-        description={gt(
-          "Trail the provider icon behind the thread title instead of giving it a line of its own. The line it saves also carried the branch, pull request badge and diff counts.",
-        )}
+        description={gt`Trail the provider icon behind the thread title instead of giving it a line of its own. The line it saves also carried the branch, pull request badge and diff counts.`}
         resetAction={
           settings.twoLineThreadCards !== DEFAULT_UNIFIED_SETTINGS.twoLineThreadCards ? (
             <SettingResetButton
@@ -38,9 +36,7 @@ export function EsveoSidebarCardSettingRows() {
       />
       <SettingsRow
         {...esveoSearchableSetting("group-sidebar-threads-by-project")}
-        description={gt(
-          "Keep each project's threads together in the sidebar, under a header that folds the project away. Ordering stays by recency: the project with the newest thread leads.",
-        )}
+        description={gt`Keep each project's threads together in the sidebar, under a header that folds the project away. Ordering stays by recency: the project with the newest thread leads.`}
         resetAction={
           settings.groupSidebarThreadsByProject !==
           DEFAULT_UNIFIED_SETTINGS.groupSidebarThreadsByProject ? (
@@ -78,9 +74,7 @@ export function EsveoComposerReadoutSettingRows() {
     <>
       <SettingsRow
         {...esveoSearchableSetting("context-window-control")}
-        description={gt(
-          "Show how full the thread's context window is next to the composer controls.",
-        )}
+        description={gt`Show how full the thread's context window is next to the composer controls.`}
         resetAction={
           settings.contextWindowControlEnabled !==
           DEFAULT_UNIFIED_SETTINGS.contextWindowControlEnabled ? (
@@ -106,9 +100,7 @@ export function EsveoComposerReadoutSettingRows() {
       />
       <SettingsRow
         {...esveoSearchableSetting("prompt-cache-timer")}
-        description={gt(
-          "Show how many minutes are left before the prompt cache expires. Claude only.",
-        )}
+        description={gt`Show how many minutes are left before the prompt cache expires. Claude only.`}
         resetAction={
           settings.promptCacheTimerEnabled !== DEFAULT_UNIFIED_SETTINGS.promptCacheTimerEnabled ? (
             <SettingResetButton
@@ -143,9 +135,7 @@ export function EsveoThreadDetailsSettingRow() {
   return (
     <SettingsRow
       {...esveoSearchableSetting("thread-details-open-by-default")}
-      description={gt(
-        "Open the thread details card with workspace and version control in every thread. Off, it stays closed until you open it, and each thread remembers your choice.",
-      )}
+      description={gt`Open the thread details card with workspace and version control in every thread. Off, it stays closed until you open it, and each thread remembers your choice.`}
       resetAction={
         settings.threadDetailsOpenByDefault !==
         DEFAULT_UNIFIED_SETTINGS.threadDetailsOpenByDefault ? (

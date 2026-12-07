@@ -79,6 +79,7 @@ function overlay(
     audible: audio?.audible ?? false,
     controller: "none" as const,
     favicon: icon,
+    viewerSize: null,
   };
 }
 

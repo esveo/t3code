@@ -1,4 +1,4 @@
-import { T } from "gt-react";
+import { mFallback, T } from "gt-react";
 import type { ReactNode } from "react";
 
 import { SETTINGS_SEARCH_ITEMS, type SettingsSearchItemId } from "../settings/settingsSearch";
@@ -32,7 +32,7 @@ export function forkSearchableSetting(id: SettingsSearchItemId): {
   readonly title: string;
 } {
   const item = SETTINGS_SEARCH_ITEMS.find((candidate) => candidate.id === id)!;
-  return { id: item.id, title: item.title };
+  return { id: item.id, title: mFallback(item.title) };
 }
 
 /**

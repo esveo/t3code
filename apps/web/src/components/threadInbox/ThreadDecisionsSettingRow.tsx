@@ -19,9 +19,7 @@ export function ThreadDecisionsSettingRow() {
       {...esveoSearchableSetting("thread-decisions")}
       serverScoped
       settingKeys={["enableThreadDecisions"]}
-      description={gt(
-        "Coordinators put the questions they need you to decide into an Inbox tab beside the chat, instead of numbering them in their messages. Running sessions pick up a change.",
-      )}
+      description={gt`Coordinators put the questions they need you to decide into an Inbox tab beside the chat, instead of numbering them in their messages. Running sessions pick up a change.`}
       resetAction={
         settings.enableThreadDecisions !== DEFAULT_UNIFIED_SETTINGS.enableThreadDecisions ? (
           <SettingResetButton

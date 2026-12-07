@@ -28,9 +28,7 @@ function VoiceCallEnabledSettingRow() {
   return (
     <SettingsRow
       {...esveoSearchableSetting("voice-call-enabled")}
-      description={gt(
-        "Talk to your agents by voice with GPT-Live on your Codex ChatGPT login. Turning this off ends a running call.",
-      )}
+      description={gt`Talk to your agents by voice with GPT-Live on your Codex ChatGPT login. Turning this off ends a running call.`}
       resetAction={
         enabled ? (
           <SettingResetButton
@@ -58,9 +56,7 @@ function VoiceCallFollowUpSettingRow() {
   return (
     <SettingsRow
       {...esveoSearchableSetting("voice-call-follow-up")}
-      description={gt(
-        "Queue what you say in a voice call while the agent runs, or steer the current run. Saying otherwise overrides it for one message. A change applies from the next call.",
-      )}
+      description={gt`Queue what you say in a voice call while the agent runs, or steer the current run. Saying otherwise overrides it for one message. A change applies from the next call.`}
       resetAction={
         behavior !== "steer" ? (
           <SettingResetButton
@@ -81,16 +77,16 @@ function VoiceCallFollowUpSettingRow() {
           <SelectTrigger size="sm" className="w-auto min-w-0" aria-label={gt`Voice call follow-up`}>
             <SelectValue>
               {behavior === "queue"
-                ? gt("Queue", { $context: "voice call follow-up mode" })
-                : gt("Steer", { $context: "voice call follow-up mode" })}
+                ? gt({ context: "voice call follow-up mode" })`Queue`
+                : gt({ context: "voice call follow-up mode" })`Steer`}
             </SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>
             <SelectItem value="queue">
-              {gt("Queue", { $context: "voice call follow-up mode" })}
+              {gt({ context: "voice call follow-up mode" })`Queue`}
             </SelectItem>
             <SelectItem value="steer">
-              {gt("Steer", { $context: "voice call follow-up mode" })}
+              {gt({ context: "voice call follow-up mode" })`Steer`}
             </SelectItem>
           </SelectPopup>
         </Select>
@@ -107,9 +103,7 @@ function VoiceCallVoiceSettingRow() {
   return (
     <SettingsRow
       {...esveoSearchableSetting("voice-call-voice")}
-      description={gt(
-        "The voice that talks to you in a voice call. A change applies from the next call.",
-      )}
+      description={gt`The voice that talks to you in a voice call. A change applies from the next call.`}
       resetAction={
         voice !== DEFAULT_VOICE_CALL_VOICE ? (
           <SettingResetButton

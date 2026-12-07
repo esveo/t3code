@@ -8,6 +8,7 @@ import {
 } from "@t3tools/shared/mcpApp";
 
 import "~/index.css";
+import { APP_BASE_NAME } from "~/branding";
 import { fakeTimers, render } from "../../../test/render";
 
 const DOCUMENT_PROOF = "document-proof";

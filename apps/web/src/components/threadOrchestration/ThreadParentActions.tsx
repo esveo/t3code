@@ -90,7 +90,7 @@ function ThreadParentDialog({ thread }: { thread: EnvironmentThreadShell }) {
           onValueChange={setQuery}
           aria-label={gt`Choose a coordinator`}
         >
-          <CommandInput placeholder={gt('Coordinator for "{title}"…', { title: thread.title })} />
+          <CommandInput placeholder={gt`Coordinator for "${thread.title}"…`} />
           <CommandList className="max-h-80 overflow-y-auto">
             {candidates.length === 0 ? (
               <div className="px-3 py-6 text-center text-sm text-muted-foreground">

@@ -149,16 +149,16 @@ export function CitationQuickReplyButtons({
     {
       key: "yes",
       icon: CheckIcon,
-      label: gt("Yes", { $context: "button that cites the selected text with the comment yes" }),
+      label: gt({ context: "button that cites the selected text with the comment yes" })`Yes`,
       ariaLabel: gt`Cite selection with the comment yes`,
-      comment: gt("yes", { $context: "comment attached to a cited text, lowercase" }),
+      comment: gt({ context: "comment attached to a cited text, lowercase" })`yes`,
     },
     {
       key: "no",
       icon: XIcon,
-      label: gt("No", { $context: "button that cites the selected text with the comment no" }),
+      label: gt({ context: "button that cites the selected text with the comment no" })`No`,
       ariaLabel: gt`Cite selection with the comment no`,
-      comment: gt("no", { $context: "comment attached to a cited text, lowercase" }),
+      comment: gt({ context: "comment attached to a cited text, lowercase" })`no`,
     },
     ...ownReplies
       .map((reply) => reply.trim())
@@ -167,14 +167,14 @@ export function CitationQuickReplyButtons({
         key: `own:${index}`,
         icon: null,
         label: reply,
-        ariaLabel: gt("Cite selection with the comment {reply}", { reply }),
+        ariaLabel: gt`Cite selection with the comment ${reply}`,
         comment: reply,
       })),
     ...(current?.status === "ready" ? current.replies : []).map((reply, index) => ({
       key: `suggested:${index}`,
       icon: null,
       label: reply,
-      ariaLabel: gt("Cite selection with the suggested comment {reply}", { reply }),
+      ariaLabel: gt`Cite selection with the suggested comment ${reply}`,
       comment: reply,
     })),
   ];

@@ -152,6 +152,8 @@ import { registerSettleAndAdvance } from "../settleAndAdvance";
 import { resolveThreadActionProjectRef, startNewThreadFromContext } from "../lib/chatThreadActions";
 import { useBoringSidebarEnabled, useClientSettings } from "../hooks/useSettings";
 import { AutoArrangeButton } from "./split/AutoArrangeButton";
+import { revealThreadInSplit } from "./split/splitPanes";
+import { consumeSidebarThreadDrop, startSidebarThreadDrag } from "../splitThreadStore";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useNowMinute } from "../hooks/useNowMinute";

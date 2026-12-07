@@ -37,9 +37,7 @@ export function IdleAutoCompactSettingRows() {
         {...esveoSearchableSetting("idle-auto-compact")}
         serverScoped
         settingKeys={[...KEYS]}
-        description={gt(
-          "Send /compact to a large, idle Claude thread shortly before its 1-hour prompt cache expires, so the next message skips caching the whole conversation again. 5-minute caches are left alone.",
-        )}
+        description={gt`Send /compact to a large, idle Claude thread shortly before its 1-hour prompt cache expires, so the next message skips caching the whole conversation again. 5-minute caches are left alone.`}
         resetAction={
           changed ? (
             <SettingResetButton
@@ -72,10 +70,7 @@ export function IdleAutoCompactSettingRows() {
             serverScoped
             settingKeys={["idleAutoCompactAfterMinutes"]}
             title={forkSearchableSetting("idle-auto-compact-after").title}
-            description={gt("Between {min} and {max}; it has to fall inside the cache's hour.", {
-              min: MIN_IDLE_AUTO_COMPACT_AFTER_MINUTES,
-              max: MAX_IDLE_AUTO_COMPACT_AFTER_MINUTES,
-            })}
+            description={gt`Between ${MIN_IDLE_AUTO_COMPACT_AFTER_MINUTES} and ${MAX_IDLE_AUTO_COMPACT_AFTER_MINUTES}; it has to fall inside the cache's hour.`}
             control={
               <BoundedIntInput
                 value={settings.idleAutoCompactAfterMinutes}
@@ -90,9 +85,7 @@ export function IdleAutoCompactSettingRows() {
             serverScoped
             settingKeys={["idleAutoCompactMinContextTokens"]}
             title={forkSearchableSetting("idle-auto-compact-threshold").title}
-            description={gt(
-              "Smaller threads are cheap to cache again and keep their full history.",
-            )}
+            description={gt`Smaller threads are cheap to cache again and keep their full history.`}
             control={
               <BoundedIntInput
                 value={settings.idleAutoCompactMinContextTokens}

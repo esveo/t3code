@@ -211,6 +211,7 @@ import {
   useRightPanelStore,
 } from "../rightPanelStore";
 import { useIsActiveChatPane } from "./split/chatPane";
+import { shouldRedirectInputToComposer } from "./chat/composerFocusRedirect";
 import { ThreadFindHeaderButton } from "./chatFind/ThreadFindHeaderButton";
 import { VoiceCallTimeline } from "./voiceCall/VoiceCallTimeline";
 import { installDesktopClipboardPasteFallback } from "../lib/desktopClipboardPaste";
@@ -2877,6 +2878,15 @@ export default function ChatView(props: ChatViewProps) {
     pendingUserInputs.length > 0;
   // A typed /compact queues behind a running turn, so only the immediate compaction waits for idle.
   const compactDisabled = compactThreadUnavailable || isWorking || missingWorkspace !== null;
+  const compactDisabledReason = compactDisabled
+    ? !canOperateThread
+      ? "This connection cannot change threads."
+      : !activeProject
+        ? "Choose a project before compacting"
+        : !manualCompactionProviderAvailable
+          ? "Compaction is unavailable for this provider"
+          : "Compacting is unavailable right now"
+    : null;
   const freshSessionAvailable =
     activeMessageCount > 0 && serverConfig?.environment.capabilities.freshContext === true;
   const freshSessionArmed = useFreshSessionArmed(routeThreadKey);

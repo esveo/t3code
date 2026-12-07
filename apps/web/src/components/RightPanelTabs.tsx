@@ -1955,6 +1955,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
                       renaming={renamingDevice === surface.id}
                       canRename={props.onRenameDevice !== undefined}
                       ownsDesktopTitleBar={ownsDesktopTitleBar}
+                      notesOpenCount={props.notes?.openCount ?? 0}
                       onActivate={onActivateTab}
                       onKeepFile={onKeepFileTab}
                       onClose={onCloseTab}

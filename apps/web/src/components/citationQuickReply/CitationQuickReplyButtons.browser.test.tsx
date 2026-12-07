@@ -42,7 +42,11 @@ function mount(onCite: Parameters<typeof AssistantSelectionToolbar>[0]["onCite"]
     return (
       <div ref={setViewport} style={{ height: 200, overflow: "auto" }}>
         <p data-assistant-citation-source="answer">Shall we ship this today</p>
-        <AssistantSelectionToolbar viewport={viewport} threadRef={threadRef} onCite={onCite} />
+        <AssistantSelectionToolbar
+          viewport={viewport}
+          threadRef={threadRef}
+          {...(onCite ? { onCite } : {})}
+        />
       </div>
     );
   }

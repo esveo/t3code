@@ -10,7 +10,7 @@ vi.mock("gt-react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("gt-react")>();
   return {
     ...actual,
-    useGT: () => actual.gtFallback,
+    useGT: () => actual.mFallback,
     useMessages: () => actual.mFallback,
     T: ({ children }: { children: ReactNode }) => children,
     Var: ({ children }: { children: ReactNode }) => children,
@@ -75,7 +75,6 @@ function renderNotes(state: DesktopUpdateState, openExternal = vi.fn().mockResol
   return SidebarUpdateReleaseNotes({
     shell: { openExternal },
     state,
-    tooltip: "Update available",
   });
 }
 

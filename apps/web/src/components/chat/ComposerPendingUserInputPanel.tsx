@@ -197,6 +197,7 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       .join(" "),
   );
   const questionTextAlign = promptDirection === "rtl" ? "text-right" : "text-left";
+  const shortcutOptionCount = Math.min(activeQuestion.options.length, 9);
 
   return (
     <Collapsible

@@ -1770,6 +1770,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     </div>
   );
   const titleLineItems = renderLine("middle", tokensFor("middle"));
+  const foldedBottomItems = twoLineThreadCards
+    ? renderLine(
+        "bottom",
+        tokensFor("bottom").filter((token) =>
+          ["terminals", "subagents", "pullRequest", "issues", "agents"].includes(token.id),
+        ),
+      )
+    : null;
   // Matches the rendered height so content-visibility reserves the right space before a row paints.
   // A growing title is hinted at one line: a card that has not painted yet can be one line short.
   // Summed in px at the 16px default, then set in rem so the card grows with the interface font

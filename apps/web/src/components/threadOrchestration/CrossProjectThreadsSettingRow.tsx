@@ -19,9 +19,7 @@ export function CrossProjectThreadsSettingRow() {
       {...esveoSearchableSetting("cross-project-threads")}
       serverScoped
       settingKeys={["enableCrossProjectThreads"]}
-      description={gt(
-        "Let agents read, message and start threads in other projects of this environment. Running sessions pick up a change.",
-      )}
+      description={gt`Let agents read, message and start threads in other projects of this environment. Running sessions pick up a change.`}
       resetAction={
         settings.enableCrossProjectThreads !==
         DEFAULT_UNIFIED_SETTINGS.enableCrossProjectThreads ? (

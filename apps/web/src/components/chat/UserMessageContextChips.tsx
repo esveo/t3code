@@ -88,7 +88,7 @@ function UserMessageMentionChip(props: {
             {...nativeDrag}
             kind={documentChipKindForFileName(props.record.path) ?? "mention"}
             render={<button type="button" />}
-            aria-label={gt("Preview {name}", { name: props.record.path })}
+            aria-label={gt`Preview ${props.record.path}`}
             data-markdown-copy={props.copyMarkdown}
             onClick={() => {
               if (ctx.threadRef)

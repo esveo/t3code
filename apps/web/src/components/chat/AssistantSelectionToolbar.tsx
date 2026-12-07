@@ -237,7 +237,7 @@ export function AssistantSelectionToolbar({
             aria-label={
               tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`
             }
-            onClick={cite}
+            onClick={() => cite()}
           >
             <QuoteIcon aria-hidden="true" className="size-3.5" />
             {tooLong

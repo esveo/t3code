@@ -79,6 +79,7 @@ import { isInsideRestingComposerControlScope } from "./composerEventScope";
 import { isEditableFocused } from "../../lib/editableFocus";
 import { isSideChatCommandTarget, isSideChatShortcutTarget } from "./useChatShortcuts";
 import { useStableCallback } from "../../hooks/useStableCallback";
+import { useIsActiveChatPane } from "../split/chatPane";
 
 const OPEN_MODAL_DIALOG_SELECTOR =
   ':is([data-slot="dialog-popup"], [data-slot="alert-dialog-popup"], [data-slot="command-dialog-popup"], [data-slot="sidebar"][data-mobile="true"]):is([data-open],[data-ending-style])';
@@ -133,6 +134,8 @@ export function useComposerStash(input: {
     readonly onMovedToStash: (move: QueuedMessageStashMove) => Promise<boolean>;
   } | null;
 }) {
+  const backgroundThread = use(BackgroundThreadContext);
+  const isActivePane = useIsActiveChatPane();
   const {
     environmentId,
     composerDraftTarget,
@@ -925,7 +928,7 @@ export function useComposerStash(input: {
         when: (event) => isSideChatShortcutTarget(event.target) === embedded,
       },
     );
-  }, [embedded, handleStashShortcut, readShortcutContext]);
+  }, [backgroundThread, embedded, handleStashShortcut, isActivePane, readShortcutContext]);
 
   return {
     stashQueue,
