@@ -19,13 +19,11 @@ export function ThreadDecisionsSettingRow() {
       {...esveoSearchableSetting("thread-decisions")}
       serverScoped
       settingKeys={["enableThreadDecisions"]}
-      description={gt(
-        "Coordinators put the questions they need you to decide into an Inbox tab beside the chat, instead of numbering them in their messages. Running sessions pick up a change.",
-      )}
+      description={gt`Coordinators put the questions they need you to decide into an Inbox tab beside the chat, instead of numbering them in their messages. Running sessions pick up a change.`}
       resetAction={
         settings.enableThreadDecisions !== DEFAULT_UNIFIED_SETTINGS.enableThreadDecisions ? (
           <SettingResetButton
-            ariaLabel={gt("Reset coordinator decisions to default")}
+            ariaLabel={gt`Reset coordinator decisions to default`}
             onClick={() =>
               updateSettings({
                 enableThreadDecisions: DEFAULT_UNIFIED_SETTINGS.enableThreadDecisions,
@@ -39,7 +37,7 @@ export function ThreadDecisionsSettingRow() {
           settingKeys={["enableThreadDecisions"]}
           checked={settings.enableThreadDecisions}
           onCheckedChange={(checked) => updateSettings({ enableThreadDecisions: Boolean(checked) })}
-          aria-label={gt("Coordinator decisions")}
+          aria-label={gt`Coordinator decisions`}
         />
       }
     />

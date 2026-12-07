@@ -1,0 +1,33 @@
+diff --git a/android/src/main/java/expo/modules/clerk/ClerkExpoModule.kt b/android/src/main/java/expo/modules/clerk/ClerkExpoModule.kt
+index b9dd53fc69b733f064032ed4c472184a86a613bf..c4913d4dd522aab60c7fd4a222bd6221ade7eb66 100644
+--- a/android/src/main/java/expo/modules/clerk/ClerkExpoModule.kt
++++ b/android/src/main/java/expo/modules/clerk/ClerkExpoModule.kt
+@@ -155,6 +155,20 @@ class ClerkExpoModule : Module() {
+ 
+     // MARK: - single-token client sync
+ 
++    // esveo code uses Clerk's registered callback while shipping under its own package id.
++    private fun applyApplicationIdOverride(context: Context) {
++        val applicationId = runCatching {
++            context.packageManager
++                .getApplicationInfo(context.packageName, android.content.pm.PackageManager.GET_META_DATA)
++                .metaData
++                ?.getString("esveo.clerkApplicationId")
++        }.getOrNull() ?: return
++        runCatching {
++            Clerk::class.java.getMethod("setApplicationId\$api", String::class.java)
++                .invoke(Clerk, applicationId)
++        }.onFailure { Log.w(TAG, "Could not override the Clerk application id: ${it.message}") }
++    }
++
+     private fun configure(pubKey: String, seedDeviceToken: String?, proxyUrl: String?, promise: Promise) {
+         val context = reactContext ?: run {
+             promise.reject("E_CONFIGURE_FAILED", "React context is not available", null)
+@@ -178,6 +192,7 @@ class ClerkExpoModule : Module() {
+                     else -> false
+                 }
+                 if (didConfigure) {
++                    applyApplicationIdOverride(context)
+                     configuredPublishableKey = pubKey
+                     configuredProxyUrl = normalizedProxyUrl
+                     appContext.currentActivity?.let { Clerk.attachActivity(it) }

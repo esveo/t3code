@@ -37,13 +37,11 @@ export function IdleAutoCompactSettingRows() {
         {...esveoSearchableSetting("idle-auto-compact")}
         serverScoped
         settingKeys={[...KEYS]}
-        description={gt(
-          "Send /compact to a large, idle Claude thread shortly before its 1-hour prompt cache expires, so the next message skips caching the whole conversation again. 5-minute caches are left alone.",
-        )}
+        description={gt`Send /compact to a large, idle Claude thread shortly before its 1-hour prompt cache expires, so the next message skips caching the whole conversation again. 5-minute caches are left alone.`}
         resetAction={
           changed ? (
             <SettingResetButton
-              ariaLabel={gt("Reset idle auto-compact to default")}
+              ariaLabel={gt`Reset idle auto-compact to default`}
               onClick={() =>
                 updateSettings({
                   enableIdleAutoCompact: DEFAULT_UNIFIED_SETTINGS.enableIdleAutoCompact,
@@ -62,7 +60,7 @@ export function IdleAutoCompactSettingRows() {
             onCheckedChange={(checked) =>
               updateSettings({ enableIdleAutoCompact: Boolean(checked) })
             }
-            aria-label={gt("Auto-compact idle Claude threads")}
+            aria-label={gt`Auto-compact idle Claude threads`}
           />
         }
       />
@@ -72,17 +70,14 @@ export function IdleAutoCompactSettingRows() {
             serverScoped
             settingKeys={["idleAutoCompactAfterMinutes"]}
             title={forkSearchableSetting("idle-auto-compact-after").title}
-            description={gt("Between {min} and {max}; it has to fall inside the cache's hour.", {
-              min: MIN_IDLE_AUTO_COMPACT_AFTER_MINUTES,
-              max: MAX_IDLE_AUTO_COMPACT_AFTER_MINUTES,
-            })}
+            description={gt`Between ${MIN_IDLE_AUTO_COMPACT_AFTER_MINUTES} and ${MAX_IDLE_AUTO_COMPACT_AFTER_MINUTES}; it has to fall inside the cache's hour.`}
             control={
               <BoundedIntInput
                 value={settings.idleAutoCompactAfterMinutes}
                 min={MIN_IDLE_AUTO_COMPACT_AFTER_MINUTES}
                 max={MAX_IDLE_AUTO_COMPACT_AFTER_MINUTES}
                 onCommit={(minutes) => updateSettings({ idleAutoCompactAfterMinutes: minutes })}
-                aria-label={gt("Minutes idle before auto-compact")}
+                aria-label={gt`Minutes idle before auto-compact`}
               />
             }
           />
@@ -90,16 +85,14 @@ export function IdleAutoCompactSettingRows() {
             serverScoped
             settingKeys={["idleAutoCompactMinContextTokens"]}
             title={forkSearchableSetting("idle-auto-compact-threshold").title}
-            description={gt(
-              "Smaller threads are cheap to cache again and keep their full history.",
-            )}
+            description={gt`Smaller threads are cheap to cache again and keep their full history.`}
             control={
               <BoundedIntInput
                 value={settings.idleAutoCompactMinContextTokens}
                 min={MIN_IDLE_AUTO_COMPACT_CONTEXT_TOKENS}
                 step={10_000}
                 onCommit={(tokens) => updateSettings({ idleAutoCompactMinContextTokens: tokens })}
-                aria-label={gt("Minimum context tokens for auto-compact")}
+                aria-label={gt`Minimum context tokens for auto-compact`}
               />
             }
           />

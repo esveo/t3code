@@ -1,5 +1,6 @@
 import { Minimize2Icon } from "lucide-react";
 import { useState } from "react";
+import { T, useGT, useLocale } from "gt-react";
 
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 
@@ -65,16 +66,18 @@ export function ThreadUsageControl(props: {
   // Deliberately not remembered across openings: the cost tab scans
   // transcripts, and a hover should never be enough to start one.
   const [tab, setTab] = useState<ThreadUsageTab>("context");
+  const locale = useLocale();
+  const gt = useGT();
 
   const tone = resolveContextWindowTone(usage);
   const showsFill = hasContextWindowFill(usage);
   const fillPercentage = Math.max(0, Math.min(100, usage.usedPercentage ?? 0));
   const limitPercentage = resolveContextWindowLimitPercentage(usage);
   const percentageLabel = formatContextWindowPercentage(usage.usedPercentage);
-  const tokensLabel = formatContextWindowTokens(usage.usedTokens);
+  const tokensLabel = formatContextWindowTokens(usage.usedTokens, locale);
 
   const triggerLabel = showsFill
-    ? `Context window ${percentageLabel} used, ${tokensLabel} of ${formatContextWindowTokens(usage.maxTokens ?? null)} tokens`
+    ? `Context window ${percentageLabel} used, ${tokensLabel} of ${formatContextWindowTokens(usage.maxTokens ?? null, locale)} tokens`
     : `Context window ${tokensLabel} tokens used`;
 
   return (
@@ -103,7 +106,7 @@ export function ThreadUsageControl(props: {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(fillPercentage)}
-            aria-label="Context window usage"
+            aria-label={gt`Context window usage`}
           >
             <span
               className={cn(
@@ -148,7 +151,7 @@ export function ThreadUsageControl(props: {
         >
           <div className="flex items-center justify-between gap-3">
             <ToggleGroup
-              aria-label="Usage view"
+              aria-label={gt`Usage view`}
               variant="segmented"
               className="h-auto"
               value={[tab]}
@@ -157,8 +160,12 @@ export function ThreadUsageControl(props: {
                 if (selected === "context" || selected === "cost") setTab(selected);
               }}
             >
-              <Toggle value="context">Context</Toggle>
-              <Toggle value="cost">Cost</Toggle>
+              <Toggle value="context">
+                <T>Context</T>
+              </Toggle>
+              <Toggle value="cost">
+                <T>Cost</T>
+              </Toggle>
             </ToggleGroup>
             <div
               className={cn(
@@ -171,7 +178,7 @@ export function ThreadUsageControl(props: {
                   <span>{percentageLabel}</span>
                   <span className="mx-1">·</span>
                   <span>
-                    {tokensLabel}/{formatContextWindowTokens(usage.maxTokens ?? null)}
+                    {tokensLabel}/{formatContextWindowTokens(usage.maxTokens ?? null, locale)}
                   </span>
                 </>
               ) : (
@@ -216,7 +223,7 @@ export function ThreadUsageControl(props: {
                       {row.label}
                     </span>
                     <span className="font-medium tabular-nums text-secondary-label">
-                      {formatContextWindowTokens(row.tokens)}
+                      {formatContextWindowTokens(row.tokens, locale)}
                     </span>
                   </div>
                 ))}
@@ -224,7 +231,9 @@ export function ThreadUsageControl(props: {
                   // What the provider itself billed for this session (ACP
                   // agents), next to the transcript-priced Cost tab.
                   <div className="flex items-center justify-between gap-3 text-2xs leading-4">
-                    <span className="text-secondary-label">Reported cost</span>
+                    <span className="text-secondary-label">
+                      <T>Reported cost</T>
+                    </span>
                     <span className="font-medium tabular-nums text-secondary-label">
                       {formatContextWindowCost(usage.cost)}
                     </span>
@@ -249,7 +258,7 @@ export function ThreadUsageControl(props: {
                     onClick={onCompact}
                   >
                     <Minimize2Icon aria-hidden="true" />
-                    Compact context
+                    <T>Compact context</T>
                   </Button>
                   {compactDisabled && compactDisabledReason ? (
                     <div className="text-pretty text-secondary-label text-2xs">

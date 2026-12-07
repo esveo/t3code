@@ -88,9 +88,9 @@ function ThreadParentDialog({ thread }: { thread: EnvironmentThreadShell }) {
           mode="none"
           value={query}
           onValueChange={setQuery}
-          aria-label={gt("Choose a coordinator")}
+          aria-label={gt`Choose a coordinator`}
         >
-          <CommandInput placeholder={gt('Coordinator for "{title}"…', { title: thread.title })} />
+          <CommandInput placeholder={gt`Coordinator for "${thread.title}"…`} />
           <CommandList className="max-h-80 overflow-y-auto">
             {candidates.length === 0 ? (
               <div className="px-3 py-6 text-center text-sm text-muted-foreground">
@@ -109,7 +109,7 @@ function ThreadParentDialog({ thread }: { thread: EnvironmentThreadShell }) {
                     <MessageSquareIcon aria-hidden className="size-4 shrink-0" />
                   )}
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate">{candidate.title || gt("Untitled thread")}</span>
+                    <span className="truncate">{candidate.title || gt`Untitled thread`}</span>
                     <span className="truncate text-xs text-muted-foreground">
                       {projectNames.get(candidate.projectId)}
                     </span>
@@ -171,9 +171,9 @@ export function useThreadParentActions() {
             type: "error",
             title:
               id === "assign-parent"
-                ? gt("Could not assign the thread")
-                : gt("Could not detach the thread"),
-            description: error instanceof Error ? error.message : gt("An error occurred."),
+                ? gt`Could not assign the thread`
+                : gt`Could not detach the thread`,
+            description: error instanceof Error ? error.message : gt`An error occurred.`,
           }),
         );
       }

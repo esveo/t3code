@@ -19,14 +19,12 @@ export function ParentsAnswerChildQuestionsSettingRow() {
       {...esveoSearchableSetting("parents-answer-child-questions")}
       serverScoped
       settingKeys={["parentsAnswerChildQuestions"]}
-      description={gt(
-        "Let a coordinating thread answer the questions and approvals of the threads it started. Off, only you answer them, and every thread above one that waits shows Waiting for you.",
-      )}
+      description={gt`Let a coordinating thread answer the questions and approvals of the threads it started. Off, only you answer them, and every thread above one that waits shows Waiting for you.`}
       resetAction={
         settings.parentsAnswerChildQuestions !==
         DEFAULT_UNIFIED_SETTINGS.parentsAnswerChildQuestions ? (
           <SettingResetButton
-            ariaLabel={gt("Reset parent threads answer child questions to default")}
+            ariaLabel={gt`Reset parent threads answer child questions to default`}
             onClick={() =>
               updateSettings({
                 parentsAnswerChildQuestions: DEFAULT_UNIFIED_SETTINGS.parentsAnswerChildQuestions,
@@ -42,7 +40,7 @@ export function ParentsAnswerChildQuestionsSettingRow() {
           onCheckedChange={(checked) =>
             updateSettings({ parentsAnswerChildQuestions: Boolean(checked) })
           }
-          aria-label={gt("Parent threads answer child questions")}
+          aria-label={gt`Parent threads answer child questions`}
         />
       }
     />

@@ -101,11 +101,11 @@ export function CitationQuickReplyButtons({
       const failure = squashAtomCommandFailure(result);
       toastManager.add({
         type: "error",
-        title: gt("Replies could not be suggested"),
+        title: gt`Replies could not be suggested`,
         description: failure instanceof Error ? failure.message : String(failure),
       });
     } else if (manual && result._tag === "Success" && result.value.replies.length === 0) {
-      toastManager.add({ type: "info", title: gt("No replies to suggest for this passage") });
+      toastManager.add({ type: "info", title: gt`No replies to suggest for this passage` });
     }
     setSuggestions((latest) =>
       latest !== null && latest.key !== requestKey
@@ -149,16 +149,16 @@ export function CitationQuickReplyButtons({
     {
       key: "yes",
       icon: CheckIcon,
-      label: gt("Yes", { $context: "button that cites the selected text with the comment yes" }),
-      ariaLabel: gt("Cite selection with the comment yes"),
-      comment: gt("yes", { $context: "comment attached to a cited text, lowercase" }),
+      label: gt({ context: "button that cites the selected text with the comment yes" })`Yes`,
+      ariaLabel: gt`Cite selection with the comment yes`,
+      comment: gt({ context: "comment attached to a cited text, lowercase" })`yes`,
     },
     {
       key: "no",
       icon: XIcon,
-      label: gt("No", { $context: "button that cites the selected text with the comment no" }),
-      ariaLabel: gt("Cite selection with the comment no"),
-      comment: gt("no", { $context: "comment attached to a cited text, lowercase" }),
+      label: gt({ context: "button that cites the selected text with the comment no" })`No`,
+      ariaLabel: gt`Cite selection with the comment no`,
+      comment: gt({ context: "comment attached to a cited text, lowercase" })`no`,
     },
     ...ownReplies
       .map((reply) => reply.trim())
@@ -167,14 +167,14 @@ export function CitationQuickReplyButtons({
         key: `own:${index}`,
         icon: null,
         label: reply,
-        ariaLabel: gt("Cite selection with the comment {reply}", { reply }),
+        ariaLabel: gt`Cite selection with the comment ${reply}`,
         comment: reply,
       })),
     ...(current?.status === "ready" ? current.replies : []).map((reply, index) => ({
       key: `suggested:${index}`,
       icon: null,
       label: reply,
-      ariaLabel: gt("Cite selection with the suggested comment {reply}", { reply }),
+      ariaLabel: gt`Cite selection with the suggested comment ${reply}`,
       comment: reply,
     })),
   ];
@@ -204,8 +204,8 @@ export function CitationQuickReplyButtons({
             size="xs"
             variant="glass"
             disabled={loading}
-            aria-label={gt("Suggest replies to the selection")}
-            title={gt("Suggest replies to the selection")}
+            aria-label={gt`Suggest replies to the selection`}
+            title={gt`Suggest replies to the selection`}
             onClick={requestFromLightbulb}
           >
             {loading ? (

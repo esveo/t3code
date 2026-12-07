@@ -19,13 +19,11 @@ export function CitationQuickReplySettingRow() {
     <>
       <SettingsRow
         {...esveoSearchableSetting("citation-quick-replies")}
-        description={gt(
-          "Extra replies beside Cite, Yes and No when you select text in an agent's reply, separated by commas. The lightbulb button asks the text generation model for up to three more that fit the selection, its options when it asks you to choose. The agent's reply around the selection goes to that model's provider.",
-        )}
+        description={gt`Extra replies beside Cite, Yes and No when you select text in an agent's reply, separated by commas. The lightbulb button asks the text generation model for up to three more that fit the selection, its options when it asks you to choose. The agent's reply around the selection goes to that model's provider.`}
         resetAction={
           replies.length > 0 ? (
             <SettingResetButton
-              ariaLabel={gt("Reset own quick replies to default")}
+              ariaLabel={gt`Reset own quick replies to default`}
               onClick={() =>
                 updateSettings({
                   citationQuickReplies: DEFAULT_UNIFIED_SETTINGS.citationQuickReplies,
@@ -48,21 +46,19 @@ export function CitationQuickReplySettingRow() {
                   .slice(0, MAX_OWN_REPLIES),
               })
             }
-            placeholder={gt("later, explain more")}
-            aria-label={gt("Own quick replies")}
+            placeholder={gt`later, explain more`}
+            aria-label={gt`Own quick replies`}
           />
         }
       />
       <SettingsRow
         {...esveoSearchableSetting("citation-reply-suggestions-auto")}
-        description={gt(
-          "Ask the text generation model for replies to every selection as soon as the popover opens, instead of only on the lightbulb. Every selection, even one only made to copy, sends the reply to that model's provider and costs one call.",
-        )}
+        description={gt`Ask the text generation model for replies to every selection as soon as the popover opens, instead of only on the lightbulb. Every selection, even one only made to copy, sends the reply to that model's provider and costs one call.`}
         resetAction={
           settings.citationReplySuggestionsAuto !==
           DEFAULT_UNIFIED_SETTINGS.citationReplySuggestionsAuto ? (
             <SettingResetButton
-              ariaLabel={gt("Reset automatic reply suggestions to default")}
+              ariaLabel={gt`Reset automatic reply suggestions to default`}
               onClick={() =>
                 updateSettings({
                   citationReplySuggestionsAuto:
@@ -78,7 +74,7 @@ export function CitationQuickReplySettingRow() {
             onCheckedChange={(checked) =>
               updateSettings({ citationReplySuggestionsAuto: Boolean(checked) })
             }
-            aria-label={gt("Suggest replies automatically")}
+            aria-label={gt`Suggest replies automatically`}
           />
         }
       />

@@ -25,7 +25,8 @@ interface PendingUserInputPanelProps {
   respondingRequestIds: RuntimeRequestId[];
   answers: Record<string, PendingUserInputDraftAnswer>;
   questionIndex: number;
-  onToggleOption: (questionId: string, optionValue: string) => void;
+  /** False when the option could not be taken; the panel then neither selects nor advances. */
+  onToggleOption: (questionId: string, optionValue: string) => boolean;
   onAdvance: () => void;
   onDismiss: (requestId: RuntimeRequestId) => void;
 }
@@ -82,7 +83,7 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
   isResponding: boolean;
   answers: Record<string, PendingUserInputDraftAnswer>;
   questionIndex: number;
-  onToggleOption: (questionId: string, optionValue: string) => void;
+  onToggleOption: (questionId: string, optionValue: string) => boolean;
   onAdvance: () => void;
   onDismiss: (requestId: RuntimeRequestId) => void;
 }) {
@@ -137,8 +138,8 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       onToggleOption(questionId, optionValue);
       return;
     }
+    if (!onToggleOption(questionId, optionValue)) return;
     setOptimisticSingleSelect({ questionId, optionValue });
-    onToggleOption(questionId, optionValue);
     if (autoAdvanceTimerRef.current !== null) {
       window.clearTimeout(autoAdvanceTimerRef.current);
     }
@@ -148,14 +149,20 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
     }, 200);
   };
 
-  const selectOptionFromShortcut = useEffectEvent(handleOptionSelection);
   const backgroundThread = use(BackgroundThreadContext);
   const isActivePane = useIsActiveChatPane();
+  const selectOptionFromShortcut = useEffectEvent((digit: number, repeat: boolean) => {
+    if (!activeQuestion || responseDisabled || isCollapsed || backgroundThread || !isActivePane)
+      return false;
+    const option = activeQuestion.options[digit - 1];
+    if (!option) return false;
+    if (!repeat) handleOptionSelection(activeQuestion.id, option.value ?? option.label);
+    return true;
+  });
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes a document keydown listener for digit shortcuts while a question is answerable
   useEffect(() => {
-    if (!activeQuestion || responseDisabled || isCollapsed || backgroundThread || !isActivePane)
-      return;
+    if (!activeQuestion) return;
     const handler = (event: globalThis.KeyboardEvent) => {
       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target;
@@ -170,16 +177,12 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       }
       const digit = Number.parseInt(event.key, 10);
       if (Number.isNaN(digit) || digit < 1 || digit > 9) return;
-      const optionIndex = digit - 1;
-      if (optionIndex >= activeQuestion.options.length) return;
-      const option = activeQuestion.options[optionIndex];
-      if (!option) return;
+      if (!selectOptionFromShortcut(digit, event.repeat)) return;
       event.preventDefault();
-      selectOptionFromShortcut(activeQuestion.id, option.value ?? option.label);
     };
     document.addEventListener("keydown", handler);
     return () => document.removeEventListener("keydown", handler);
-  }, [activeQuestion, backgroundThread, isActivePane, isCollapsed, responseDisabled]);
+  }, [activeQuestion]);
 
   if (!activeQuestion) {
     return null;
@@ -195,11 +198,16 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
       .join(" "),
   );
   const questionTextAlign = promptDirection === "rtl" ? "text-right" : "text-left";
+  const shortcutOptionCount =
+    !responseDisabled && !isCollapsed && !backgroundThread && isActivePane
+      ? Math.min(activeQuestion.options.length, 9)
+      : 0;
 
   return (
     <Collapsible
       dir={promptDirection}
       open={!isCollapsed}
+      data-pending-user-input-options={shortcutOptionCount > 0 ? shortcutOptionCount : undefined}
       onOpenChange={(open) => {
         setCollapsedQuestionId(open ? null : activeQuestion.id);
       }}
@@ -208,8 +216,8 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
         render={<ComposerBanner.Row render={<button type="button" />} />}
         title={
           isCollapsed
-            ? gt("Show the question and its options")
-            : gt("Hide the question and its options")
+            ? gt`Show the question and its options`
+            : gt`Hide the question and its options`
         }
         data-pending-user-input-toggle={isCollapsed ? "collapsed" : "expanded"}
         className="px-4 py-1.5"
@@ -246,8 +254,8 @@ const ComposerPendingUserInputCard = memo(function ComposerPendingUserInputCard(
           {prompt.dismissible ? (
             <ComposerBanner.Dismiss
               render={<span role="button" tabIndex={0} />}
-              aria-label={gt("Dismiss question without answering")}
-              title={gt("Dismiss question without answering")}
+              aria-label={gt`Dismiss question without answering`}
+              title={gt`Dismiss question without answering`}
               disabled={isResponding}
               data-pending-user-input-dismiss
               onClick={(event) => {

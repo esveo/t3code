@@ -19,7 +19,7 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 
-import type { ThreadFeedEntry } from "../../lib/threadActivity";
+import type { ThreadFeedEntry } from "@t3tools/client-runtime/work-log/thread-feed";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import {
   buildEsveoConicWedges,
@@ -35,19 +35,13 @@ import {
 } from "./esveoMidnightModel";
 
 /**
- * Fork: esveo Midnight's brand gradients on mobile, the native port of
- * apps/web/src/components/esveoBrand/esveoMidnight.css. Dark mode only, like
- * on web; every other theme renders nothing here. The pieces mount as the
- * first, absolutely positioned child of upstream's bubble and send button, so
- * those files carry one line each.
+ * Fork: native esveo Midnight gradients, dark-only like the web theme.
+ * The pieces mount inside upstream's bubble and send button.
  */
 
 const USER_BUBBLE_RADIUS = 20;
-// react-native-svg paints every Svg into a bitmap the size of its view on
-// Android, and drawing a bitmap over 100 MB crashes the app. A long message
-// (a coordinator's task in a child thread) makes a bubble thousands of points
-// tall, so the gradients are drawn at a fixed size and scaled to the bubble.
-// They are soft enough that the scaling never shows.
+// Android rasterizes each SVG at view size and can crash on huge messages.
+// Draw gradients at a fixed size, then scale the soft image to the bubble.
 const TILE_DRAW_SIZE = 64;
 const LIGHT_DRAW_SIZE = 256;
 const CONIC_WEDGES = buildEsveoConicWedges();
@@ -76,6 +70,7 @@ export function useEsveoLiveUserMessage(
     );
     liveMessageId = entry?.type === "message" ? entry.message.id : null;
   }
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- syncs the live-message registry while this feed is mounted
   useEffect(
     () => (liveMessageId === null ? undefined : markEsveoLiveUserMessage(liveMessageId)),
     [liveMessageId],
@@ -131,6 +126,7 @@ function EsveoTile({ width, height }: { width: number; height: number }) {
 function EsveoLiveLight({ size }: { size: number }) {
   const reduceMotion = useReducedMotion();
   const rotation = useSharedValue(0);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- syncs the native animation with reduced-motion preference
   useEffect(() => {
     if (reduceMotion) return;
     // One surge and one lull per circle, as on web.

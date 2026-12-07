@@ -15,13 +15,11 @@ export function EsveoSidebarCardSettingRows() {
     <>
       <SettingsRow
         {...esveoSearchableSetting("two-line-thread-cards")}
-        description={gt(
-          "Trail the provider icon behind the thread title instead of giving it a line of its own. The line it saves also carried the branch, pull request badge and diff counts.",
-        )}
+        description={gt`Trail the provider icon behind the thread title instead of giving it a line of its own. The line it saves also carried the branch, pull request badge and diff counts.`}
         resetAction={
           settings.twoLineThreadCards !== DEFAULT_UNIFIED_SETTINGS.twoLineThreadCards ? (
             <SettingResetButton
-              ariaLabel={gt("Reset two-line thread cards to default")}
+              ariaLabel={gt`Reset two-line thread cards to default`}
               onClick={() =>
                 updateSettings({ twoLineThreadCards: DEFAULT_UNIFIED_SETTINGS.twoLineThreadCards })
               }
@@ -32,20 +30,18 @@ export function EsveoSidebarCardSettingRows() {
           <Switch
             checked={settings.twoLineThreadCards}
             onCheckedChange={(checked) => updateSettings({ twoLineThreadCards: Boolean(checked) })}
-            aria-label={gt("Two-line thread cards")}
+            aria-label={gt`Two-line thread cards`}
           />
         }
       />
       <SettingsRow
         {...esveoSearchableSetting("group-sidebar-threads-by-project")}
-        description={gt(
-          "Keep each project's threads together in the sidebar, under a header that folds the project away. Ordering stays by recency: the project with the newest thread leads.",
-        )}
+        description={gt`Keep each project's threads together in the sidebar, under a header that folds the project away. Ordering stays by recency: the project with the newest thread leads.`}
         resetAction={
           settings.groupSidebarThreadsByProject !==
           DEFAULT_UNIFIED_SETTINGS.groupSidebarThreadsByProject ? (
             <SettingResetButton
-              ariaLabel={gt("Reset project grouping to default")}
+              ariaLabel={gt`Reset project grouping to default`}
               onClick={() =>
                 updateSettings({
                   groupSidebarThreadsByProject:
@@ -61,7 +57,7 @@ export function EsveoSidebarCardSettingRows() {
             onCheckedChange={(checked) =>
               updateSettings({ groupSidebarThreadsByProject: Boolean(checked) })
             }
-            aria-label={gt("Group sidebar threads by project")}
+            aria-label={gt`Group sidebar threads by project`}
           />
         }
       />
@@ -78,14 +74,12 @@ export function EsveoComposerReadoutSettingRows() {
     <>
       <SettingsRow
         {...esveoSearchableSetting("context-window-control")}
-        description={gt(
-          "Show how full the thread's context window is next to the composer controls.",
-        )}
+        description={gt`Show how full the thread's context window is next to the composer controls.`}
         resetAction={
           settings.contextWindowControlEnabled !==
           DEFAULT_UNIFIED_SETTINGS.contextWindowControlEnabled ? (
             <SettingResetButton
-              ariaLabel={gt("Reset context window usage to default")}
+              ariaLabel={gt`Reset context window usage to default`}
               onClick={() =>
                 updateSettings({
                   contextWindowControlEnabled: DEFAULT_UNIFIED_SETTINGS.contextWindowControlEnabled,
@@ -100,19 +94,17 @@ export function EsveoComposerReadoutSettingRows() {
             onCheckedChange={(checked) =>
               updateSettings({ contextWindowControlEnabled: Boolean(checked) })
             }
-            aria-label={gt("Context window usage")}
+            aria-label={gt`Context window usage`}
           />
         }
       />
       <SettingsRow
         {...esveoSearchableSetting("prompt-cache-timer")}
-        description={gt(
-          "Show how many minutes are left before the prompt cache expires. Claude only.",
-        )}
+        description={gt`Show how many minutes are left before the prompt cache expires. Claude only.`}
         resetAction={
           settings.promptCacheTimerEnabled !== DEFAULT_UNIFIED_SETTINGS.promptCacheTimerEnabled ? (
             <SettingResetButton
-              ariaLabel={gt("Reset prompt cache timer to default")}
+              ariaLabel={gt`Reset prompt cache timer to default`}
               onClick={() =>
                 updateSettings({
                   promptCacheTimerEnabled: DEFAULT_UNIFIED_SETTINGS.promptCacheTimerEnabled,
@@ -127,7 +119,7 @@ export function EsveoComposerReadoutSettingRows() {
             onCheckedChange={(checked) =>
               updateSettings({ promptCacheTimerEnabled: Boolean(checked) })
             }
-            aria-label={gt("Prompt cache timer")}
+            aria-label={gt`Prompt cache timer`}
           />
         }
       />
@@ -143,14 +135,12 @@ export function EsveoThreadDetailsSettingRow() {
   return (
     <SettingsRow
       {...esveoSearchableSetting("thread-details-open-by-default")}
-      description={gt(
-        "Open the thread details card with workspace and version control in every thread. Off, it stays closed until you open it, and each thread remembers your choice.",
-      )}
+      description={gt`Open the thread details card with workspace and version control in every thread. Off, it stays closed until you open it, and each thread remembers your choice.`}
       resetAction={
         settings.threadDetailsOpenByDefault !==
         DEFAULT_UNIFIED_SETTINGS.threadDetailsOpenByDefault ? (
           <SettingResetButton
-            ariaLabel={gt("Reset thread details to default")}
+            ariaLabel={gt`Reset thread details to default`}
             onClick={() =>
               updateSettings({
                 threadDetailsOpenByDefault: DEFAULT_UNIFIED_SETTINGS.threadDetailsOpenByDefault,
@@ -165,7 +155,7 @@ export function EsveoThreadDetailsSettingRow() {
           onCheckedChange={(checked) =>
             updateSettings({ threadDetailsOpenByDefault: Boolean(checked) })
           }
-          aria-label={gt("Open thread details by default")}
+          aria-label={gt`Open thread details by default`}
         />
       }
     />

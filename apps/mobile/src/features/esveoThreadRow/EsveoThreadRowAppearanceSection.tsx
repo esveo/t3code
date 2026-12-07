@@ -20,11 +20,11 @@ export function EsveoThreadRowAppearanceSection() {
   if (Platform.OS !== "android") return null;
 
   return (
-    <SettingsSection title={gt("Thread list")}>
+    <SettingsSection title={gt`Thread list`}>
       <SettingsSwitchRow
         icon="folder"
-        label={gt("Show project")}
-        subtitle={gt("Project icon and name in front of each thread's details")}
+        label={gt`Show project`}
+        subtitle={gt`Project icon and name in front of each thread's details`}
         value={showsProject}
         onValueChange={(value) => void savePreferences({ esveoThreadRowShowsProject: value })}
       />

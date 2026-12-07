@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { SidebarSection } from "../Sidebar.logic";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { SidebarChildThreads } from "../threadOrchestration/SidebarChildThreads";
@@ -17,7 +17,7 @@ import type { SidebarProjectRuns } from "./useSidebarProjectRuns";
  * nest a coordinator's child threads under it. `Sidebar.tsx` calls this once
  * its project groups exist and threads the results through upstream's lists.
  */
-export function useForkSidebarGroups(input: {
+export function forkSidebarGroups(input: {
   threads: ReadonlyArray<EnvironmentThreadShell>;
   /** Threads a coordinator started render under it, not as rows of their own. */
   childThreadGroups: ChildThreadGroups;
@@ -25,26 +25,18 @@ export function useForkSidebarGroups(input: {
 }) {
   const { threads, childThreadGroups, projectGroups } = input;
   // Coordinators whose work spans projects gather under "Cross-project".
-  const crossProjectRunKeys = useMemo(
-    () =>
-      new Map(
-        [...crossProjectCoordinatorKeys({ threads, groups: childThreadGroups })].map(
-          (key) => [key, CROSS_PROJECT_RUN_KEY] as const,
-        ),
-      ),
-    [childThreadGroups, threads],
+  const crossProjectRunKeys = new Map(
+    [...crossProjectCoordinatorKeys({ threads, groups: childThreadGroups })].map(
+      (key) => [key, CROSS_PROJECT_RUN_KEY] as const,
+    ),
   );
   // The logical project group behind each thread, for the run headers.
-  const projectGroupByThreadProjectKey = useMemo(
-    () =>
-      new Map(
-        projectGroups.flatMap((group) =>
-          group.memberProjects.map(
-            (project) => [`${project.environmentId}:${project.id}`, group] as const,
-          ),
-        ),
+  const projectGroupByThreadProjectKey = new Map(
+    projectGroups.flatMap((group) =>
+      group.memberProjects.map(
+        (project) => [`${project.environmentId}:${project.id}`, group] as const,
       ),
-    [projectGroups],
+    ),
   );
   return { crossProjectRunKeys, projectGroupByThreadProjectKey };
 }
@@ -93,11 +85,6 @@ export function forkSidebarList(input: {
   };
 
   return {
-    /** Props for a thread row: its place in a run and whether it spans projects. */
-    rowProps: (threadKey: string, section: SidebarSection) => ({
-      crossProjectCoordinator: input.crossProjectRunKeys.has(threadKey),
-      projectRunPlacement: runsFor(section)?.plan.placementByThreadKey.get(threadKey) ?? null,
-    }),
     beforeThread: (threadKey: string, section: SidebarSection): ReactNode[] =>
       section === "active" || section === "settled"
         ? runHeaders(section, runsFor(section)!.plan.headersBeforeThreadKey.get(threadKey) ?? [])

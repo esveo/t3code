@@ -1,9 +1,9 @@
 /* oxlint-disable t3code/require-disposable-render -- fork coverage predates the disposable browser harness. */
 import type { DesktopPreviewFavicon, PreviewSessionSnapshot } from "@t3tools/contracts";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
-import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+
+import { act, render, type Screen } from "../../test/render";
 
 const setAudioMuted = vi.hoisted(() => vi.fn(async () => undefined));
 
@@ -79,25 +79,20 @@ function overlay(
     audible: audio?.audible ?? false,
     controller: "none" as const,
     favicon: icon,
+    viewerSize: null,
   };
 }
 
-let root: Root;
-let container: HTMLDivElement;
+let screen: Screen | undefined;
 const noop = () => undefined;
 
 beforeEach(() => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   setAudioMuted.mockClear();
-  container = document.createElement("div");
-  document.body.append(container);
-  root = createRoot(container);
 });
 
 afterEach(async () => {
-  await act(() => root.unmount());
-  container.remove();
-  vi.unstubAllGlobals();
+  await screen?.[Symbol.asyncDispose]();
+  screen = undefined;
 });
 
 async function renderTabs(
@@ -106,66 +101,67 @@ async function renderTabs(
   audio?: { audible?: boolean; audioMuted?: boolean },
   previewRuntimeTabId: ((tabId: string) => string) | null = (tabId) => `runtime:${tabId}`,
 ) {
-  await act(() =>
-    root.render(
-      <RightPanelTabs
-        mode="inline"
-        open
-        keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
-        getShortcutContext={() => ({
-          terminalFocus: false,
-          terminalOpen: false,
-          previewFocus: false,
-          previewOpen: false,
-          isWeb: true,
-          isDesktop: false,
-        })}
-        surfaces={second ? [previewSurface, secondSurface] : [previewSurface]}
-        environmentId={null}
-        activeSurfaceId={previewSurface.id}
-        pendingSurfaceIds={new Set()}
-        previewSessions={sessions}
-        desktopByTabId={{
-          "tab-1": overlay(first, audio),
-          ...(second ? { "tab-2": overlay(second) } : {}),
-        }}
-        {...(previewRuntimeTabId ? { previewRuntimeTabId } : {})}
-        terminalLabelsById={new Map()}
-        onActivate={noop}
-        onCloseSurface={noop}
-        onCloseOtherSurfaces={noop}
-        onCloseSurfacesToRight={noop}
-        onCloseAllSurfaces={noop}
-        onCopyFilePath={noop}
-        onAddBrowser={noop}
-        onAddBrowserInProfile={noop}
-        onAddTerminal={noop}
-        onAddPullRequest={noop}
-        onAddPullRequests={noop}
-        onAddDiff={noop}
-        onAddGitGraph={noop}
-        onAddFiles={noop}
-        onAddAgentStage={noop}
-        onAddDevice={noop}
-        browserAvailable
-        terminalAvailable={false}
-        diffAvailable={false}
-        gitGraphAvailable={false}
-        filesAvailable={false}
-        pullRequestAvailable={false}
-        pullRequestsAvailable={false}
-        agentStageAvailable={false}
-        deviceAvailable={false}
-      >
-        <div>content</div>
-      </RightPanelTabs>,
-    ),
+  const ui = (
+    <RightPanelTabs
+      mode="inline"
+      open
+      keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
+      getShortcutContext={() => ({
+        terminalFocus: false,
+        terminalOpen: false,
+        previewFocus: false,
+        previewOpen: false,
+        isWeb: true,
+        isDesktop: false,
+      })}
+      surfaces={second ? [previewSurface, secondSurface] : [previewSurface]}
+      environmentId={null}
+      activeSurfaceId={previewSurface.id}
+      pendingSurfaceIds={new Set()}
+      previewSessions={sessions}
+      desktopByTabId={{
+        "tab-1": overlay(first, audio),
+        ...(second ? { "tab-2": overlay(second) } : {}),
+      }}
+      {...(previewRuntimeTabId ? { previewRuntimeTabId } : {})}
+      terminalLabelsById={new Map()}
+      onActivate={noop}
+      onCloseSurface={noop}
+      onCloseOtherSurfaces={noop}
+      onCloseSurfacesToRight={noop}
+      onCloseAllSurfaces={noop}
+      onCopyFilePath={noop}
+      onAddBrowser={noop}
+      onAddBrowserInProfile={noop}
+      onAddTerminal={noop}
+      onAddPullRequest={noop}
+      onAddPullRequests={noop}
+      onAddDiff={noop}
+      onAddGitGraph={noop}
+      onAddFiles={noop}
+      onAddAgentStage={noop}
+      onAddDevice={noop}
+      browserAvailable
+      terminalAvailable={false}
+      diffAvailable={false}
+      gitGraphAvailable={false}
+      filesAvailable={false}
+      pullRequestAvailable={false}
+      pullRequestsAvailable={false}
+      agentStageAvailable={false}
+      deviceAvailable={false}
+    >
+      <div>content</div>
+    </RightPanelTabs>
   );
+  if (screen) await screen.rerender(ui);
+  else screen = await render(ui);
 }
 
-const imageSources = () => [...container.querySelectorAll("img")].map((image) => image.src);
+const container = () => screen!.container;
+const imageSources = () => [...container().querySelectorAll("img")].map((image) => image.src);
 const button = (name: string) =>
-  [...container.querySelectorAll("button")].find((element) => element.ariaLabel === name);
+  [...container().querySelectorAll("button")].find((element) => element.ariaLabel === name);
 
 describe("preview tab favicon", () => {
   it("prefers a live capture and never asks a public provider about a private hostname", async () => {

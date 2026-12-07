@@ -19,14 +19,12 @@ export function CrossProjectThreadsSettingRow() {
       {...esveoSearchableSetting("cross-project-threads")}
       serverScoped
       settingKeys={["enableCrossProjectThreads"]}
-      description={gt(
-        "Let agents read, message and start threads in other projects of this environment. Running sessions pick up a change.",
-      )}
+      description={gt`Let agents read, message and start threads in other projects of this environment. Running sessions pick up a change.`}
       resetAction={
         settings.enableCrossProjectThreads !==
         DEFAULT_UNIFIED_SETTINGS.enableCrossProjectThreads ? (
           <SettingResetButton
-            ariaLabel={gt("Reset cross-project threads to default")}
+            ariaLabel={gt`Reset cross-project threads to default`}
             onClick={() =>
               updateSettings({
                 enableCrossProjectThreads: DEFAULT_UNIFIED_SETTINGS.enableCrossProjectThreads,
@@ -42,7 +40,7 @@ export function CrossProjectThreadsSettingRow() {
           onCheckedChange={(checked) =>
             updateSettings({ enableCrossProjectThreads: Boolean(checked) })
           }
-          aria-label={gt("Cross-project threads")}
+          aria-label={gt`Cross-project threads`}
         />
       }
     />
