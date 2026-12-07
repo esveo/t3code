@@ -169,6 +169,7 @@ describe("OrchestratorMcpService", () => {
         NodeServices.layer,
         NodeCrypto.layer,
         Layer.mock(ThreadManagementService.ThreadManagementService)({
+          findAppOwnedTaskThreadId: () => Effect.succeed(parentThreadId),
           getThreadRecords: (threadId) =>
             Effect.sync(() => {
               if (threadId !== parentThreadId) {
@@ -2802,6 +2803,7 @@ describe("OrchestratorMcpService provider resolution", () => {
       const layerService = OrchestratorMcpService.layer.pipe(
         Layer.provide(
           Layer.mock(ThreadLaunchService.ThreadLaunchService)({
+            childWorktreeRepositories: () => Effect.succeed(undefined),
             isNonGitProject: () => Effect.succeed(true),
           }),
         ),
