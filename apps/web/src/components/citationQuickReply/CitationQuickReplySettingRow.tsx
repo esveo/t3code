@@ -25,7 +25,7 @@ export function CitationQuickReplySettingRow() {
         resetAction={
           replies.length > 0 ? (
             <SettingResetButton
-              ariaLabel={gt("Reset own quick replies to default")}
+              ariaLabel={gt`Reset own quick replies to default`}
               onClick={() =>
                 updateSettings({
                   citationQuickReplies: DEFAULT_UNIFIED_SETTINGS.citationQuickReplies,
@@ -48,8 +48,8 @@ export function CitationQuickReplySettingRow() {
                   .slice(0, MAX_OWN_REPLIES),
               })
             }
-            placeholder={gt("later, explain more")}
-            aria-label={gt("Own quick replies")}
+            placeholder={gt`later, explain more`}
+            aria-label={gt`Own quick replies`}
           />
         }
       />
@@ -62,7 +62,7 @@ export function CitationQuickReplySettingRow() {
           settings.citationReplySuggestionsAuto !==
           DEFAULT_UNIFIED_SETTINGS.citationReplySuggestionsAuto ? (
             <SettingResetButton
-              ariaLabel={gt("Reset automatic reply suggestions to default")}
+              ariaLabel={gt`Reset automatic reply suggestions to default`}
               onClick={() =>
                 updateSettings({
                   citationReplySuggestionsAuto:
@@ -78,7 +78,7 @@ export function CitationQuickReplySettingRow() {
             onCheckedChange={(checked) =>
               updateSettings({ citationReplySuggestionsAuto: Boolean(checked) })
             }
-            aria-label={gt("Suggest replies automatically")}
+            aria-label={gt`Suggest replies automatically`}
           />
         }
       />

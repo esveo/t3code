@@ -25,7 +25,7 @@ export function ThreadDecisionsSettingRow() {
       resetAction={
         settings.enableThreadDecisions !== DEFAULT_UNIFIED_SETTINGS.enableThreadDecisions ? (
           <SettingResetButton
-            ariaLabel={gt("Reset coordinator decisions to default")}
+            ariaLabel={gt`Reset coordinator decisions to default`}
             onClick={() =>
               updateSettings({
                 enableThreadDecisions: DEFAULT_UNIFIED_SETTINGS.enableThreadDecisions,
@@ -39,7 +39,7 @@ export function ThreadDecisionsSettingRow() {
           settingKeys={["enableThreadDecisions"]}
           checked={settings.enableThreadDecisions}
           onCheckedChange={(checked) => updateSettings({ enableThreadDecisions: Boolean(checked) })}
-          aria-label={gt("Coordinator decisions")}
+          aria-label={gt`Coordinator decisions`}
         />
       }
     />

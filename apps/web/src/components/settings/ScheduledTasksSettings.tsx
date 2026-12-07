@@ -1878,7 +1878,7 @@ function ScheduledTaskEditorForm({
             </Field>
 
             <Field
-              label={gt("Workspace")}
+              label={gt`Workspace`}
               htmlFor="scheduled-task-workspace"
               hidden={draft.threadId !== ""}
             >
@@ -1914,7 +1914,7 @@ function ScheduledTaskEditorForm({
           />
 
           {draft.workspaceMode === "worktree" && !draft.threadId ? (
-            <Field label={gt("Base branch")} htmlFor="scheduled-task-base-ref">
+            <Field label={gt`Base branch`} htmlFor="scheduled-task-base-ref">
               <WorktreeBaseBranchPicker
                 key={`${environmentId}:${selectedProjectId}`}
                 id="scheduled-task-base-ref"
@@ -1931,7 +1931,7 @@ function ScheduledTaskEditorForm({
             </Field>
           ) : null}
           {draft.workspaceMode === "existing_worktree" && !draft.threadId ? (
-            <Field label={gt("Checkout path")} htmlFor="scheduled-task-checkout">
+            <Field label={gt`Checkout path`} htmlFor="scheduled-task-checkout">
               <Input
                 id="scheduled-task-checkout"
                 value={draft.existingWorktreePath}

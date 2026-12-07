@@ -26,7 +26,7 @@ export function CrossProjectThreadsSettingRow() {
         settings.enableCrossProjectThreads !==
         DEFAULT_UNIFIED_SETTINGS.enableCrossProjectThreads ? (
           <SettingResetButton
-            ariaLabel={gt("Reset cross-project threads to default")}
+            ariaLabel={gt`Reset cross-project threads to default`}
             onClick={() =>
               updateSettings({
                 enableCrossProjectThreads: DEFAULT_UNIFIED_SETTINGS.enableCrossProjectThreads,
@@ -42,7 +42,7 @@ export function CrossProjectThreadsSettingRow() {
           onCheckedChange={(checked) =>
             updateSettings({ enableCrossProjectThreads: Boolean(checked) })
           }
-          aria-label={gt("Cross-project threads")}
+          aria-label={gt`Cross-project threads`}
         />
       }
     />

@@ -12,7 +12,7 @@ const voiceLabel = (voice: string) => voice.charAt(0).toUpperCase() + voice.slic
 export function VoiceCallSettingsSection() {
   const gt = useGT();
   return (
-    <SettingsSection id="voice-calls" title={gt("Voice calls")}>
+    <SettingsSection id="voice-calls" title={gt`Voice calls`}>
       <VoiceCallEnabledSettingRow />
       <VoiceCallVoiceSettingRow />
       <VoiceCallFollowUpSettingRow />
@@ -34,7 +34,7 @@ function VoiceCallEnabledSettingRow() {
       resetAction={
         enabled ? (
           <SettingResetButton
-            ariaLabel={gt("Reset voice calls to default")}
+            ariaLabel={gt`Reset voice calls to default`}
             onClick={() => updateSettings({ voiceCallEnabled: false })}
           />
         ) : null
@@ -43,7 +43,7 @@ function VoiceCallEnabledSettingRow() {
         <Switch
           checked={enabled}
           onCheckedChange={(checked) => updateSettings({ voiceCallEnabled: Boolean(checked) })}
-          aria-label={gt("Voice calls")}
+          aria-label={gt`Voice calls`}
         />
       }
     />
@@ -64,7 +64,7 @@ function VoiceCallFollowUpSettingRow() {
       resetAction={
         behavior !== "steer" ? (
           <SettingResetButton
-            ariaLabel={gt("Reset voice call follow-up to default")}
+            ariaLabel={gt`Reset voice call follow-up to default`}
             onClick={() => updateSettings({ voiceCallFollowUpBehavior: "steer" })}
           />
         ) : null
@@ -78,11 +78,7 @@ function VoiceCallFollowUpSettingRow() {
             }
           }}
         >
-          <SelectTrigger
-            size="sm"
-            className="w-auto min-w-0"
-            aria-label={gt("Voice call follow-up")}
-          >
+          <SelectTrigger size="sm" className="w-auto min-w-0" aria-label={gt`Voice call follow-up`}>
             <SelectValue>
               {behavior === "queue"
                 ? gt("Queue", { $context: "voice call follow-up mode" })
@@ -117,7 +113,7 @@ function VoiceCallVoiceSettingRow() {
       resetAction={
         voice !== DEFAULT_VOICE_CALL_VOICE ? (
           <SettingResetButton
-            ariaLabel={gt("Reset voice call voice to default")}
+            ariaLabel={gt`Reset voice call voice to default`}
             onClick={() => updateSettings({ voiceCallVoice: DEFAULT_VOICE_CALL_VOICE })}
           />
         ) : null
@@ -130,7 +126,7 @@ function VoiceCallVoiceSettingRow() {
             if (choice) updateSettings({ voiceCallVoice: choice });
           }}
         >
-          <SelectTrigger size="sm" className="w-40" aria-label={gt("Voice call voice")}>
+          <SelectTrigger size="sm" className="w-40" aria-label={gt`Voice call voice`}>
             <SelectValue>{voiceLabel(voice)}</SelectValue>
           </SelectTrigger>
           <SelectPopup align="end" alignItemWithTrigger={false}>

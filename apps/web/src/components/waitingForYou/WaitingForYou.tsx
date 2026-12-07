@@ -82,7 +82,7 @@ export function WaitingForYouStatusButton(props: {
       />
       <TooltipPopup side="top">
         {count === 1
-          ? gt("A thread below this one waits on you. Open it")
+          ? gt`A thread below this one waits on you. Open it`
           : gt("{count} threads below this one wait on you. Open the oldest", { count })}
       </TooltipPopup>
     </Tooltip>

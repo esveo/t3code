@@ -43,7 +43,7 @@ export function IdleAutoCompactSettingRows() {
         resetAction={
           changed ? (
             <SettingResetButton
-              ariaLabel={gt("Reset idle auto-compact to default")}
+              ariaLabel={gt`Reset idle auto-compact to default`}
               onClick={() =>
                 updateSettings({
                   enableIdleAutoCompact: DEFAULT_UNIFIED_SETTINGS.enableIdleAutoCompact,
@@ -62,7 +62,7 @@ export function IdleAutoCompactSettingRows() {
             onCheckedChange={(checked) =>
               updateSettings({ enableIdleAutoCompact: Boolean(checked) })
             }
-            aria-label={gt("Auto-compact idle Claude threads")}
+            aria-label={gt`Auto-compact idle Claude threads`}
           />
         }
       />
@@ -82,7 +82,7 @@ export function IdleAutoCompactSettingRows() {
                 min={MIN_IDLE_AUTO_COMPACT_AFTER_MINUTES}
                 max={MAX_IDLE_AUTO_COMPACT_AFTER_MINUTES}
                 onCommit={(minutes) => updateSettings({ idleAutoCompactAfterMinutes: minutes })}
-                aria-label={gt("Minutes idle before auto-compact")}
+                aria-label={gt`Minutes idle before auto-compact`}
               />
             }
           />
@@ -99,7 +99,7 @@ export function IdleAutoCompactSettingRows() {
                 min={MIN_IDLE_AUTO_COMPACT_CONTEXT_TOKENS}
                 step={10_000}
                 onCommit={(tokens) => updateSettings({ idleAutoCompactMinContextTokens: tokens })}
-                aria-label={gt("Minimum context tokens for auto-compact")}
+                aria-label={gt`Minimum context tokens for auto-compact`}
               />
             }
           />
