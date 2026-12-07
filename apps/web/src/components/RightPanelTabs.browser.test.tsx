@@ -285,7 +285,7 @@ describe("add surface launcher", () => {
         browserAvailable={false}
         terminalAvailable={false}
         diffAvailable={false}
-        filesAvailable={false}
+        filesAvailable
         pullRequestAvailable={false}
         pullRequestsAvailable={false}
         deviceAvailable={false}
