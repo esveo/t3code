@@ -530,8 +530,13 @@ prepare_server() {
 
   install_deps "$staging" t3
   # Both the packer and the archive builder spawn a bare `vp`, which lives only
-  # in the workspace bin dir.
-  export PATH="$staging/node_modules/.bin:$PATH"
+  # in the workspace bin dir. That `vp` installs the archive's runtime with the
+  # first `pnpm` on PATH, which can be an old global one (the app's PATH keeps
+  # nvm's default Node ahead of Node 26); pnpm 9 rejects the archive's
+  # workspace file. The pinned pnpm goes first.
+  local pnpm_bin
+  pnpm_bin="$(npx -y -p "$PNPM" -c 'command -v pnpm')"
+  export PATH="$staging/node_modules/.bin:${pnpm_bin:h}:$PATH"
 
   local target_key rust_target
   case "$(uname -m)" in
