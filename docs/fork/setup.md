@@ -376,8 +376,10 @@ The root's layout differs in one respect: builds never move. pnpm's
 `node_modules` on Windows is made of junctions with absolute targets, so a
 moved build breaks. Each build lives in its own `slot-*` directory, and
 `current` and `builds\<branch>` are junctions pointing at them. A slot no
-junction points at is spare: the next `prepare` builds into it and keeps its
-`node_modules`. One spare stays, the others are deleted.
+junction points at is spare. The next `prepare` reuses its `node_modules` when
+the lockfile matches the previous install. If a build with reused dependencies
+fails, `prepare` clears them and retries once. One spare stays, the others are
+deleted.
 
 The app registers the `t3code://` URL handler (needed for signing in) to
 point at `fork-app.ps1 open-url` on every start. Clerk's own registration
