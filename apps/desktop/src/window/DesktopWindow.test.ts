@@ -2,9 +2,11 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import { DesktopSnapShotId } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
+import * as Deferred from "effect/Deferred";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
@@ -256,6 +258,7 @@ function layerTest(input: {
   }>;
   readonly primaryPasteEnabled?: boolean;
   readonly previewPasskeyBridgeEnabled?: boolean;
+  readonly createOutcomes?: readonly (Electron.BrowserWindow | null)[];
 }) {
   let desktopSettings = input.desktopSettings ?? DesktopAppSettings.DEFAULT_DESKTOP_SETTINGS;
   const layerDesktopAppSettings = Layer.succeed(DesktopAppSettings.DesktopAppSettings, {
@@ -294,13 +297,20 @@ function layerTest(input: {
 
   const layerElectronWindow = Layer.succeed(ElectronWindow.ElectronWindow, {
     create: (options) =>
-      Effect.sync(() => {
+      Effect.gen(function* () {
         input.createdWindowOptions?.push(options);
-      }).pipe(
-        Effect.andThen(Ref.update(input.createCount, (count) => count + 1)),
-        Effect.andThen(input.onWindowCreate ?? Effect.void),
-        Effect.as(input.window),
-      ),
+        const index = yield* Ref.getAndUpdate(input.createCount, (count) => count + 1);
+        yield* input.onWindowCreate ?? Effect.void;
+        const outcome =
+          input.createOutcomes === undefined ? input.window : (input.createOutcomes[index] ?? null);
+        if (outcome === null) {
+          return yield* new ElectronWindow.ElectronWindowCreateError({
+            options,
+            cause: new Error("simulated window-open failure"),
+          });
+        }
+        return outcome;
+      }),
     main: Ref.get(input.mainWindow),
     currentMainOrFirst: Ref.get(input.mainWindow).pipe(
       Effect.map(Option.orElse(() => Option.fromNullishOr(input.fallbackWindow ?? null))),
@@ -383,6 +393,31 @@ function layerTest(input: {
     Layer.merge(DesktopState.layer),
   );
 }
+
+const makeSplashScenario = (createOutcomes: readonly (Electron.BrowserWindow | null)[]) =>
+  Effect.gen(function* () {
+    const createCalls = yield* Ref.make(0);
+    const mainWindow = yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none());
+    const fallbackWindow = createOutcomes.find(
+      (window): window is Electron.BrowserWindow => window !== null,
+    );
+
+    const placeholder = fallbackWindow ?? makeFakeBrowserWindow().window;
+    const layer = layerTest({
+      window: placeholder,
+      createCount: createCalls,
+      mainWindow,
+      createOutcomes,
+      platform: "win32",
+      desktopSettings: {
+        ...DesktopAppSettings.DEFAULT_DESKTOP_SETTINGS,
+        wslBackendEnabled: true,
+        wslOnly: true,
+      },
+    });
+
+    return { layer, createCalls, mainWindow } as const;
+  });
 
 const captureOne = DesktopSnapShotId.make("11111111-1111-4111-8111-111111111111");
 const captureTwo = DesktopSnapShotId.make("22222222-2222-4222-8222-222222222222");
