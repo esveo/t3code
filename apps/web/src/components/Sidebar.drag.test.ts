@@ -358,19 +358,7 @@ describe("sidebar drag projection", () => {
     ];
     const input = { items, settledOrder: [], settledExpanded: false };
     expect(preview(input, "p", "a1").get("a2")?.y).toBe(0);
-    const byTime = preview(
-      {
-        ...input,
-        items: [
-          thread("a1", "active"),
-          thread("a2", "active"),
-          thread("p", "pinned"),
-          ...items.slice(3),
-        ],
-      },
-      "p",
-      "a1",
-    );
+    const byTime = preview({ ...input, activeOrder: ["a1", "a2", "p"] }, "p", "a1");
     expect(byTime.get("a2")?.y).toBe(-83);
     expect(byTime.get(sidebarMarkerId("working-header"))).toEqual(stationary);
     expect(byTime.get("w")).toEqual(stationary);

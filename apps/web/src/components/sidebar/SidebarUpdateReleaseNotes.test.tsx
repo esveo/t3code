@@ -8,9 +8,32 @@ const testState = vi.hoisted(() => ({
 
 vi.mock("gt-react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("gt-react")>();
+  const renderValue = (value: unknown): string => {
+    if (!value || typeof value !== "object") return String(value ?? "");
+    if ("branches" in value && "value" in value) {
+      const plural = value as { value: number; branches: Record<string, unknown> };
+      return renderValue(plural.branches[plural.value === 1 ? "one" : "other"]);
+    }
+    if ("strings" in value && "holes" in value) {
+      const fragment = value as { strings: string[]; holes: unknown[] };
+      return fragment.strings.reduce(
+        (result, part, index) => result + renderValue(fragment.holes[index - 1]) + part,
+      );
+    }
+    return renderValue(Object.values(value)[0]);
+  };
+  const fallback = (
+    strings: TemplateStringsArray | object,
+    ...values: unknown[]
+  ): string | typeof fallback => {
+    if (!Array.isArray((strings as TemplateStringsArray).raw)) return fallback;
+    return (strings as TemplateStringsArray).reduce(
+      (result, part, index) => result + renderValue(values[index - 1]) + part,
+    );
+  };
   return {
     ...actual,
-    useGT: () => actual.mFallback,
+    useGT: () => fallback,
     useMessages: () => actual.mFallback,
     T: ({ children }: { children: ReactNode }) => children,
     Var: ({ children }: { children: ReactNode }) => children,

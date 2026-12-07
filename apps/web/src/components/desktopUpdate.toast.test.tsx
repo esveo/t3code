@@ -8,9 +8,18 @@ const testState = vi.hoisted(() => ({
 
 vi.mock("gt-react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("gt-react")>();
+  const fallback = (
+    strings: TemplateStringsArray | object,
+    ...values: unknown[]
+  ): string | typeof fallback => {
+    if (!Array.isArray((strings as TemplateStringsArray).raw)) return fallback;
+    return (strings as TemplateStringsArray).reduce(
+      (result, part, index) => result + String(values[index - 1] ?? "") + part,
+    );
+  };
   return {
     ...actual,
-    useGT: () => actual.mFallback,
+    useGT: () => fallback,
     useMessages: () => actual.mFallback,
     T: ({ children }: { children: ReactNode }) => children,
     Var: ({ children }: { children: ReactNode }) => children,
