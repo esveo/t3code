@@ -13,7 +13,7 @@
 #   source\           the detached worktree `watch` builds origin/fork from
 #
 # A slot no junction points at is spare: the next prepare builds into it and
-# keeps its node_modules. One spare stays, the others are deleted.
+# reuses its node_modules when the lockfile matches. One spare stays, the others are deleted.
 #
 # The Windows app has no local environment and no t3 service of its own; it
 # connects to the Mac's service over a paired connection. So there is no
@@ -250,17 +250,22 @@ function Sync-Source([string]$From, [string]$To) {
   $global:LASTEXITCODE = 0
 }
 
+function Clear-SlotDependencies([string]$Dir) {
+  (Get-ChildItem -LiteralPath $Dir -Directory -Recurse -Depth 2 -Filter node_modules -Force) |
+    Where-Object { $_.FullName.Substring($Dir.Length) -notmatch 'node_modules.*node_modules' } |
+    ForEach-Object { Remove-Item -LiteralPath $_.FullName -Recurse -Force }
+}
+
 # Installs only the workspaces a build needs, for this machine alone; the whole
 # workspace made every build several GB bigger.
 function Install-Deps([string]$Dir, [string[]]$Packages) {
   $marker = Join-Path $Dir "node_modules\.fork-slim-install"
-  # A slot left from a full install keeps packages a filtered install leaves alone; start it over once.
-  if ((Test-Path (Join-Path $Dir "node_modules")) -and -not (Test-Path $marker)) {
-    Write-Host "Removing the full install left in $Dir ..."
-    Get-ChildItem $Dir -Directory -Recurse -Depth 2 -Filter node_modules |
-      Where-Object { $_.FullName.Substring($Dir.Length) -notmatch 'node_modules.*node_modules' } |
-      ForEach-Object { Remove-Tree $_.FullName }
+  $lockHash = (Get-FileHash (Join-Path $Dir "pnpm-lock.yaml")).Hash
+  # The frozen install can keep broken package trees and shims across lockfile changes.
+  if ((Get-Content $marker -ErrorAction SilentlyContinue) -ne $lockHash) {
+    Clear-SlotDependencies $Dir
   }
+  Remove-Item -LiteralPath $marker -ErrorAction SilentlyContinue
   $filters = @("--filter", "@t3tools/monorepo", "--filter", "@t3tools/scripts...")
   foreach ($package in $Packages) { $filters += @("--filter", "$package...") }
   Write-Host "Installing dependencies ..."
@@ -268,7 +273,7 @@ function Install-Deps([string]$Dir, [string[]]$Packages) {
     npx -y $Pnpm install --frozen-lockfile --prefer-offline --config.confirmModulesPurge=false `
       --os (node -p process.platform) --cpu (node -p process.arch) @filters
   }
-  New-Item -ItemType File -Force $marker | Out-Null
+  Set-Content -LiteralPath $marker -Value $lockHash
 }
 
 # Fetches Electron (from its download cache) now instead of on the first start.
@@ -309,11 +314,23 @@ function Invoke-Prepare {
     try { $staging = Select-Staging $slug } finally { Unlock-Root swap }
     Remove-Item (Join-Path $staging ".fork-build.json") -ErrorAction SilentlyContinue
     Sync-Source $ScriptRepo $staging
-    Install-Deps $staging @("@t3tools/desktop", "t3")
-    Write-Host "Building $label ..."
+    $reuseDeps = (Get-Content (Join-Path $staging "node_modules\.fork-slim-install") -ErrorAction SilentlyContinue) -eq
+      (Get-FileHash (Join-Path $staging "pnpm-lock.yaml")).Hash
     $env:T3CODE_COMMIT_HASH = $sha
-    Invoke-Native $staging { npx vp run build:desktop }
-    Install-Electron $staging
+    while ($true) {
+      try {
+        Install-Deps $staging @("@t3tools/desktop", "t3")
+        Write-Host "Building $label ..."
+        Invoke-Native $staging { npx vp run build:desktop }
+        Install-Electron $staging
+        break
+      } catch {
+        if (-not $reuseDeps) { throw }
+        Write-Warning "Reused dependencies failed: $_; retrying with a clean install."
+        $reuseDeps = $false
+        Clear-SlotDependencies $staging
+      }
+    }
 
     # Get-ChildItem does not follow junctions, so pnpm's links are not counted twice.
     $size = (Get-ChildItem $staging -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
