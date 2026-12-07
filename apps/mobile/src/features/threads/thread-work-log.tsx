@@ -1752,7 +1752,7 @@ export function ThreadThinkingRow(props: {
 }) {
   const gt = useGT();
   const subagentProgress = useSubagentProgress(scopeThreadRef(props.environmentId, props.threadId));
-  const label = props.providerStartingLabel ?? subagentProgress ?? props.label ?? gt("Thinking");
+  const label = props.providerStartingLabel ?? subagentProgress ?? props.label ?? gt`Thinking`;
   const driver = props.providerStartingDriver;
   return (
     <View
