@@ -186,7 +186,7 @@ describe("provider projection", () => {
       expect(projected).not.toContain("t3-citation:");
       expect(projected).toContain("See [assistant-quote-1]");
       expect(projected).toContain('"text": "Use a mutex here"');
-      expect(projected).toContain('"comment": "Why not a channel?"');
+      expect(projected).toContain("[assistant-quote-1]: Why not a channel?");
     }
     const captured = projectComposerContextForProvider({
       text: "[Terminal 1 lines 3-4](t3-context://v1/terminal/ctx_t)",
