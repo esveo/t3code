@@ -2,6 +2,7 @@
 
 Every feature and fix this fork adds on top of [T3 Code](https://github.com/pingdotgg/t3code), each with the commits that made it.
 
+- Fix: fork copy such as Yes and No beside Cite shows in your language again after the upstream sync of December 7 changed every message key ([b6ce336](https://github.com/esveo/t3code/commit/b6ce33691b9e18e19af8caa7b8d6ae91c84d78be), [e05b4bf](https://github.com/esveo/t3code/commit/e05b4bfadec80bc5a7d44fd4ed5abb46026b7aeb)).
 - Fix: after the upstream sync the sidebar listed subthreads, such as the runs of an automation, as rows of their own and moved folded project groups below Working; subthreads nest under their parent again and the groups stay above ([0f0cee1](https://github.com/esveo/t3code/commit/0f0cee11fe8088d798ba719b30b02cdbff960cdf), [319805b](https://github.com/esveo/t3code/commit/319805ba15a05e5661950cabb034d21e817649e5)).
 - Fix: the fork app's server build no longer fails at packaging when an older pnpm comes first on `PATH`, because it now uses the pinned pnpm ([b6d7da6](https://github.com/esveo/t3code/commit/b6d7da602e049e38cc594a07f3a2d4d3ec4c2f09)).
 - Code blocks of several known commands get the Run in terminal button too, with a menu to run them all, stopping at the first error, or one line at a time ([77cd7c5](https://github.com/esveo/t3code/commit/77cd7c5ca2265f9a0e58b05f5057dfc237dfffcf), [a95be43](https://github.com/esveo/t3code/commit/a95be43015ed96c34fbc2c90fbdbb7538fae465c)).
