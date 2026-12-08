@@ -2,6 +2,7 @@
 
 Every feature and fix this fork adds on top of [T3 Code](https://github.com/pingdotgg/t3code), each with the commits that made it.
 
+- Fix: the fork's right-panel tabs (Agent Stage, Threads, Inbox, Notes, Instructions, Notion, Images, Git graph) show their content again; the upstream sync of December 7 had dropped the call that renders them ([9125643](https://github.com/esveo/t3code/commit/9125643efa5d9d7f5e0b1445e790aa24fd728793)).
 - Fix: esveo code repairs broken dependencies when reusing Windows build slots. [800fd35](https://github.com/esveo/t3code/commit/800fd3512aa359fef5fdf95d992a2e8c40183601)
 - Fix: fork copy such as Yes and No beside Cite shows in your language again after the upstream sync of December 7 changed every message key ([b6ce336](https://github.com/esveo/t3code/commit/b6ce33691b9e18e19af8caa7b8d6ae91c84d78be), [e05b4bf](https://github.com/esveo/t3code/commit/e05b4bfadec80bc5a7d44fd4ed5abb46026b7aeb)).
 - Fix: after the upstream sync the sidebar listed subthreads, such as the runs of an automation, as rows of their own and moved folded project groups below Working; subthreads nest under their parent again and the groups stay above ([0f0cee1](https://github.com/esveo/t3code/commit/0f0cee11fe8088d798ba719b30b02cdbff960cdf), [319805b](https://github.com/esveo/t3code/commit/319805ba15a05e5661950cabb034d21e817649e5)).
