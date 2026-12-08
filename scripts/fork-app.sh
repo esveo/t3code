@@ -23,6 +23,9 @@
 #                                         differs from the one the service runs
 #   scripts/fork-app.sh delete <branch>   remove a branch's build and server
 #   scripts/fork-app.sh start | stop | status
+#   scripts/fork-app.sh setup-signing     sign builds with a local certificate so macOS
+#                                         keeps Screen Recording and Accessibility
+#                                         across builds; remove-signing undoes it
 #
 # Features with a server side need the fork's server too, because the app only
 # ever talks to the machine's t3 service:
@@ -330,13 +333,84 @@ install_dock_launcher() {
     print -r "cd ${(qq)bundle:h:h} || exit 1"
     print -r "exec ${(qq)bundle}/Contents/MacOS/Electron dist-electron/main.cjs >>${(qq)HOME}/Library/Logs/esveo-code.log 2>&1"
   )"
+  local identity
+  identity="$(signing_identity)"
   [[ -f "$launcher" && "$(<"$launcher")" == "$script" ]] &&
-    [[ "$(plutil -extract CFBundleExecutable raw "$bundle/Contents/Info.plist")" == "$name" ]] && return
+    [[ "$(plutil -extract CFBundleExecutable raw "$bundle/Contents/Info.plist")" == "$name" ]] &&
+    [[ "$(signed_by "$bundle")" == "${identity:+$SIGNING_NAME}" ]] && return
   print -r -- "$script" > "$launcher"
   chmod 755 "$launcher"
   plutil -replace CFBundleExecutable -string "$name" "$bundle/Contents/Info.plist"
-  codesign --force --deep --sign - --timestamp=none "$bundle"
+  if [[ -z "$identity" ]] || ! codesign --force --deep --sign "$identity" --timestamp=none "$bundle"; then
+    [[ -n "$identity" ]] && echo "Signing with \"$SIGNING_NAME\" failed; signing ad hoc." >&2
+    codesign --force --deep --sign - --timestamp=none "$bundle"
+  fi
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$bundle"
+}
+
+# macOS ties Screen Recording and Accessibility grants to an ad-hoc build's
+# hash, so every new build loses them. A local self-signed certificate keeps
+# them across builds; `setup-signing` makes one per Mac, and without it builds
+# stay ad hoc. Its own keychain with an empty password lets the app's update
+# menu sign without a prompt. codesign only finds an untrusted identity by its
+# hash and in a keychain on the search list.
+SIGNING_NAME="esveo code local signing"
+SIGNING_KEYCHAIN="$HOME/Library/Keychains/esveo-code-signing.keychain-db"
+
+signing_identity() {
+  [[ -f "$SIGNING_KEYCHAIN" ]] || return 0
+  security unlock-keychain -p "" "$SIGNING_KEYCHAIN" 2>/dev/null || return 0
+  security find-identity -p codesigning "$SIGNING_KEYCHAIN" |
+    awk -v name="\"$SIGNING_NAME\"" '!found && index($0, name) { print $2; found = 1 }'
+}
+
+signed_by() {
+  codesign -dvv "$1" 2>&1 | sed -n 's/^Authority=//p' | head -1
+}
+
+user_keychains() {
+  security list-keychains -d user | sed -e 's/^[[:space:]]*"//' -e 's/"$//'
+}
+
+setup_signing() {
+  if [[ -n "$(signing_identity)" ]]; then
+    echo "\"$SIGNING_NAME\" is already set up."
+    return
+  fi
+  local tmp
+  tmp="$(mktemp -d)"
+  trap "rm -rf ${(q)tmp}" EXIT
+  # /usr/bin/openssl is LibreSSL, whose PKCS#12 `security import` reads;
+  # a Homebrew OpenSSL 3 would need -legacy.
+  /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
+    -keyout "$tmp/key.pem" -out "$tmp/cert.pem" -subj "/CN=$SIGNING_NAME" \
+    -addext "keyUsage=critical,digitalSignature" \
+    -addext "extendedKeyUsage=critical,codeSigning" \
+    -addext "basicConstraints=critical,CA:false" 2>/dev/null
+  /usr/bin/openssl pkcs12 -export -inkey "$tmp/key.pem" -in "$tmp/cert.pem" \
+    -name "$SIGNING_NAME" -out "$tmp/identity.p12" -passout pass:import
+  [[ -f "$SIGNING_KEYCHAIN" ]] || security create-keychain -p "" "$SIGNING_KEYCHAIN"
+  security set-keychain-settings "$SIGNING_KEYCHAIN"
+  security unlock-keychain -p "" "$SIGNING_KEYCHAIN"
+  security import "$tmp/identity.p12" -k "$SIGNING_KEYCHAIN" -P import -T /usr/bin/codesign >/dev/null
+  security set-key-partition-list -S apple-tool:,apple: -s -k "" "$SIGNING_KEYCHAIN" >/dev/null
+  local keychains=("${(@f)$(user_keychains)}")
+  (( ${keychains[(Ie)$SIGNING_KEYCHAIN]} )) ||
+    security list-keychains -d user -s "${keychains[@]}" "$SIGNING_KEYCHAIN"
+  echo "Created \"$SIGNING_NAME\" in $SIGNING_KEYCHAIN."
+  echo "The next build you switch to is signed with it. Allow Screen Recording and"
+  echo "Accessibility for esveo code once more; after that they last across builds."
+}
+
+remove_signing() {
+  if [[ ! -f "$SIGNING_KEYCHAIN" ]]; then
+    echo "No signing keychain to remove."
+    return
+  fi
+  local keychains=("${(@f)$(user_keychains)}")
+  security list-keychains -d user -s "${(@)keychains:#${(b)SIGNING_KEYCHAIN}}"
+  security delete-keychain "$SIGNING_KEYCHAIN"
+  echo "Removed \"$SIGNING_NAME\"; builds are signed ad hoc again from the next switch on."
 }
 
 # Builds the checkout into staging/ and leaves it there; publish_app moves it
@@ -805,9 +879,12 @@ case "${1:-}" in
   start) stop && start ;;
   stop) stop ;;
   status) status ;;
+  setup-signing) setup_signing ;;
+  remove-signing) remove_signing ;;
   *)
     echo "usage: $0 prepare|restart [branch]|delete <branch>|start|stop|status|watch" >&2
     echo "       $0 prepare-server|restart-service <version>" >&2
+    echo "       $0 setup-signing|remove-signing" >&2
     exit 2
     ;;
 esac
