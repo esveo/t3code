@@ -4722,7 +4722,8 @@ export default function ChatView(props: ChatViewProps) {
           sideChatAvailable={sideChat.available}
           sideChatDisabledReason={sideChatDisabledReason}
         >
-          {rightPanelContent}
+          {/* Fork: its own surfaces (notes, instructions, threads, …) render here; upstream's content takes the rest. */}
+          {forkSurfaces.renderSurface(renderedRightPanelSurface) ?? rightPanelContent}
         </ChatRightPanel>
       ) : null}
 
