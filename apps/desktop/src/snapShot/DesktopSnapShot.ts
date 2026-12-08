@@ -46,6 +46,7 @@ import { startGlobalShiftShortcutProcess } from "./GlobalShiftShortcutProcess.ts
 import { startMacModifierPairShortcutProcess } from "./MacModifierPairShortcutProcess.ts";
 import { activeWindow, type ActiveWindow } from "./ActiveWindow.ts";
 import { captureMacWindowSnapshot, type MacSnapShotSource } from "./MacSnapShot.ts";
+import { captureMacRegionSnapshot } from "./MacRegionSnapShot.ts";
 import type { LinuxCaptureFeedback, LinuxWindowMetadata } from "./LinuxSnapShot.ts";
 import { niriSocketPath } from "./NiriSnapShot.ts";
 import { CaptureShortcutConfig, niriCaptureConfigPath } from "./CaptureShortcutConfig.ts";
@@ -463,6 +464,7 @@ async function captureSource({
   regionSnapShotPool,
   prepareReveal,
   onLinuxFeedback,
+  regionCapture,
 }: {
   mode: DesktopSnapShotState["mode"];
   captureId: string;
@@ -478,6 +480,7 @@ async function captureSource({
   regionSnapShotPool: RegionSnapShotPool;
   prepareReveal: () => Promise<void>;
   onLinuxFeedback: (feedback: LinuxCaptureFeedback) => void;
+  regionCapture?: { readonly source: MacSnapShotSource; readonly png: Buffer } | undefined;
 }) {
   let active: ActiveWindow | undefined;
   let linuxWindow: LinuxWindowMetadata | undefined;
@@ -490,14 +493,17 @@ async function captureSource({
   {
     const revealPreparation =
       platform === "win32" ? prepareReveal().catch(() => undefined) : Promise.resolve();
-    if (mode === "direct") {
+    if (mode === "direct" && !regionCapture) {
       active = await activeWindow(platform);
     }
 
     let source: MacSnapShotSource | RegionSnapShotSource | Electron.DesktopCapturerSource;
     let png: Buffer;
     let imageTempReady = false;
-    if (platform === "darwin") {
+    if (regionCapture) {
+      ({ source, png } = regionCapture);
+      imageTempReady = true;
+    } else if (platform === "darwin") {
       if (!active) {
         throw new DesktopSnapShotError({ operation: "window-unavailable", captureId });
       }
@@ -862,7 +868,7 @@ export const make = Effect.gen(function* () {
 
   const startPairShortcutProcess = (
     modifier: SnapShotModifier,
-    onTrigger: () => void,
+    onTrigger: (region?: boolean) => void,
     onFailure: (error: Error) => void,
   ) =>
     environment.platform === "darwin"
@@ -917,6 +923,7 @@ export const make = Effect.gen(function* () {
 
   const prepareCapture = Effect.fn("desktop.snapShot.prepareCapture")(function* (
     settings: ClientSettings,
+    region?: boolean,
   ) {
     const id = yield* random.uuidV4().pipe(Effect.mapError((cause) => captureFailure(cause)));
     const mode = captureMode(environment.platform);
@@ -931,6 +938,12 @@ export const make = Effect.gen(function* () {
       flash.dispose();
       transition.dispose();
       yield* fileSystem.makeDirectory(captureDirectory, { recursive: true });
+      // esveo fork: announce a region capture only once a region was chosen, so Esc stays silent.
+      const regionMode = region === true && environment.platform === "darwin";
+      const regionCapture = regionMode
+        ? yield* Effect.tryPromise(() => captureMacRegionSnapshot(imageTempPath))
+        : undefined;
+      if (regionMode && !regionCapture) return undefined;
       yield* emit({ type: "requested", id: id as DesktopSnapShotId });
       const snapshot = yield* Effect.tryPromise({
         try: () =>
@@ -938,7 +951,7 @@ export const make = Effect.gen(function* () {
             mode,
             captureId: id,
             platform: environment.platform,
-            settings,
+            settings: regionMode ? { ...settings, snapShotFlash: false } : settings,
             flash,
             transition,
             imageTempPath,
@@ -951,6 +964,7 @@ export const make = Effect.gen(function* () {
             onLinuxFeedback: (feedback) => {
               linuxFeedback = { id, feedback };
             },
+            regionCapture,
           }),
         catch: (cause) => captureFailure(cause, id),
       });
@@ -971,7 +985,7 @@ export const make = Effect.gen(function* () {
   });
 
   const persistCapture = Effect.fn("desktop.snapShot.persistCapture")(function* (
-    capture: Effect.Success<ReturnType<typeof prepareCapture>>,
+    capture: NonNullable<Effect.Success<ReturnType<typeof prepareCapture>>>,
   ) {
     const { id, capturedAt, source, active, linuxWindow, contextPromise, png, imageTempReady } =
       capture;
@@ -1024,12 +1038,12 @@ export const make = Effect.gen(function* () {
     }).pipe(Effect.mapError((cause) => captureFailure(cause, id)));
   });
 
-  const capture = Effect.gen(function* () {
+  const capture = Effect.fn("desktop.snapShot.capture")(function* (region?: boolean) {
     const settings = yield* Ref.get(settingsRef);
     if (!settings.snapShotEnabled) {
       return yield* new DesktopSnapShotError({ operation: "disabled" });
     }
-    const prepared = yield* prepareCapture(settings).pipe(
+    const prepared = yield* prepareCapture(settings, region).pipe(
       Effect.tapError((error) =>
         (error.captureId ? discardCapture(error.captureId) : Effect.void).pipe(
           Effect.andThen(setFailure(error.message, error.captureId)),
@@ -1037,7 +1051,7 @@ export const make = Effect.gen(function* () {
       ),
       snapshotMutex.withPermitsIfAvailable(1),
     );
-    if (Option.isNone(prepared)) return;
+    if (Option.isNone(prepared) || !prepared.value) return;
     const capture = prepared.value;
     yield* persistCapture(capture).pipe(
       Effect.tap(() =>
@@ -1052,18 +1066,21 @@ export const make = Effect.gen(function* () {
         ),
       ),
     );
-  }).pipe(Effect.withSpan("desktop.snapShot.capture"));
+  });
 
-  const captureFromShortcut = Effect.gen(function* () {
+  const captureFromShortcut = Effect.fn("desktop.snapShot.shortcutActivated")(function* (
+    region?: boolean,
+  ) {
     // Repeated shortcuts must not replace a capture during its flight.
     if (shortcutSuppressed || transition.isAnimating) return;
     shortcutVerified = true;
     const now = yield* Clock.currentTimeNanos;
     if (lastShortcutAt !== undefined && now - lastShortcutAt < SHORTCUT_COOLDOWN_NS) return;
     lastShortcutAt = now;
-    yield* capture;
-  }).pipe(Effect.withSpan("desktop.snapShot.shortcutActivated"));
-  const onShortcut = () => runPromise(captureFromShortcut).catch(() => undefined);
+    yield* capture(region);
+  });
+  const onShortcut = (region?: boolean) =>
+    runPromise(captureFromShortcut(region)).catch(() => undefined);
 
   const checkShortcut = Effect.fn("desktop.snapShot.checkShortcut")(function* (
     shortcut: SnapShotShortcut,
@@ -1189,8 +1206,8 @@ export const make = Effect.gen(function* () {
     releaseShortcut();
     shortcutVerified = false;
     const generation = shortcutGeneration;
-    const onCurrentShortcut = () => {
-      if (generation === shortcutGeneration) return onShortcut();
+    const onCurrentShortcut = (region?: boolean) => {
+      if (generation === shortcutGeneration) return onShortcut(region);
       return Promise.resolve();
     };
     if (!settings.snapShotEnabled || mode === "unavailable") {
@@ -1730,7 +1747,7 @@ export const make = Effect.gen(function* () {
     ),
     checkShortcut,
     setShortcutSuppressed,
-    capture: startupReady.whenOpen(capture),
+    capture: startupReady.whenOpen(capture()),
     listPending: fileSystem.readDirectory(captureDirectory).pipe(
       Effect.catchTags({
         PlatformError: (cause) =>
