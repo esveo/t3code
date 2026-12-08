@@ -2,6 +2,7 @@
 
 Every feature and fix this fork adds on top of [T3 Code](https://github.com/pingdotgg/t3code), each with the commits that made it.
 
+- An agent can link to an earlier message of the thread, yours or its own, as `[label](<t3-ref:words quoted from that message>)`; the chip opens thread find on the quote and jumps to that message ([c7b91ae](https://github.com/esveo/t3code/commit/c7b91ae9df7fe665256ed688d5fd50a2f9da4820)).
 - Fix: the fork's right-panel tabs (Agent Stage, Threads, Inbox, Notes, Instructions, Notion, Images, Git graph) show their content again; the upstream sync of December 7 had dropped the call that renders them ([9125643](https://github.com/esveo/t3code/commit/9125643efa5d9d7f5e0b1445e790aa24fd728793)).
 - Fix: esveo code repairs broken dependencies when reusing Windows build slots. [800fd35](https://github.com/esveo/t3code/commit/800fd3512aa359fef5fdf95d992a2e8c40183601)
 - Fix: fork copy such as Yes and No beside Cite shows in your language again after the upstream sync of December 7 changed every message key ([b6ce336](https://github.com/esveo/t3code/commit/b6ce33691b9e18e19af8caa7b8d6ae91c84d78be), [e05b4bf](https://github.com/esveo/t3code/commit/e05b4bfadec80bc5a7d44fd4ed5abb46026b7aeb)).
