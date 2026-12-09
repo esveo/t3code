@@ -174,6 +174,7 @@ one with the app's update menu. Your job ends with that build prepared.
    last commit on the feature branch (after any rebase, so the hashes stay)
    that adds one bullet at the top of its section (New features, Changes or
    Fixes): a bold label of two to four words, a colon and one short phrase,
+   naming its shortcut or the setting that turns it on, if it has one,
    then the commits as links (`[abc1234](https://github.com/esveo/t3code/commit/<full sha>)`).
    Start it with `` `upstream` `` when it takes over or builds on upstream's
    own work. A fix to a feature already listed adds its commit to that
