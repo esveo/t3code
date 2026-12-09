@@ -172,10 +172,12 @@ one with the app's update menu. Your job ends with that build prepared.
 2. When the feature should go live, list it in
    [docs/fork/changelog.md](docs/fork/changelog.md) first: a separate
    last commit on the feature branch (after any rebase, so the hashes stay)
-   that adds one bullet of a single short sentence, followed by the feature's
-   commits as links (`[abc1234](https://github.com/esveo/t3code/commit/<full sha>)`).
-   Prefix bug fixes with `Fix:`. A fix to a feature already listed adds its
-   commit to that feature's bullet instead of a new one. A new main feature
+   that adds one bullet at the top of its section (New features, Changes or
+   Fixes): a bold label of two to four words, a colon and one short phrase,
+   then the commits as links (`[abc1234](https://github.com/esveo/t3code/commit/<full sha>)`).
+   Start it with `` `upstream` `` when it takes over or builds on upstream's
+   own work. A fix to a feature already listed adds its commit to that
+   feature's bullet instead of a new one. A new main feature
    also gets a short section under Features in the README, with a screenshot or
    GIF from demo threads (media in `docs/fork/media/`).
 3. Merge the feature into `fork` and prepare from there. Work the user has not
