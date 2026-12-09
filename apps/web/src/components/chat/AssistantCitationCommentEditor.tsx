@@ -16,6 +16,7 @@ import { textDirection } from "~/textDirection";
 
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
+import { Group } from "../ui/group";
 import { CitationCommentForkButton } from "../citationFork/CitationForkButton";
 
 /** Lets the popover finish a running dictation, instead of discarding it, when it is dismissed. */
@@ -160,27 +161,29 @@ export function AssistantCitationCommentEditor({
           >
             <T>Cancel</T>
           </Button>
-          {onForked ? (
-            <CitationCommentForkButton
-              citation={citation}
-              readComment={(use) =>
-                speech.submitAfterDictation((text) => {
-                  if (text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) use(text);
-                })
-              }
-              onForked={onForked}
-            />
-          ) : null}
-          <Button
-            size="xs"
-            disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={submit}
-          >
-            {commentTooLong
-              ? gt`Shorten comment`
-              : gt({ context: "verb, saves the comment" })`Save`}
-          </Button>
+          <Group>
+            <Button
+              size="xs"
+              disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={submit}
+            >
+              {commentTooLong
+                ? gt`Shorten comment`
+                : gt({ context: "verb, saves the comment" })`Save`}
+            </Button>
+            {onForked ? (
+              <CitationCommentForkButton
+                citation={citation}
+                readComment={(use) =>
+                  speech.submitAfterDictation((text) => {
+                    if (text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) use(text);
+                  })
+                }
+                onForked={onForked}
+              />
+            ) : null}
+          </Group>
         </div>
       </div>
     </div>

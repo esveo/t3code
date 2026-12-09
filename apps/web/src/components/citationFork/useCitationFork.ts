@@ -22,6 +22,8 @@ import { useV2ItemSupport } from "~/state/v2ItemSupport";
 import { buildThreadRouteParams } from "~/threadRoutes";
 import { toastManager } from "../ui/toast";
 
+const MAX_FORK_TITLE_LENGTH = 80;
+
 /** The turn item of the cited reply, found in the thread the citation was taken from. */
 export function findCitedReply(citation: AssistantCitation) {
   return readThreadTurnItems(scopeThreadRef(citation.environmentId, citation.threadId)).find(
@@ -75,7 +77,8 @@ export function useCitationFork(
 
   /**
    * With a comment the citation is sent right away, since the comment says what to do with it;
-   * without one it waits in the new thread's composer. `onCreated` runs before this view is left.
+   * without one it waits in the new thread's composer. The user stays here, so one reply can
+   * start several forks; a toast links to each.
    */
   const fork = async (comment = "", onCreated?: () => void): Promise<void> => {
     if (busy) return;
@@ -84,6 +87,10 @@ export function useCitationFork(
       const sourceTitle = readThreadShell(
         scopeThreadRef(environmentId, citation.threadId),
       )?.title.trim();
+      // Several forks of one thread tell apart by what each was asked.
+      const title =
+        comment.trim().split("\n")[0]?.slice(0, MAX_FORK_TITLE_LENGTH) ||
+        (sourceTitle ? gt`${sourceTitle} fork` : undefined);
       const targetRef = scopeThreadRef(environmentId, newThreadId());
       const forked = await forkFromRun({
         environmentId,
@@ -91,7 +98,7 @@ export function useCitationFork(
           sourceThreadId: cited.sourceThreadId,
           targetThreadId: targetRef.threadId,
           runId,
-          ...(sourceTitle ? { title: gt`${sourceTitle} fork` } : {}),
+          ...(title ? { title } : {}),
         },
       });
       if (forked._tag === "Failure") {
@@ -133,9 +140,20 @@ export function useCitationFork(
       // An unsent citation, or one whose send failed, waits in the new thread's composer.
       if (!sent) useComposerDraftStore.getState().setPrompt(targetRef, text);
       onCreated?.();
-      await navigate({
-        to: "/$environmentId/$threadId",
-        params: buildThreadRouteParams(targetRef),
+      const toastId = toastManager.add({
+        type: "success",
+        title: sent ? gt`Started in a new thread` : gt`Citation waits in a new thread`,
+        ...(title ? { description: title } : {}),
+        actionProps: {
+          children: gt`Open`,
+          onClick: () => {
+            toastManager.close(toastId);
+            void navigate({
+              to: "/$environmentId/$threadId",
+              params: buildThreadRouteParams(targetRef),
+            });
+          },
+        },
       });
     } finally {
       setBusy(false);

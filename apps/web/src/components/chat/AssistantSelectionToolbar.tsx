@@ -22,7 +22,6 @@ import { Button } from "../ui/button";
 import { Group } from "../ui/group";
 import { BackgroundThreadContext } from "./backgroundThread";
 import { CitationQuickReplyButtons } from "../citationQuickReply/CitationQuickReplyButtons";
-import { CitationForkButton } from "../citationFork/CitationForkButton";
 
 export function AssistantSelectionToolbar({
   viewport,
@@ -245,9 +244,6 @@ export function AssistantSelectionToolbar({
               ? gt`Shorten selection`
               : gt({ context: "verb, button that quotes the selected text" })`Cite`}
           </Button>
-          {!tooLong ? (
-            <CitationForkButton citation={selection.citation} onForked={dismiss} />
-          ) : null}
           {!tooLong ? (
             <CitationQuickReplyButtons
               onReply={cite}
