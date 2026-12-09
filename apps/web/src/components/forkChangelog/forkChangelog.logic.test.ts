@@ -15,18 +15,30 @@ const CHANGELOG = `# Changelog
 
 Every feature and fix this fork adds on top of [T3 Code](https://github.com/pingdotgg/t3code).
 
-- Thread orchestration (opt-in): coordinators settle threads with \`settle_thread\` (${link(A)}, Fix: ${link(B)}).
-- Split view: threads side by side (${link(C)})
+## New features
+
+- **Thread orchestration:** coordinators settle threads with \`settle_thread\` (opt-in) (${link(A)}, ${link(B)}).
+
+## Fixes
+
+- \`upstream\` **Split view:** threads side by side (${link(C)})
 `;
 
 describe("parseForkChangelog", () => {
-  it("reads each bullet's sentence and its commits, and skips the preamble", () => {
+  it("reads each bullet's section, upstream marker, sentence and commits, and skips the preamble", () => {
     expect(parseForkChangelog(CHANGELOG)).toEqual([
       {
-        text: "Thread orchestration (opt-in): coordinators settle threads with `settle_thread`",
+        section: "feature",
+        upstream: false,
+        text: "**Thread orchestration:** coordinators settle threads with `settle_thread` (opt-in)",
         commits: ["aaaaaaa", "bbbbbbb"],
       },
-      { text: "Split view: threads side by side", commits: ["ccccccc"] },
+      {
+        section: "fix",
+        upstream: true,
+        text: "**Split view:** threads side by side",
+        commits: ["ccccccc"],
+      },
     ]);
   });
 });
