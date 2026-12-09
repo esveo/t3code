@@ -16,6 +16,8 @@ import { textDirection } from "~/textDirection";
 
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
+import { Group } from "../ui/group";
+import { CitationCommentForkButton } from "../citationFork/CitationForkButton";
 
 /** Lets the popover finish a running dictation, instead of discarding it, when it is dismissed. */
 export type AssistantCitationCommentDictation = {
@@ -32,6 +34,7 @@ export function AssistantCitationCommentEditor({
   onDraftChange,
   onVoiceSetupOpenChange,
   dictationRef,
+  onForked,
 }: {
   citation: AssistantCitation;
   inputRef?: RefObject<HTMLTextAreaElement | null>;
@@ -41,6 +44,8 @@ export function AssistantCitationCommentEditor({
   onDraftChange?: (comment: string) => void;
   onVoiceSetupOpenChange?: (open: boolean) => void;
   dictationRef?: Ref<AssistantCitationCommentDictation>;
+  /** Fork: offers to continue the citation in a new thread; called once it moved there. */
+  onForked?: () => void;
 }) {
   const gt = useGT();
   const locale = useFormattingLocale();
@@ -156,16 +161,29 @@ export function AssistantCitationCommentEditor({
           >
             <T>Cancel</T>
           </Button>
-          <Button
-            size="xs"
-            disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={submit}
-          >
-            {commentTooLong
-              ? gt`Shorten comment`
-              : gt({ context: "verb, saves the comment" })`Save`}
-          </Button>
+          <Group>
+            <Button
+              size="xs"
+              disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
+              onPointerDown={(event) => event.preventDefault()}
+              onClick={submit}
+            >
+              {commentTooLong
+                ? gt`Shorten comment`
+                : gt({ context: "verb, saves the comment" })`Save`}
+            </Button>
+            {onForked ? (
+              <CitationCommentForkButton
+                citation={citation}
+                readComment={(use) =>
+                  speech.submitAfterDictation((text) => {
+                    if (text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) use(text);
+                  })
+                }
+                onForked={onForked}
+              />
+            ) : null}
+          </Group>
         </div>
       </div>
     </div>

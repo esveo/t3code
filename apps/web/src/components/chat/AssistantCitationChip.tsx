@@ -192,6 +192,8 @@ export function AssistantCitationChip({
     sourceAnchor?: AssistantCitationSourceAnchor | undefined;
     onOpenChange: (open: boolean) => void;
     onCancel?: () => void;
+    /** Fork: takes the chip out of the composer once its citation moved to a new thread. */
+    onRemove?: () => void;
     onSave: (comment: string) => boolean;
     onSaveAndSend?: (comment: string) => boolean;
     onDraftChange?: (comment: string) => void;
@@ -348,6 +350,14 @@ export function AssistantCitationChip({
                 inputRef={commentInputRef}
                 dictationRef={dictationRef}
                 onVoiceSetupOpenChange={setVoiceSetupOpen}
+                {...(commentEditor.onRemove
+                  ? {
+                      onForked: () => {
+                        commentEditor.onRemove?.();
+                        commentEditor.onOpenChange(false);
+                      },
+                    }
+                  : {})}
                 onDraftChange={(comment) => {
                   draftCommentRef.current = comment;
                   commentEditor.onDraftChange?.(comment);
