@@ -12,8 +12,9 @@
  * (shared) combines both, on the server and in the client.
  *
  * Moving a delegated child away from the thread that started it disposes that
- * parent's V2 completion delivery, so only the new coordinator hears about it
- * (CoordinatorUpdates.ts).
+ * parent's V2 completion delivery, and V2 records no further task with it for
+ * the child's later runs (forkCoordinatorLink.ts), so only the new coordinator
+ * hears about it (CoordinatorUpdates.ts).
  */
 import {
   CommandId,

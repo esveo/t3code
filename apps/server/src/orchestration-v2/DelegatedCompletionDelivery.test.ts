@@ -29,6 +29,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
+import * as SqlClient from "effect/sql/SqlClient";
 import * as Tracer from "effect/Tracer";
 import * as TestClock from "effect/testing/TestClock";
 
@@ -155,7 +156,8 @@ const layerTest = Layer.mergeAll(
   ),
   Layer.provide(McpSessionRegistryTestkit.layer),
   Layer.provide(McpProviderSessions.layer),
-  Layer.provide(SqlitePersistence.layerMemory),
+  // Merged for the fork coordinator-link test.
+  Layer.provideMerge(SqlitePersistence.layerMemory),
   Layer.provide(layerCheckpointStoreTest),
   Layer.provide(layerServerConfig),
   Layer.provide(ServerSettings.layerTest()),
@@ -2713,6 +2715,84 @@ it.layer(Layer.merge(layerTest, ProviderContinuationRequests.layer))(
           wake = yield* requests.take;
         }
         assert.equal(wake.delegatedCompletion?.parentRunId, followup.parentRunId);
+      }),
+    );
+
+    // Fork: fork_thread_coordinators moves a child to another coordinator (ThreadCoordinators.ts).
+    it.effect("records no follow-up with the starter of a child moved to another coordinator", () =>
+      Effect.gen(function* () {
+        const orchestrator = yield* Orchestrator.OrchestratorV2;
+        const requests = yield* ProviderContinuationRequests.ProviderContinuationRequests;
+        const sql = yield* SqlClient.SqlClient;
+        const now = yield* DateTime.now;
+        const parentThreadId = ThreadId.make("thread:followup-moved");
+        const projectId = ProjectId.make("project:followup-moved");
+        const parentRunId = RunId.make("run:followup-moved");
+        const rootNodeId = NodeId.make("node:followup-moved");
+        yield* seedParentWithTerminalTask({
+          threadId: parentThreadId,
+          projectId,
+          runId: parentRunId,
+          rootNodeId,
+          taskId: NodeId.make("node:seed-moved"),
+          deliveryState: "acknowledged",
+          now,
+        });
+        const child = yield* seedRestartCancelledChild({
+          parentThreadId,
+          projectId,
+          parentRunId,
+          rootNodeId,
+          name: "followup-child-moved",
+          completionWake: "always",
+          continuationPending: false,
+          runStatus: "completed",
+          now,
+        });
+        yield* orchestrator.recoverDelegatedTasks;
+        let firstWake = yield* requests.take;
+        while (firstWake.threadId !== parentThreadId) firstWake = yield* requests.take;
+        yield* orchestrator.dispatch({
+          type: "delegated_task.completion-delivery.acknowledge",
+          commandId: CommandId.make("command:followup-ack-moved"),
+          parentThreadId,
+          taskId: child.taskId,
+          observedByRunId: parentRunId,
+        });
+        yield* sql`
+          INSERT INTO fork_thread_coordinators (thread_id, coordinator_thread_id, updated_at)
+          VALUES (${child.childThreadId}, 'thread:other-coordinator', '2026-12-09T00:00:00Z')
+        `;
+        const messageId = MessageId.make("message:followup-moved");
+        yield* orchestrator.dispatch({
+          type: "message.dispatch",
+          createdBy: "user",
+          creationSource: "web",
+          commandId: CommandId.make("command:followup-send-moved"),
+          threadId: child.childThreadId,
+          messageId,
+          text: "Check the same work again.",
+          attachments: [],
+          dispatchMode: { type: "start_immediately" },
+        });
+        const run = (yield* orchestrator.getThreadProjection(child.childThreadId)).runs.find(
+          (row) => row.userMessageId === messageId,
+        )!;
+        assert.isUndefined(run.delegatedTaskId);
+        const parent = yield* orchestrator.getThreadProjection(parentThreadId);
+        assert.deepEqual(
+          parent.subagents
+            .filter((task) => task.childThreadId === child.childThreadId)
+            .map((task) => task.id),
+          [child.taskId],
+        );
+        const parentShell = (yield* orchestrator.getShellSnapshot()).threads.find(
+          (thread) => thread.id === parentThreadId,
+        );
+        assert.deepEqual(
+          (parentShell?.pendingBackgroundTasks ?? []).filter((task) => task.kind === "subagent"),
+          [],
+        );
       }),
     );
 
