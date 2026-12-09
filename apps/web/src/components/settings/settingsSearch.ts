@@ -1289,6 +1289,17 @@ export const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/snap-shot",
     targetId: "snap-shot-enabled",
   },
+  // Fork: Command with a modifier-pair SnapShot shortcut captures a screen region on macOS.
+  {
+    id: "snap-shot-region",
+    title: msg("Capture a screen region"),
+    to: "/settings/snap-shot",
+    targetId: "snap-shot-enabled",
+    desktopOnly: true,
+    macOnly: true,
+    fork: true,
+    searchTerms: [msg("region area selection screenshot command displays")],
+  },
   {
     id: "snap-shot-sound",
     title: msg("Capture sound"),
