@@ -40,15 +40,13 @@ export function ForkChangelogDialog() {
   const entries = view === "new" ? newEntries : FORK_CHANGELOG_ENTRIES;
   const gt = useGT();
   const sections = [
-    { section: "feature", title: gt`New features`, badge: gt`New`, variant: "success" },
-    { section: "change", title: gt`Changes`, badge: gt`Changed`, variant: "info" },
-    { section: "fix", title: gt`Fixes`, badge: gt`Fixed`, variant: "warning" },
-    { section: null, title: null, badge: null, variant: "outline" },
+    { section: "feature", title: gt`New features` },
+    { section: "change", title: gt`Changes` },
+    { section: "fix", title: gt`Fixes` },
+    { section: null, title: null },
   ] satisfies ReadonlyArray<{
     readonly section: ForkChangelogSection | null;
     readonly title: string | null;
-    readonly badge: string | null;
-    readonly variant: "success" | "info" | "warning" | "outline";
   }>;
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- compares the commits seen at the last start, kept in local storage, once on mount
@@ -74,7 +72,7 @@ export function ForkChangelogDialog() {
         </DialogHeader>
         <DialogPanel>
           <div className="space-y-5">
-            {sections.map(({ section, title, badge, variant }) => {
+            {sections.map(({ section, title }) => {
               const sectionEntries = entries.filter((entry) => entry.section === section);
               if (sectionEntries.length === 0) return null;
               return (
@@ -85,11 +83,6 @@ export function ForkChangelogDialog() {
                   <ul className="space-y-1.5 text-sm leading-relaxed">
                     {sectionEntries.map((entry) => (
                       <li key={entry.commits[0] ?? entry.text}>
-                        {badge ? (
-                          <Badge className="me-1.5 align-text-bottom" size="sm" variant={variant}>
-                            {badge}
-                          </Badge>
-                        ) : null}
                         {entry.upstream ? (
                           <Badge className="me-1.5 align-text-bottom" size="sm" variant="outline">
                             <T>upstream</T>
