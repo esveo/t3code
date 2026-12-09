@@ -52,6 +52,7 @@ What esveo's fork adds on top of [T3 Code](https://github.com/pingdotgg/t3code),
 
 ## Changes
 
+- **Tidier What's new:** sections for new features, changes and fixes, bold labels, shortcuts and settings named, and `upstream` marks what builds on T3 Code ([31d48d2](https://github.com/esveo/t3code/commit/31d48d2155a9af7bdd456f5839ccf9cd282d294d), [0d14386](https://github.com/esveo/t3code/commit/0d14386cf1af52e65daaab8e753d5c1dcfbd9b64), [ce10403](https://github.com/esveo/t3code/commit/ce10403d225d2aa452f82ca9a340a179f47aa1f1), [149ac8d](https://github.com/esveo/t3code/commit/149ac8de7da42fc17425989b9a78e9557bc93304))
 - **Threads panel menu:** right-click a coordinator's thread for the full sidebar menu ([55c0b6d](https://github.com/esveo/t3code/commit/55c0b6d55d62289d65f167182f1fe3e37c40ac45))
 - **Note scopes:** pick a note's scope from a dropdown and move notes between scopes ([2a6efbd](https://github.com/esveo/t3code/commit/2a6efbd53dcff641f37fb36bd6b6333298705120))
 - **Readable crash reports:** errors name source files and lines, with component stack and commit ([6853714](https://github.com/esveo/t3code/commit/685371483625b8a449f9dd5f19c12f2ec4724f54), [3524b4f](https://github.com/esveo/t3code/commit/3524b4f4089579f01f2da7f9e6bc2d1cbcadc3e6))
