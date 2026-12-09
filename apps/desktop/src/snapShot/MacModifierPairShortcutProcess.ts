@@ -10,6 +10,7 @@ const MAC_MODIFIER_PAIR_DEVICE_MASKS: Record<SnapShotModifier, readonly [number,
   alt: [0x20, 0x40],
   meta: [0x8, 0x10],
 };
+const MAC_COMMAND_FLAG_MASK = 0x100000;
 
 // CoreGraphics registers osascript as a foreground app; go background-only first to avoid a Dock tile.
 // A key typed since the pair was last fully up means the overlap came from typing (rolled Shifts
@@ -23,6 +24,7 @@ function run(argv) {
   const left = Number(argv[0]);
   const right = Number(argv[1]);
   const both = left | right;
+  const regionMask = Number(argv[2]);
   const keyDowns = () => $.CGEventSourceCounterForEventType(0, $.kCGEventKeyDown);
   let active = false;
   let idleKeyDowns = keyDowns();
@@ -30,7 +32,8 @@ function run(argv) {
   while ($.getppid() !== 1) {
     const flags = $.CGEventSourceFlagsState(0);
     const pressed = (flags & both) === both;
-    if (pressed && !active && keyDowns() === idleKeyDowns) console.log("trigger");
+    if (pressed && !active && keyDowns() === idleKeyDowns)
+      console.log(regionMask && flags & regionMask ? "trigger-region" : "trigger");
     active = pressed;
     if ((flags & both) === 0) idleKeyDowns = keyDowns();
     delay(0.05);
@@ -40,13 +43,15 @@ function run(argv) {
 
 export function startMacModifierPairShortcutProcess(
   modifier: SnapShotModifier,
-  onTrigger: () => void,
+  onTrigger: (region?: boolean) => void,
   onFailure: (error: Error) => void,
 ): Promise<() => void> {
   const [left, right] = MAC_MODIFIER_PAIR_DEVICE_MASKS[modifier];
+  // esveo fork: Command held with the pair captures a screen region instead of the window.
+  const regionMask = modifier === "meta" ? 0 : MAC_COMMAND_FLAG_MASK;
   const poller = NodeChildProcess.spawn(
     "/usr/bin/osascript",
-    ["-l", "JavaScript", "-e", POLLER_SCRIPT, String(left), String(right)],
+    ["-l", "JavaScript", "-e", POLLER_SCRIPT, String(left), String(right), String(regionMask)],
     { stdio: ["ignore", "ignore", "pipe"] },
   );
 
@@ -82,9 +87,10 @@ export function startMacModifierPairShortcutProcess(
           resolve(stop);
           continue;
         }
-        if (message !== "trigger" || !settled || stopped) continue;
+        if ((message !== "trigger" && message !== "trigger-region") || !settled || stopped)
+          continue;
         try {
-          onTrigger();
+          onTrigger(message === "trigger-region");
         } catch {}
       }
     });
