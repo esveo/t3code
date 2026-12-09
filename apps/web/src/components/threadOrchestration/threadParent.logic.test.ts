@@ -48,6 +48,19 @@ describe("parentThreadCandidates", () => {
       parentThreadCandidates([coordinator, child, thread("other")], coordinator, coordinatorOf),
     ).toEqual([]);
   });
+
+  it("still offers coordinators to a thread whose only children are its own delegated tasks", () => {
+    const worker = thread("worker");
+    const task = thread("task", {
+      parentThreadId: worker.id,
+      source: {
+        lineage: { relationshipToParent: "subagent", parentThreadId: worker.id },
+        creationSource: "mcp",
+      } as EnvironmentThreadShell["source"],
+    });
+    const other = thread("other");
+    expect(parentThreadCandidates([worker, task, other], worker, coordinatorOf)).toEqual([other]);
+  });
 });
 
 describe("withThreadParentMenuItems", () => {

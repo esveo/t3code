@@ -4,13 +4,15 @@ import {
   isProviderNativeSubagentThread,
   type ThreadId,
 } from "@t3tools/contracts";
+import { isDelegatedTaskOf } from "@t3tools/shared/threadOrchestration";
+import { msg } from "gt-react";
+
+import { m } from "~/i18n/messages";
 
 /**
- * Fork: thread orchestration. An existing thread can be put under a
- * coordinator after the fact, so the coordinator reads, messages and follows
- * it like a thread it started. The server enforces the same rules
- * (apps/server/src/threadOrchestration/ThreadCoordinators.ts); these only keep
- * the menu and the picker from offering what it would reject.
+ * Fork: putting an existing thread under a coordinator. The server enforces
+ * the rules (apps/server/src/threadOrchestration/ThreadCoordinators.ts);
+ * these only keep the menu and the picker from offering what it would reject.
  */
 export type ThreadParentMenuId = "assign-parent" | "detach-parent";
 
@@ -20,7 +22,10 @@ type ParentShell = Pick<
 >;
 type CoordinatorOf = (thread: ParentShell) => ThreadId | null;
 
-/** Whether the thread coordinates threads of its own, which keeps it from becoming a child. */
+/**
+ * Whether the thread coordinates threads of its own, which keeps it from
+ * becoming a child. Tasks it delegated itself do not count.
+ */
 export function hasChildThreads(
   threads: ReadonlyArray<ParentShell>,
   thread: Pick<ParentShell, "environmentId" | "id">,
@@ -28,7 +33,9 @@ export function hasChildThreads(
 ): boolean {
   return threads.some(
     (candidate) =>
-      candidate.environmentId === thread.environmentId && coordinatorOf(candidate) === thread.id,
+      candidate.environmentId === thread.environmentId &&
+      coordinatorOf(candidate) === thread.id &&
+      !isDelegatedTaskOf(candidate.source, thread.id),
   );
 }
 
@@ -82,12 +89,14 @@ export function withThreadParentMenuItems<Id extends string>(
   if (!state.hasChildren) {
     added.push({
       id: "assign-parent",
-      label: state.hasParent ? "Move to another coordinator…" : "Assign to coordinator…",
+      label: state.hasParent
+        ? m(msg("Move to another coordinator…"))
+        : m(msg("Assign to coordinator…")),
       icon: "folder-tree",
     });
   }
   if (state.hasParent) {
-    added.push({ id: "detach-parent", label: "Detach from coordinator", icon: "pin-off" });
+    added.push({ id: "detach-parent", label: m(msg("Detach from coordinator")), icon: "pin-off" });
   }
   if (added.length === 0) return items;
   const copyIndex = items.findIndex((item) => item.id === "copy");

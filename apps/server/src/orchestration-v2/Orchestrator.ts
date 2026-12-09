@@ -129,6 +129,7 @@ import * as Result from "effect/Result";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
+import * as SqlClient from "effect/sql/SqlClient";
 
 import * as ProjectStore from "./ProjectStore.ts";
 import * as TaskFolderStore from "../workspace/TaskFolderStore.ts";
@@ -158,6 +159,7 @@ import {
 } from "./ContextHandoffService.ts";
 import { notificationTurnItem } from "@t3tools/provider-core/server/notification";
 import { withDelegatedTaskResults } from "../threadOrchestration/delegatedCompletionText.ts"; // Fork
+import { reportsAwayFrom } from "../threadOrchestration/forkCoordinatorLink.ts"; // Fork
 import {
   cancelledBeforeStart,
   continuationFailedBeforePrompt,
@@ -1828,6 +1830,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
   const runtimePolicy = yield* RuntimePolicyV2;
   const threadForkService = yield* ThreadForkServiceV2;
   const threadDispatch = yield* ThreadCommandExecutor.ThreadCommandExecutor;
+  const forkSql = Option.getOrNull(yield* Effect.serviceOption(SqlClient.SqlClient)); // Fork
   const messageIntake = yield* KeyedLock.make<ThreadId>();
   const nativeImportLocks = yield* KeyedLock.make<ProviderThreadId>();
   // Read once: the policy is fixed for the server's life, and dispatch takes it as an input.
@@ -10948,6 +10951,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         command.senderThreadId === child.id)
     )
       return;
+    // Fork: a child moved to another coordinator reports there; its starter waits on nothing new.
+    if (yield* reportsAwayFrom(forkSql, child.id, parentThreadId)) return;
     const run =
       pending
         .flatMap((event) =>

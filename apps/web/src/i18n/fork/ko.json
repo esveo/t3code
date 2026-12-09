@@ -162,6 +162,9 @@
     "\" to a coordinator"
   ],
   "1871eb35b1ca5d41": "No thread can coordinate this one.",
+  "09ca7e1910fbb580": "다른 코디네이터로 이동…",
+  "008a818d8d107820": "코디네이터에 지정…",
+  "b8191bf983238eac": "코디네이터에서 분리",
   "6bc28f9ff6f27e42": "Usage view",
   "e398ffac9e373fe3": "컨텍스트",
   "541a2c73f8bd5913": "Reported cost",

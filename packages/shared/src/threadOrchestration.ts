@@ -38,6 +38,16 @@ export function coordinatorThreadIdOf(
   return thread.lineage.parentThreadId;
 }
 
+/** Whether the thread is a task `parentId` delegated itself, wherever it reports now. */
+export function isDelegatedTaskOf(
+  thread: Pick<OrchestrationV2ThreadShell, "lineage">,
+  parentId: ThreadId,
+): boolean {
+  return (
+    thread.lineage.relationshipToParent === "subagent" && thread.lineage.parentThreadId === parentId
+  );
+}
+
 type WaitingShell = Pick<OrchestrationV2ThreadShell, "id" | "lineage" | "pendingRuntimeRequest">;
 
 /**

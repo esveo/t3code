@@ -162,6 +162,9 @@
     "\" to a coordinator"
   ],
   "1871eb35b1ca5d41": "No thread can coordinate this one.",
+  "09ca7e1910fbb580": "Mover para outro coordenador…",
+  "008a818d8d107820": "Atribuir a um coordenador…",
+  "b8191bf983238eac": "Desvincular do coordenador",
   "6bc28f9ff6f27e42": "Usage view",
   "e398ffac9e373fe3": "Contexto",
   "541a2c73f8bd5913": "Reported cost",

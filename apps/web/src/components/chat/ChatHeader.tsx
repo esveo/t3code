@@ -46,6 +46,7 @@ import {
   WorkspaceBreadcrumbText,
 } from "../WorkspaceBreadcrumb";
 import { CoordinatorBreadcrumb } from "../threadOrchestration/CoordinatorBreadcrumb";
+import { useThreadCoordinatorId } from "../threadOrchestration/coordinatorLinks";
 import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
@@ -85,7 +86,7 @@ export const ChatHeader = memo(function ChatHeader({
   activeThreadLinkOrigin,
   isServerThread,
   activeProject,
-  parentThreadLink,
+  parentThreadLink: startedByThreadLink,
   onOpenThread,
   rightPanelOpen,
   onNewThreadInProject,
@@ -105,6 +106,12 @@ export const ChatHeader = memo(function ChatHeader({
   const breadcrumbContainerRef = useRef<HTMLDivElement>(null);
   const [collapseParentTitle, setCollapseParentTitle] = useState(false);
   const activeThreadRef = scopeThreadRef(activeThreadEnvironmentId, activeThreadId);
+  // Fork: a thread moved under another coordinator shows that one alone, not the thread that started it.
+  const coordinatorThreadId = useThreadCoordinatorId(isServerThread ? activeThreadRef : null);
+  const parentThreadLink =
+    coordinatorThreadId !== null && coordinatorThreadId !== startedByThreadLink?.threadId
+      ? null
+      : startedByThreadLink;
   const canOperateThread = useEnvironmentScope(
     activeThreadEnvironmentId,
     AuthOrchestrationOperateScope,

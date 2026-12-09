@@ -90,6 +90,7 @@ import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
+import * as SqlClient from "effect/sql/SqlClient";
 
 import { requireCrossProjectThreads, threadProjectId } from "./forkThreadReach.ts";
 import * as ProviderAdapterRegistry from "../orchestration-v2/ProviderAdapterRegistry.ts";
@@ -151,6 +152,7 @@ import {
 import { WITHHELD, withoutWebhookUrlToken } from "../scheduledTasks/webhookUrlToken.ts";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 import { DelegatedWorkspace } from "../threadOrchestration/DelegatedWorkspace.ts"; // Fork
+import { withCoordinatorAsParent } from "../threadOrchestration/forkCoordinatorLink.ts"; // Fork
 import {
   waitingDescendantIds,
   waitingForUserField,
@@ -1476,6 +1478,7 @@ function timelineItemsWithinBudget(
 const make = Effect.gen(function* () {
   const random = yield* SecureRandom.SecureRandom;
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
+  const forkSql = Option.getOrNull(yield* Effect.serviceOption(SqlClient.SqlClient)); // Fork
   const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
   const providerAdapters = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
   const scheduledTasks = yield* ScheduledTaskService.ScheduledTaskService;
@@ -3892,6 +3895,8 @@ const make = Effect.gen(function* () {
               ...waitingForUserField(waiting, shell.id),
             })),
           ),
+          // Fork: an adopted thread lists under its coordinator.
+          Effect.flatMap(Effect.forEach((item) => withCoordinatorAsParent(forkSql, item))),
         ),
         nextCursor,
         total,
@@ -3936,7 +3941,8 @@ const make = Effect.gen(function* () {
         { concurrency: 1 },
       );
       const messagesByThreadId = new Map(sourceMessages);
-      const thread = {
+      // Fork: an adopted thread reads as its coordinator's child.
+      const thread = yield* withCoordinatorAsParent(forkSql, {
         ...threadDetail(
           scope,
           target,
@@ -3956,7 +3962,7 @@ const make = Effect.gen(function* () {
           ).pipe(Effect.mapError(threadManagementFailure)),
           input.threadId,
         ),
-      };
+      });
       const recentRuns = target.runs
         .toSorted((left, right) => right.ordinal - left.ordinal)
         .slice(0, runLimit)

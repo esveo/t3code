@@ -12,8 +12,9 @@
  * (shared) combines both, on the server and in the client.
  *
  * Moving a delegated child away from the thread that started it disposes that
- * parent's V2 completion delivery, so only the new coordinator hears about it
- * (CoordinatorUpdates.ts).
+ * parent's V2 completion delivery, and V2 records no further task with it for
+ * the child's later runs (forkCoordinatorLink.ts), so only the new coordinator
+ * hears about it (CoordinatorUpdates.ts).
  */
 import {
   CommandId,
@@ -25,7 +26,7 @@ import {
   type ThreadCoordinatorsSnapshot,
   ThreadId,
 } from "@t3tools/contracts";
-import { coordinatorThreadIdOf } from "@t3tools/shared/threadOrchestration";
+import { coordinatorThreadIdOf, isDelegatedTaskOf } from "@t3tools/shared/threadOrchestration";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -50,7 +51,9 @@ const failure = (message: string) => new ThreadCoordinatorsError({ message });
 /**
  * Why `thread` cannot move under `coordinator`, or null. One level deep, as
  * in V1: a coordinator is no child itself, and a thread with children of its
- * own cannot become one. That also rules out every cycle.
+ * own cannot become one. That also rules out every cycle. Tasks the thread
+ * delegated itself do not count: any child may delegate, and it must stay
+ * movable (and detachable without a one-way door) afterwards.
  */
 export function coordinatorChangeError(input: {
   readonly thread: CoordinatedShell;
@@ -68,7 +71,9 @@ export function coordinatorChangeError(input: {
   }
   const hasChildren = input.threads.some(
     (candidate) =>
-      candidate.id !== coordinator.id && coordinatorThreadIdOf(candidate, overrides) === thread.id,
+      candidate.id !== coordinator.id &&
+      coordinatorThreadIdOf(candidate, overrides) === thread.id &&
+      !isDelegatedTaskOf(candidate, thread.id),
   );
   if (hasChildren) {
     return `'${thread.title}' coordinates threads of its own, so it cannot belong to another thread.`;

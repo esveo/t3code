@@ -162,6 +162,9 @@
     "\" to a coordinator"
   ],
   "1871eb35b1ca5d41": "No thread can coordinate this one.",
+  "09ca7e1910fbb580": "Move to another coordinator…",
+  "008a818d8d107820": "Assign to coordinator…",
+  "b8191bf983238eac": "Detach from coordinator",
   "6bc28f9ff6f27e42": "Usage view",
   "e398ffac9e373fe3": "Context",
   "541a2c73f8bd5913": "Reported cost",
