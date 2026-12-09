@@ -2,7 +2,7 @@
 
 Every feature and fix this fork adds on top of [T3 Code](https://github.com/pingdotgg/t3code), each with the commits that made it.
 
-- SnapShot on macOS: holding Command as well while pressing both Shift keys opens macOS's region selection across all displays, and the chosen area lands in the draft; Esc cancels ([1ae5dde](https://github.com/esveo/t3code/commit/1ae5dde5e964e680dc72fbabb119d7c6e93c05ed)).
+- SnapShot on macOS: holding Command as well while pressing both Shift keys opens macOS's region selection across all displays, and the chosen area lands in the draft; Esc cancels ([1ae5dde](https://github.com/esveo/t3code/commit/1ae5dde5e964e680dc72fbabb119d7c6e93c05ed), [5d6f1be](https://github.com/esveo/t3code/commit/5d6f1befbda734953e845dbf39e2386d17f983ed)).
 - An agent can link to an earlier message of the thread, yours or its own, as `[label](<t3-ref:words quoted from that message>)`; the chip opens thread find on the quote and jumps to that message ([c7b91ae](https://github.com/esveo/t3code/commit/c7b91ae9df7fe665256ed688d5fd50a2f9da4820)).
 - Fix: the fork's right-panel tabs (Agent Stage, Threads, Inbox, Notes, Instructions, Notion, Images, Git graph) show their content again; the upstream sync of December 7 had dropped the call that renders them ([9125643](https://github.com/esveo/t3code/commit/9125643efa5d9d7f5e0b1445e790aa24fd728793)).
 - Fix: esveo code repairs broken dependencies when reusing Windows build slots. [800fd35](https://github.com/esveo/t3code/commit/800fd3512aa359fef5fdf95d992a2e8c40183601)
