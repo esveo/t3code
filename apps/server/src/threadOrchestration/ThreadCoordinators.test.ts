@@ -204,6 +204,8 @@ describe("ThreadCoordinators", () => {
       const threads = [
         shell("coord"),
         delegatedChild("child", "coord", "run-1"),
+        shell("adopted"),
+        delegatedChild("task", "adopted", "run-1"),
         shell("loose"),
         shell("native", {
           creationSource: "provider",
@@ -226,11 +228,21 @@ describe("ThreadCoordinators", () => {
                 Effect.flip,
                 Effect.map((error) => error.message),
               );
+          yield* service.set({
+            threadId: ThreadId.make("adopted"),
+            coordinatorThreadId: ThreadId.make("coord"),
+          });
           // A child cannot coordinate, and a coordinator cannot become a child.
           assert.include(yield* refused("loose", "child"), "belongs to a coordinator itself");
           assert.include(yield* refused("coord", "loose"), "coordinates threads of its own");
           assert.include(yield* refused("loose", "loose"), "cannot coordinate itself");
           assert.include(yield* refused("native", "coord"), "subagent its provider runs");
+          // Its own delegated tasks do not make a thread a coordinator: it can be
+          // released and taken back.
+          const adopted = ThreadId.make("adopted");
+          yield* service.set({ threadId: adopted, coordinatorThreadId: null });
+          yield* service.set({ threadId: adopted, coordinatorThreadId: ThreadId.make("coord") });
+          assert.strictEqual((yield* service.overrides).get(adopted), "coord");
         }),
       );
     }),
