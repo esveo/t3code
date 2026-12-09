@@ -56,6 +56,7 @@ import { Menu, MenuItem, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger }
 import { SelectButton } from "../ui/select";
 import { Switch } from "../ui/switch";
 import { SnapShotSetupDialog } from "./SnapShotSetupDialog";
+import { SnapShotRegionSettingRow } from "../snapShotRegion/SnapShotRegionSettingRow";
 import { useSnapShotShortcutRecorder } from "./useSnapShotShortcutRecorder";
 import {
   captureSetupAccessReady,
@@ -484,6 +485,7 @@ export function SnapShotSettings() {
                   )
                 }
               />
+              <SnapShotRegionSettingRow shortcut={savedShortcut} />
               <SettingsRow
                 {...setting("snap-shot-sound")}
                 description={gt`Choose the sound played when capture starts.`}
