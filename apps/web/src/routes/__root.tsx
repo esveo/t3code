@@ -71,6 +71,7 @@ import { isChunkLoadError } from "../lib/chunkReloadGuard";
 import { shouldResumeSnapShotSetupOnStartup } from "../lib/snapShotSetupResume";
 import { useEsveoErrorReport } from "../components/esveoErrorReport/useEsveoErrorReport";
 import { useEsveoEmbedBridge } from "../components/esveoEmbed/embedBridge";
+import { useUsagePaceWorkdaysSync } from "../components/usagePaceWorkdays/useUsagePaceWorkdaysSync";
 
 export const Route = createRootRoute({
   beforeLoad: async ({ location }) => {
@@ -172,6 +173,7 @@ function RootRouteBranch() {
   const { authGateState } = Route.useRouteContext();
   const primaryEnvironmentAuthenticated = authGateState.status === "authenticated";
   useEsveoEmbedBridge(primaryEnvironmentAuthenticated);
+  useUsagePaceWorkdaysSync();
   // A sync IPC read; the setting only changes across a relaunch.
   const [localEnvironmentDisabled] = useState(isLocalEnvironmentDisabled);
   // Once true, stays true: a visit to /welcome means the bootstrap already chose a route.

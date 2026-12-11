@@ -147,6 +147,7 @@ import { isHostedByThisApp } from "../sidebar/useUpdateEverything";
 import { ThreadDecisionsSettingRow } from "../threadInbox/ThreadDecisionsSettingRow";
 import { CrossProjectThreadsSettingRow } from "../threadOrchestration/CrossProjectThreadsSettingRow";
 import { ParentsAnswerChildQuestionsSettingRow } from "../threadOrchestration/ParentsAnswerChildQuestionsSettingRow";
+import { UsagePaceWorkdaysSettingRow } from "../usagePaceWorkdays/UsagePaceWorkdaysSettingRow";
 import { IdleAutoCompactSettingRows } from "../idleAutoCompact/IdleAutoCompactSettingRows";
 import { SidebarChildThreadsSettingRow } from "../threadOrchestration/SidebarChildThreadsSetting";
 import { AgentStageSettingRow } from "../agentStage/AgentStageSetting";
@@ -2091,6 +2092,7 @@ export function ThreadsSettingsPanel() {
             />
           }
         />
+        <UsagePaceWorkdaysSettingRow />
         <ThreadDecisionsSettingRow />
         <CrossProjectThreadsSettingRow />
         <ParentsAnswerChildQuestionsSettingRow />

@@ -700,6 +700,11 @@ const UsageModelTokenPrice = Schema.Number.check(
   Schema.isGreaterThanOrEqualTo(0),
 );
 
+// Fork: the days the usage pace counts, as `Date.getDay()` numbers.
+const UsagePaceWorkdays = Schema.Array(
+  Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 6 })),
+);
+
 /** Omitted cache rates use the input rate. */
 export const UsageModelPriceOverride = Schema.Struct({
   inputCostPerMillionTokens: UsageModelTokenPrice,
@@ -1602,6 +1607,10 @@ export const ServerSettings = Schema.Struct({
   idleAutoCompactMinContextTokens: IdleAutoCompactMinContextTokens.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_IDLE_AUTO_COMPACT_CONTEXT_TOKENS)),
   ),
+  /** Fork: weekdays (0 Sunday to 6 Saturday) the usage pace of day-long limit windows counts. */
+  usagePaceWorkdays: UsagePaceWorkdays.pipe(
+    Schema.withDecodingDefault(Effect.succeed([0, 1, 2, 3, 4, 5, 6])),
+  ),
   /** Fork: voice call with GPT-Live on the Codex ChatGPT login (docs/internals/voice-call.md). */
   voiceCallEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   voiceCallVoice: VoiceCallVoice.pipe(
@@ -2338,6 +2347,7 @@ export const ServerSettingsPatch = Schema.Struct({
   enableIdleAutoCompact: Schema.optionalKey(Schema.Boolean),
   idleAutoCompactAfterMinutes: Schema.optionalKey(IdleAutoCompactAfterMinutes),
   idleAutoCompactMinContextTokens: Schema.optionalKey(IdleAutoCompactMinContextTokens),
+  usagePaceWorkdays: Schema.optionalKey(UsagePaceWorkdays), // Fork
   // Fork: voice call.
   voiceCallEnabled: Schema.optionalKey(Schema.Boolean),
   voiceCallVoice: Schema.optionalKey(VoiceCallVoice),
