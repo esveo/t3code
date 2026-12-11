@@ -580,6 +580,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("usage limits pace weekly weekend workdays monday friday quota")],
   },
   {
+    id: "usage-pace-work-hours",
+    title: msg("Working hours"),
+    to: "/settings/threads",
+    fork: true,
+    searchTerms: [msg("usage limits pace weekly evening night office hours quota")],
+  },
+  {
     id: "working-shelf",
     title: msg("Working section"),
     to: "/settings/general",
