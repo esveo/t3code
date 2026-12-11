@@ -1,10 +1,11 @@
 import { useGT } from "gt-react";
 import { GitForkIcon, Minimize2Icon, QuoteIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
 import { GroupSeparator } from "../ui/group";
+import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type { CitationTarget } from "./citationTarget.logic";
 import type { CitationForkTarget } from "./useCitationFork";
@@ -30,9 +31,7 @@ export function CitationTargetIcon({
 
 /**
  * Fork: a small icon in the citation pill and the comment editor that shows where the citation
- * goes and opens a three-row menu to pick it. Icon and menu sit directly in the pill's `Group`,
- * which positions the menu: the selection toolbar closes on a pointerdown outside its DOM, and
- * the comment editor's popover clips what hangs below it, so there the menu opens upwards.
+ * goes and opens a three-row menu to pick it.
  */
 export function CitationTargetPicker({
   forkTarget,
@@ -41,7 +40,106 @@ export function CitationTargetPicker({
   readonly forkTarget: CitationForkTarget;
   readonly variant: "glass" | "default";
 }) {
+  if (!forkTarget.canFork) return null;
+  return variant === "glass" ? (
+    <ToolbarTargetPicker forkTarget={forkTarget} />
+  ) : (
+    <EditorTargetPicker forkTarget={forkTarget} />
+  );
+}
+
+function useTargetTexts(forkTarget: CitationForkTarget) {
   const gt = useGT();
+  const key = forkTarget.isMac ? "⌘" : "Ctrl";
+  const labels: Record<CitationTarget, string> = {
+    here: gt({ context: "citation target: cite in this thread" })`Here`,
+    thread: gt({ context: "citation target" })`New thread`,
+    compact: gt({ context: "citation target" })`New thread, compacted`,
+  };
+  const current = labels[forkTarget.target];
+  // The key hint only helps while the citation would stay here.
+  const triggerLabel =
+    forkTarget.target !== "here"
+      ? gt`Citation goes to: ${current}.`
+      : forkTarget.canCompact
+        ? gt`Citation goes to: ${current}. Hold ${key} for a new thread, ${key}+Shift to also compact it.`
+        : gt`Citation goes to: ${current}. Hold ${key} for a new thread.`;
+  return { labels, triggerLabel, menuLabel: gt`Where the citation goes` };
+}
+
+const TARGET_ROWS: ReadonlyArray<CitationTarget> = ["here", "thread", "compact"];
+
+/**
+ * The comment editor's popover is too low to hold the menu, so it is a portaled `Menu`, which
+ * the popover counts as its own child.
+ */
+function EditorTargetPicker({ forkTarget }: { readonly forkTarget: CitationForkTarget }) {
+  const [open, setOpen] = useState(false);
+  const reasonId = useId();
+  const { labels, triggerLabel, menuLabel } = useTargetTexts(forkTarget);
+  // Escape closes only the menu; the comment editor around it would cancel on it.
+  const closeOnEscape = (event: KeyboardEvent<HTMLElement>) => {
+    if (!open || event.key !== "Escape" || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+  };
+  return (
+    <>
+      <GroupSeparator />
+      <Menu open={open} onOpenChange={setOpen}>
+        <MenuTrigger
+          render={
+            <Button
+              size="icon-xs"
+              aria-label={triggerLabel}
+              title={triggerLabel}
+              disabled={forkTarget.busy}
+              onKeyDown={closeOnEscape}
+            />
+          }
+        >
+          <CitationTargetIcon target={forkTarget.target} />
+        </MenuTrigger>
+        <MenuPopup align="end" side="top" aria-label={menuLabel} onKeyDown={closeOnEscape}>
+          <MenuRadioGroup
+            value={forkTarget.picked}
+            onValueChange={(value: CitationTarget) => forkTarget.pick(value)}
+          >
+            {TARGET_ROWS.map((row) => {
+              const disabled = row === "compact" && !forkTarget.canCompact;
+              return (
+                <MenuRadioItem
+                  key={row}
+                  value={row}
+                  closeOnClick
+                  disabled={disabled}
+                  aria-describedby={disabled ? reasonId : undefined}
+                >
+                  <span className="flex items-center gap-2">
+                    <CitationTargetIcon target={row} className="size-3.5 text-muted-foreground" />
+                    {labels[row]}
+                  </span>
+                </MenuRadioItem>
+              );
+            })}
+          </MenuRadioGroup>
+          {forkTarget.canCompact ? null : (
+            <p id={reasonId} className="max-w-56 px-2 pt-1 pb-0.5 text-muted-foreground text-xs">
+              {forkTarget.compactUnavailableReason}
+            </p>
+          )}
+        </MenuPopup>
+      </Menu>
+    </>
+  );
+}
+
+/**
+ * The selection toolbar closes on a pointerdown outside its DOM, so its menu is drawn inline,
+ * positioned by the toolbar's fixed `Group`.
+ */
+function ToolbarTargetPicker({ forkTarget }: { readonly forkTarget: CitationForkTarget }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -60,18 +158,7 @@ export function CitationTargetPicker({
     return () => document.removeEventListener("pointerdown", close, true);
   }, [open]);
 
-  if (!forkTarget.canFork) return null;
-  const key = forkTarget.isMac ? "⌘" : "Ctrl";
-  const labels: Record<CitationTarget, string> = {
-    here: gt({ context: "citation target: cite in this thread" })`Here`,
-    thread: gt({ context: "citation target" })`New thread`,
-    compact: gt({ context: "citation target" })`New thread, compacted`,
-  };
-  const rows: ReadonlyArray<CitationTarget> = ["here", "thread", "compact"];
-  const current = labels[forkTarget.target];
-  const triggerLabel = forkTarget.canCompact
-    ? gt`Citation goes to: ${current}. Hold ${key} for a new thread, ${key}+Shift to also compact it.`
-    : gt`Citation goes to: ${current}. Hold ${key} for a new thread.`;
+  const { labels, triggerLabel, menuLabel } = useTargetTexts(forkTarget);
   const closeMenu = () => {
     setOpen(false);
     triggerRef.current?.focus({ preventScroll: true });
@@ -82,8 +169,8 @@ export function CitationTargetPicker({
       <Button
         ref={triggerRef}
         type="button"
-        size={variant === "glass" ? "xs" : "icon-xs"}
-        variant={variant}
+        size="xs"
+        variant="glass"
         aria-label={triggerLabel}
         title={triggerLabel}
         aria-expanded={open}
@@ -97,10 +184,9 @@ export function CitationTargetPicker({
         <div
           ref={menuRef}
           role="radiogroup"
-          aria-label={gt`Where the citation goes`}
+          aria-label={menuLabel}
           className={cn(
-            "dropdown-glass absolute end-0 z-10 flex w-max flex-col rounded-lg p-1 shadow-lg",
-            variant === "glass" ? "top-full mt-1" : "bottom-full mb-1",
+            "dropdown-glass absolute end-0 top-full z-10 mt-1 flex w-max flex-col rounded-lg p-1 shadow-lg",
           )}
           onPointerDown={(event) => event.preventDefault()}
           onKeyDown={(event) => {
@@ -116,7 +202,7 @@ export function CitationTargetPicker({
               {forkTarget.compactUnavailableReason}
             </span>
           )}
-          {rows.map((row) => {
+          {TARGET_ROWS.map((row) => {
             const disabled = row === "compact" && !forkTarget.canCompact;
             const item = (
               <button

@@ -169,7 +169,7 @@ export function AssistantCitationCommentEditor({
           >
             <T>Cancel</T>
           </Button>
-          <Group className="relative">
+          <Group>
             <Button
               size="xs"
               disabled={
