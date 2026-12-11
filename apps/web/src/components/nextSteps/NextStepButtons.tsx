@@ -2,13 +2,14 @@ import type { EnvironmentId, OrchestrationV2Run, ScopedThreadRef } from "@t3tool
 import { announcedRun } from "@t3tools/client-runtime/state/thread-activity-announcement";
 import { useGT } from "gt-react";
 import { CornerDownLeftIcon } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 import type { Thread } from "../../types";
 import { useServerConfigs, useThreadVisibleTurnItems } from "../../state/entities";
 import { ComposerBanner } from "../chat/ComposerBanner";
 import { Button } from "../ui/button";
 import { offeredNextSteps } from "./nextSteps.logic";
+import { clearNextStepPassage, showNextStepPassage } from "./nextStepHighlight";
 
 // Dismissed runs, shared by every mounted composer and kept across remounts. Run ids derive from
 // thread ids, which can repeat across environments.
@@ -41,11 +42,19 @@ export function NextStepButtons(props: {
   // Subscribed only once the run is over, so streaming never re-renders this.
   const items = useThreadVisibleTurnItems(offered ? props.threadRef : null);
   const dismissed = useSyncExternalStore(subscribeDismissed, readDismissed);
-  if (!offered || run === null) return null;
-  const key = `${props.environmentId}\u0000${run.runId}`;
-  if (dismissed.has(key)) return null;
-  const steps = offeredNextSteps(items, run.runId);
-  if (steps === null) return null;
+  const key = run === null ? null : `${props.environmentId}\u0000${run.runId}`;
+  const shown =
+    offered && run !== null && key !== null && !dismissed.has(key)
+      ? offeredNextSteps(items, run.runId)
+      : null;
+  const visible = shown !== null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops the CSS highlight a hovered button set on the reply when the buttons go away mid-hover
+  useEffect(() => (visible ? clearNextStepPassage : undefined), [visible]);
+  if (shown === null || key === null) return null;
+  const { steps, replyId } = shown;
+  const showPassage = (step: (typeof steps)[number]) => {
+    if (replyId !== null) showNextStepPassage(replyId, step);
+  };
 
   const dismiss = () => {
     dismissedKeys = new Set(dismissedKeys).add(key);
@@ -68,7 +77,14 @@ export function NextStepButtons(props: {
                 variant="outline"
                 className="max-w-full"
                 title={step.message}
-                onClick={() => props.onSend(step.message)}
+                onPointerEnter={() => showPassage(step)}
+                onPointerLeave={clearNextStepPassage}
+                onFocus={() => showPassage(step)}
+                onBlur={clearNextStepPassage}
+                onClick={() => {
+                  clearNextStepPassage();
+                  props.onSend(step.message);
+                }}
               >
                 <span className="truncate">{step.label}</span>
               </Button>

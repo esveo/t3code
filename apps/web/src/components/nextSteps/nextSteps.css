@@ -1,0 +1,4 @@
+/* Fork: the passage of the reply a hovered next step button stands for. */
+::highlight(esveo-next-step) {
+  background-color: color-mix(in oklab, var(--primary) 16%, transparent);
+}
