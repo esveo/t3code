@@ -128,6 +128,8 @@ import { MCP_HTTP_PATH } from "../httpCors.ts";
 import { requestUrl } from "../requestUrl.ts";
 import * as VoiceCallHandlers from "./toolkits/voiceCall/handlers.ts";
 import { VoiceCallToolkit } from "./toolkits/voiceCall/tools.ts";
+import * as NextStepsHandlers from "./toolkits/nextSteps/handlers.ts"; // Fork
+import { NextStepsToolkit } from "./toolkits/nextSteps/tools.ts"; // Fork
 import { ThreadsToolkitHandlersLive } from "./toolkits/threads/handlers.ts";
 import { ThreadsToolkit } from "./toolkits/threads/tools.ts";
 import { TerminalsToolkitHandlersLive } from "./toolkits/terminals/handlers.ts";
@@ -1701,6 +1703,7 @@ export const layerTools = Layer.mergeAll(
   layerThreadsToolkit,
   layerTerminalsToolkit,
   toolkitRegistration(VoiceCallToolkit, VoiceCallHandlers.layer),
+  toolkitRegistration(NextStepsToolkit, NextStepsHandlers.layer), // Fork
 );
 
 const enabledWhenFallbackClient = {

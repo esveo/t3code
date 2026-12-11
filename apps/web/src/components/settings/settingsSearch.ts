@@ -1051,6 +1051,16 @@ export const SETTINGS_SEARCH_ITEMS = [
     fork: true,
     searchTerms: [msg("inbox questions answers decide approve coordinator open items")],
   },
+  // Fork: next step buttons above the composer.
+  {
+    id: "next-step-buttons",
+    title: msg("Next step buttons"),
+    to: "/settings/threads",
+    fork: true,
+    searchTerms: [
+      msg("suggestions proposals quick replies options buttons composer agent continue"),
+    ],
+  },
   // Fork: cross-project threads.
   {
     id: "cross-project-threads",

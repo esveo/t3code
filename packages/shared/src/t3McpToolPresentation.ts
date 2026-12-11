@@ -92,6 +92,8 @@ export type T3McpToolSummaryAction =
   | "device"
   // Fork: read-only terminal drawer access.
   | "terminal"
+  // Fork: next steps shown as buttons above the composer.
+  | "next-steps"
   | "html-preview"
   | "html-render"
   | "send-to-user";
@@ -371,6 +373,8 @@ const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
   // Fork: read-only terminal drawer access.
   list_terminals: tool(["List", "Listing", "Listed", "terminals"], "terminal"),
   read_terminal: tool(["Read", "Reading", "Read", "terminal output"], "terminal"),
+  // Fork: next steps shown as buttons above the composer.
+  suggest_next_steps: tool(["Suggest", "Suggesting", "Suggested", "next steps"], "next-steps"),
   run_scheduled_task_now: tool(
     ["Run", "Running", "Requested a run of", "a scheduled task"],
     "schedule-run",

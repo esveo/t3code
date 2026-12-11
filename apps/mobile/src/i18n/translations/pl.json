@@ -14980,5 +14980,25 @@
     ]
   ],
   "aee6ee218f9a6d73": "Odznacza ten wątek.",
-  "7e2ae05570ad9a39": "Zaznacza ten wątek."
+  "7e2ae05570ad9a39": "Zaznacza ten wątek.",
+  "ae224eb13ba24a59": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Suggested next steps ", ["count"], " time"],
+        "other": ["Suggested next steps ", ["count"], " times"]
+      }
+    ]
+  ],
+  "e7c57d9d3fefebb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to suggest next steps ", ["count"], " time"],
+        "other": ["Tried to suggest next steps ", ["count"], " times"]
+      }
+    ]
+  ]
 }

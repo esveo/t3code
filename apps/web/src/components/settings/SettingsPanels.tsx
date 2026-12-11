@@ -145,6 +145,7 @@ import { awaitsTrackSwitch, channelSwitchLabel } from "../sidebar/updateEverythi
 import { isHostedByThisApp } from "../sidebar/useUpdateEverything";
 
 import { ThreadDecisionsSettingRow } from "../threadInbox/ThreadDecisionsSettingRow";
+import { NextStepButtonsSettingRow } from "../nextSteps/NextStepButtonsSettingRow"; // Fork
 import { CrossProjectThreadsSettingRow } from "../threadOrchestration/CrossProjectThreadsSettingRow";
 import { ParentsAnswerChildQuestionsSettingRow } from "../threadOrchestration/ParentsAnswerChildQuestionsSettingRow";
 import { UsagePaceWorkdaysSettingRow } from "../usagePaceWorkdays/UsagePaceWorkdaysSettingRow";
@@ -2094,6 +2095,7 @@ export function ThreadsSettingsPanel() {
         />
         <UsagePaceWorkdaysSettingRow />
         <ThreadDecisionsSettingRow />
+        <NextStepButtonsSettingRow />
         <CrossProjectThreadsSettingRow />
         <ParentsAnswerChildQuestionsSettingRow />
         <IdleAutoCompactSettingRows />
