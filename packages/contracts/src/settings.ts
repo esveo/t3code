@@ -700,6 +700,18 @@ const UsageModelTokenPrice = Schema.Number.check(
   Schema.isGreaterThanOrEqualTo(0),
 );
 
+// Fork: the days the usage pace counts, as `Date.getDay()` numbers.
+const UsagePaceWorkdays = Schema.Array(
+  Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 6 })),
+);
+// Fork: the hours of those days the pace counts, as minutes after local midnight.
+const UsagePaceWorkHours = Schema.NullOr(
+  Schema.Struct({
+    start: Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 1439 })),
+    end: Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 1440 })),
+  }),
+);
+
 /** Omitted cache rates use the input rate. */
 export const UsageModelPriceOverride = Schema.Struct({
   inputCostPerMillionTokens: UsageModelTokenPrice,
@@ -1602,6 +1614,11 @@ export const ServerSettings = Schema.Struct({
   idleAutoCompactMinContextTokens: IdleAutoCompactMinContextTokens.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_IDLE_AUTO_COMPACT_CONTEXT_TOKENS)),
   ),
+  /** Fork: weekdays (0 Sunday to 6 Saturday), and optionally hours, the usage pace of day-long limit windows counts. */
+  usagePaceWorkdays: UsagePaceWorkdays.pipe(
+    Schema.withDecodingDefault(Effect.succeed([0, 1, 2, 3, 4, 5, 6])),
+  ),
+  usagePaceWorkHours: UsagePaceWorkHours.pipe(Schema.withDecodingDefault(Effect.succeed(null))),
   /** Fork: voice call with GPT-Live on the Codex ChatGPT login (docs/internals/voice-call.md). */
   voiceCallEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   voiceCallVoice: VoiceCallVoice.pipe(
@@ -2338,6 +2355,8 @@ export const ServerSettingsPatch = Schema.Struct({
   enableIdleAutoCompact: Schema.optionalKey(Schema.Boolean),
   idleAutoCompactAfterMinutes: Schema.optionalKey(IdleAutoCompactAfterMinutes),
   idleAutoCompactMinContextTokens: Schema.optionalKey(IdleAutoCompactMinContextTokens),
+  usagePaceWorkdays: Schema.optionalKey(UsagePaceWorkdays), // Fork
+  usagePaceWorkHours: Schema.optionalKey(UsagePaceWorkHours), // Fork
   // Fork: voice call.
   voiceCallEnabled: Schema.optionalKey(Schema.Boolean),
   voiceCallVoice: Schema.optionalKey(VoiceCallVoice),

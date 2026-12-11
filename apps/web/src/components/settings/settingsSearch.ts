@@ -571,6 +571,21 @@ export const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/threads",
     searchTerms: [msg("usage quota rate limit reset recover continue")],
   },
+  // Fork: usage pace by working days.
+  {
+    id: "usage-pace-workdays",
+    title: msg("Working days"),
+    to: "/settings/threads",
+    fork: true,
+    searchTerms: [msg("usage limits pace weekly weekend workdays monday friday quota")],
+  },
+  {
+    id: "usage-pace-work-hours",
+    title: msg("Working hours"),
+    to: "/settings/threads",
+    fork: true,
+    searchTerms: [msg("usage limits pace weekly evening night office hours quota")],
+  },
   {
     id: "working-shelf",
     title: msg("Working section"),

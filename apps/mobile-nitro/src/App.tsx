@@ -46,6 +46,7 @@ import { beginNewChat } from "./state/newChat.ts";
 import { loadPreferences, preferencesAtom } from "./state/preferences.ts";
 import { resolveAndroidNavigationStyle } from "./state/preferences.logic.ts";
 import { appAtomRegistry } from "./state/registry.ts";
+import { installUsagePaceWorkdays } from "./features/usage/usagePaceWorkdays.ts";
 import { workspaceConnections } from "./state/threadList.ts";
 import { startThreadOutbox } from "./state/threadOutbox.ts";
 import { t3Platform } from "./platform/native.ts";
@@ -156,7 +157,9 @@ export function App() {
     const stopShortcuts = installAppShortcuts();
     const stopShares = installIncomingShareRuntime();
     const stopSplitSync = subscribeTabSplitLayout(syncComposeTabVisibility);
+    const stopUsagePaceWorkdays = installUsagePaceWorkdays(); // Fork
     return () => {
+      stopUsagePaceWorkdays();
       stopShortcuts();
       stopShares();
       stopSplitSync();

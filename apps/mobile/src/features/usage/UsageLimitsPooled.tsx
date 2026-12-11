@@ -37,6 +37,7 @@ import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-con
 import { useAtomValueWhileVisible } from "../home/home-route-visibility";
 import { refillLabel, ResetCredits, resetLabels } from "./UsageLimitsSection";
 import { usageProviderKind, useProviderColors } from "./usageProviders";
+import { WorkdayMarks } from "./WorkdayMarks";
 
 const PACE_LABEL = {
   ahead: msg("Ahead of pace"),
@@ -274,6 +275,7 @@ function PoolWindowCard({
                   color={normalizeProviderAccentColor(account.accentColor) ?? color}
                   refillPercent={window.resetsAt ? member.refillPercent : 0}
                 />
+                <WorkdayMarks window={window} className="top-0 bottom-0" />
               </View>
             </PaceGap>
             {inlineLabels ? (

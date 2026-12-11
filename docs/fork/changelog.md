@@ -4,6 +4,7 @@ What esveo's fork adds on top of [T3 Code](https://github.com/pingdotgg/t3code),
 
 ## New features
 
+- **Work-week pace:** usage pace and day marks on the limit bars count only your working days and, optionally, hours; set Working days and Working hours in Settings → Threads ([e71d0eb](https://github.com/esveo/t3code/commit/e71d0eb41adb73d1462784e9d122d08e5dfeab86), [f26a0c9](https://github.com/esveo/t3code/commit/f26a0c98ccbccceb9a56f98e740272784c2ad214), [bb958c1](https://github.com/esveo/t3code/commit/bb958c13900a169cf66d4a69fd2d2e1251427a5b), [841884b](https://github.com/esveo/t3code/commit/841884ba34bc0bbddaff1156785ad8d88dae9ccf))
 - **Fork from a citation:** the right part of a citation's Save button forks the thread up to that reply and sends your citation there, while you stay put and can fire off several ([c5ed33b](https://github.com/esveo/t3code/commit/c5ed33bdd94d07dbb5264ccabe8d8f1dbb53c539), [15e1d09](https://github.com/esveo/t3code/commit/15e1d09a8924378c5afad3e8728a49d602d613d8))
 - **SnapShot region:** hold ⌘ while pressing both Shift keys to pick an area on any display; Esc cancels ([1ae5dde](https://github.com/esveo/t3code/commit/1ae5dde5e964e680dc72fbabb119d7c6e93c05ed), [5d6f1be](https://github.com/esveo/t3code/commit/5d6f1befbda734953e845dbf39e2386d17f983ed))
 - **Message links:** agents link to an earlier message of the thread, and the chip jumps right to it ([c7b91ae](https://github.com/esveo/t3code/commit/c7b91ae9df7fe665256ed688d5fd50a2f9da4820))

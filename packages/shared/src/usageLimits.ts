@@ -21,6 +21,7 @@ import {
 import * as DateTime from "effect/DateTime";
 
 import { isLocalLoopbackHost, isWildcardHost } from "./hostClassification.ts";
+import { workdayElapsedShare } from "./usagePaceWorkdays.ts"; // Fork
 
 const MINUTE = 60_000;
 
@@ -866,6 +867,8 @@ export function elapsedShare(window: ServerProviderUsageWindow, now: number): nu
   if (resetsAt === null || window.windowDurationMins === undefined) return null;
   const length = window.windowDurationMins * MINUTE;
   if (length <= 0) return null;
+  const workday = workdayElapsedShare(resetsAt - length, now, resetsAt); // Fork
+  if (workday !== null) return workday;
   return Math.max(0, Math.min(1, (length - (resetsAt - now)) / length));
 }
 
