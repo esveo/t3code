@@ -17,7 +17,7 @@ import { textDirection } from "~/textDirection";
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
 import { Group } from "../ui/group";
-import { CitationTargetIcon, CitationTargetPicker } from "../citationFork/CitationTargetPicker";
+import { CitationTargetPicker } from "../citationFork/CitationTargetPicker";
 import { useCitationCommentTarget } from "../citationFork/useCitationCommentTarget";
 import type { ClickKeys } from "../citationFork/citationTarget.logic";
 
@@ -183,9 +183,6 @@ export function AssistantCitationCommentEditor({
               onPointerDown={(event) => event.preventDefault()}
               onClick={submit}
             >
-              {citationTarget.forkTarget.target !== "here" ? (
-                <CitationTargetIcon target={citationTarget.forkTarget.target} />
-              ) : null}
               {commentTooLong
                 ? gt`Shorten comment`
                 : gt({ context: "verb, saves the comment" })`Save`}

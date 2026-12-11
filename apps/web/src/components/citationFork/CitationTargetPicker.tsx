@@ -1,5 +1,11 @@
 import { useGT } from "gt-react";
-import { GitForkIcon, Minimize2Icon, QuoteIcon } from "lucide-react";
+import {
+  ChevronDownIcon,
+  ChevronUpIcon,
+  GitForkIcon,
+  Minimize2Icon,
+  QuoteIcon,
+} from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { cn } from "~/lib/utils";
@@ -24,7 +30,7 @@ export function CitationTargetIcon({
     <span aria-hidden="true" className="relative inline-flex">
       <GitForkIcon className={className} />
       {target === "compact" ? (
-        <Minimize2Icon className="-right-1 -bottom-1 absolute size-2.5 rounded-full bg-background" />
+        <Minimize2Icon strokeWidth={3} className="-right-1.5 -bottom-1 absolute size-2" />
       ) : null}
     </span>
   );
@@ -92,7 +98,7 @@ function EditorTargetPicker({ forkTarget }: { readonly forkTarget: CitationForkT
         <MenuTrigger
           render={
             <Button
-              size="icon-xs"
+              size="xs"
               aria-label={triggerLabel}
               title={triggerLabel}
               disabled={forkTarget.busy}
@@ -101,6 +107,7 @@ function EditorTargetPicker({ forkTarget }: { readonly forkTarget: CitationForkT
           }
         >
           <CitationTargetIcon target={forkTarget.target} />
+          <ChevronUpIcon aria-hidden="true" className="-ms-1 size-3 opacity-64" />
         </MenuTrigger>
         <MenuPopup
           {...composerFloatingLayerProps}
@@ -186,6 +193,7 @@ function ToolbarTargetPicker({ forkTarget }: { readonly forkTarget: CitationFork
         onClick={() => setOpen((value) => !value)}
       >
         <CitationTargetIcon target={forkTarget.target} />
+        <ChevronDownIcon aria-hidden="true" className="-ms-1 size-3 opacity-64" />
       </Button>
       {open ? (
         <div
