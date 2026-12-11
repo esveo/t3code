@@ -51,10 +51,7 @@ export function NextStepButtons(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops the CSS highlight a hovered button set on the reply when the buttons go away mid-hover
   useEffect(() => (visible ? clearNextStepPassage : undefined), [visible]);
   if (shown === null || key === null) return null;
-  const { steps, replyId } = shown;
-  const showPassage = (step: (typeof steps)[number]) => {
-    if (replyId !== null) showNextStepPassage(replyId, step);
-  };
+  const { steps, replyGroups } = shown;
 
   const dismiss = () => {
     dismissedKeys = new Set(dismissedKeys).add(key);
@@ -69,7 +66,7 @@ export function NextStepButtons(props: {
             <CornerDownLeftIcon />
           </ComposerBanner.Icon>
           <ComposerBanner.Content className="flex-wrap gap-1 py-0.5">
-            {steps.map((step) => (
+            {steps.map((step, index) => (
               <Button
                 key={`${step.label}\u0000${step.message}`}
                 type="button"
@@ -77,9 +74,9 @@ export function NextStepButtons(props: {
                 variant="outline"
                 className="max-w-full"
                 title={step.message}
-                onPointerEnter={() => showPassage(step)}
+                onPointerEnter={() => showNextStepPassage(replyGroups, steps, index)}
                 onPointerLeave={clearNextStepPassage}
-                onFocus={() => showPassage(step)}
+                onFocus={() => showNextStepPassage(replyGroups, steps, index)}
                 onBlur={clearNextStepPassage}
                 onClick={() => {
                   clearNextStepPassage();

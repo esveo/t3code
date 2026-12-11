@@ -4,7 +4,7 @@
  * call's compacted output, so this reader bounds what the wire carries.
  */
 export const NEXT_STEPS_TOOL_NAME = "suggest_next_steps";
-export const NEXT_STEPS_MAX = 4;
+export const NEXT_STEPS_MAX = 5;
 export const NEXT_STEP_LABEL_MAX_LENGTH = 60;
 export const NEXT_STEP_MESSAGE_MAX_LENGTH = 1_000;
 

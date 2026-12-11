@@ -33,7 +33,7 @@ const whileOnForTopLevelThreads = McpInvocationContext.hiddenFromOutsideClientsW
 
 const SuggestNextStepsTool = Tool.make(NEXT_STEPS_TOOL_NAME, {
   description:
-    "Turns your proposed next steps into buttons above the user's input; a click sends that step's message as their reply. Whenever your final reply leaves the user a decision about how to go on (options to pick from, a recommendation to confirm, an offer to do more), call this first with those choices, then write the reply as usual without mentioning the buttons. Skip it only for open questions that need the user's own words.",
+    "Turns your proposed next steps into buttons above the user's input; a click sends that step's message as their reply. Whenever your final reply leaves the user a decision about how to go on (options to pick from, a recommendation to confirm, an offer to do more), call this first with those choices, then write the reply as usual without mentioning the buttons. With two or more steps, make the last one do all of them at once. Skip it only for open questions that need the user's own words.",
   parameters: Schema.Struct({
     steps: Schema.Array(NextStep).check(Schema.isMinLength(1), Schema.isMaxLength(NEXT_STEPS_MAX)),
   }),

@@ -3,29 +3,43 @@ import type { NextStep } from "@t3tools/shared/esveoNextSteps";
 import { nextStepsFromToolItem } from "@t3tools/shared/toolOutput";
 
 /**
- * The next steps the run offered last, and the run's final reply they refer to, read from the
- * end of the timeline. Its own items sit at the end, so the scan stops at an earlier run's item.
+ * The next steps the run offered last, and where their passages may be, best first: the run's
+ * replies after the call (or its reply before it, when the agent wrote that first), then the
+ * agent's reply of the run before, which "do 1 and 2" may point back to. Read from the end of
+ * the timeline, where the run's own items sit.
  */
 export function offeredNextSteps(
   items: ReadonlyArray<OrchestrationV2ProjectedTurnItem>,
   runId: RunId,
-): { readonly steps: ReadonlyArray<NextStep>; readonly replyId: string | null } | null {
+): {
+  readonly steps: ReadonlyArray<NextStep>;
+  readonly replyGroups: ReadonlyArray<ReadonlyArray<string>>;
+} | null {
   let seenRun = false;
-  let replyId: string | null = null;
+  let steps: ReadonlyArray<NextStep> | undefined;
+  const runReplies: string[] = [];
+  let earlierReply: string | null = null;
   for (let index = items.length - 1; index >= 0; index -= 1) {
     const { item } = items[index]!;
     if (item.runId !== runId) {
-      if (seenRun) break;
+      if (!seenRun) continue;
+      if (steps === undefined) break;
+      if (item.type === "assistant_message") {
+        earlierReply = item.messageId;
+        break;
+      }
       continue;
     }
     seenRun = true;
     if (item.type === "assistant_message") {
-      replyId ??= item.messageId;
+      // Before the call, only the reply right before it counts.
+      if (steps === undefined || runReplies.length === 0) runReplies.push(item.messageId);
       continue;
     }
-    if (item.type !== "dynamic_tool" || item.status !== "completed") continue;
-    const steps = nextStepsFromToolItem(item);
-    if (steps !== undefined) return { steps, replyId };
+    if (steps === undefined && item.type === "dynamic_tool" && item.status === "completed") {
+      steps = nextStepsFromToolItem(item);
+    }
   }
-  return null;
+  if (steps === undefined) return null;
+  return { steps, replyGroups: [runReplies, ...(earlierReply === null ? [] : [[earlierReply]])] };
 }

@@ -22,7 +22,7 @@ When you need the user to decide or approve something, record each question with
 
 // Fork: next step buttons, only while Settings > Threads > Next step buttons is on.
 const NEXT_STEPS_INSTRUCTIONS = `<next_step_buttons>
-Before you write the final reply of a turn, check whether it will leave the user a decision about how to go on: options to pick from, a recommendation to confirm, or an offer to do more. If so, and you have suggest_next_steps, call it first with those choices (usually two to four, worded as the user's reply), then write the reply. The user then answers with one click instead of typing.
+Before you write the final reply of a turn, check whether it will leave the user a decision about how to go on: options to pick from, a recommendation to confirm, or an offer to do more. If so, and you have suggest_next_steps, call it first with those choices, worded as the user's reply, then write the reply. With two or more steps, the last one does all of them at once, such as "Alles umsetzen". The user then answers with one click instead of typing.
 </next_step_buttons>`;
 
 /**
