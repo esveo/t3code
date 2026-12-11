@@ -22,6 +22,8 @@ import { Button } from "../ui/button";
 import { Group } from "../ui/group";
 import { BackgroundThreadContext } from "./backgroundThread";
 import { CitationQuickReplyButtons } from "../citationQuickReply/CitationQuickReplyButtons";
+import { CitationTargetPicker } from "../citationFork/CitationTargetPicker";
+import { useCitationForkTarget } from "../citationFork/useCitationFork";
 
 export function AssistantSelectionToolbar({
   viewport,
@@ -47,6 +49,7 @@ export function AssistantSelectionToolbar({
   const actionsRef = useRef<ReturnType<typeof observeSelectionActions> | null>(null);
   const backgroundThread = use(BackgroundThreadContext);
   const gt = useGT();
+  const forkTarget = useCitationForkTarget({ threadRef, citation: selection?.citation ?? null });
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the toolbar DOM node and clamps its position inside the window before paint
   useLayoutEffect(() => {
@@ -237,7 +240,10 @@ export function AssistantSelectionToolbar({
             aria-label={
               tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`
             }
-            onClick={() => cite()}
+            onClick={(event) => {
+              forkTarget.preselect(event);
+              cite();
+            }}
           >
             <QuoteIcon aria-hidden="true" className="size-3.5" />
             {tooLong
@@ -245,13 +251,20 @@ export function AssistantSelectionToolbar({
               : gt({ context: "verb, button that quotes the selected text" })`Cite`}
           </Button>
           {!tooLong ? (
-            <CitationQuickReplyButtons
-              onReply={cite}
-              threadRef={threadRef}
-              messageId={selection.citation.messageId}
-              selection={selection.citation.text}
-              source={selection.sourceAnchor.source}
-            />
+            <>
+              <CitationQuickReplyButtons
+                onReply={(reply, event) => {
+                  if (!forkTarget.reply(reply, event, cite)) return;
+                  window.getSelection()?.removeAllRanges();
+                  dismiss();
+                }}
+                threadRef={threadRef}
+                messageId={selection.citation.messageId}
+                selection={selection.citation.text}
+                source={selection.sourceAnchor.source}
+              />
+              <CitationTargetPicker forkTarget={forkTarget} variant="glass" />
+            </>
           ) : null}
         </>
       ) : null}

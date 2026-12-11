@@ -17,7 +17,8 @@ import { textDirection } from "~/textDirection";
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
 import { Group } from "../ui/group";
-import { CitationCommentForkButton } from "../citationFork/CitationForkButton";
+import { CitationTargetIcon, CitationTargetPicker } from "../citationFork/CitationTargetPicker";
+import { useCitationCommentTarget } from "../citationFork/useCitationCommentTarget";
 
 /** Lets the popover finish a running dictation, instead of discarding it, when it is dismissed. */
 export type AssistantCitationCommentDictation = {
@@ -53,6 +54,7 @@ export function AssistantCitationCommentEditor({
   const localInputRef = useRef<HTMLTextAreaElement | null>(null);
   const textareaRef = inputRef ?? localInputRef;
   const { environmentId, projectId } = use(ComposerContextActionsContext);
+  const citationTarget = useCitationCommentTarget(citation, onForked);
   const updateComment = (text: string) => {
     setComment(text);
     onDraftChange?.(text);
@@ -86,10 +88,15 @@ export function AssistantCitationCommentEditor({
     },
   }));
   const commentTooLong = comment.length > ASSISTANT_CITATION_MAX_COMMENT_LENGTH;
-  const submit = () => {
-    speech.submitAfterDictation((text) => {
-      if (text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) onSubmit(text);
-    });
+  const submit = (event?: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean }) => {
+    citationTarget.save(
+      event,
+      (use) =>
+        speech.submitAfterDictation((text) => {
+          if (text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) use(text);
+        }),
+      onSubmit,
+    );
   };
   const submitAndSend = () => {
     speech.submitAfterDictation((text) => {
@@ -164,25 +171,22 @@ export function AssistantCitationCommentEditor({
           <Group>
             <Button
               size="xs"
-              disabled={speech.preparing || (commentTooLong && !speech.blocksSubmission)}
+              disabled={
+                speech.preparing ||
+                citationTarget.forkTarget.busy ||
+                (commentTooLong && !speech.blocksSubmission)
+              }
               onPointerDown={(event) => event.preventDefault()}
               onClick={submit}
             >
+              {citationTarget.forkTarget.target !== "here" ? (
+                <CitationTargetIcon target={citationTarget.forkTarget.target} />
+              ) : null}
               {commentTooLong
                 ? gt`Shorten comment`
                 : gt({ context: "verb, saves the comment" })`Save`}
             </Button>
-            {onForked ? (
-              <CitationCommentForkButton
-                citation={citation}
-                readComment={(use) =>
-                  speech.submitAfterDictation((text) => {
-                    if (text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) use(text);
-                  })
-                }
-                onForked={onForked}
-              />
-            ) : null}
+            <CitationTargetPicker forkTarget={citationTarget.forkTarget} variant="default" />
           </Group>
         </div>
       </div>
