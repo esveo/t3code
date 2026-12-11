@@ -162,6 +162,7 @@ import {
 } from "./composerAttachmentInsertion";
 import type { ComposerDraftContextRecords } from "./composerContextPresentation";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
+import { removeForkedCitation } from "./citationFork/removeForkedCitation";
 
 export interface ComposerPromptEditorHandle {
   focus: () => void;
@@ -601,7 +602,7 @@ function ComposerCitationNodeView({ node, editor, getPos }: NodeViewProps) {
             commentContext.onOpenChange(citeKey, open);
           },
           ...(removeOnCancel ? { onCancel: onRemove } : {}),
-          onRemove,
+          onRemove: () => removeForkedCitation(editor, nodePos(), removeOnCancel),
           onSave: onSaveComment,
           onDraftChange: (comment) => commentContext.onDraftChange(citeKey, comment),
           onSaveAndSend: (comment) => {

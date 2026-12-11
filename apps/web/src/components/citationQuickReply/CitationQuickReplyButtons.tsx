@@ -6,7 +6,14 @@ import {
 import { CITATION_REPLIES_MAX_CONTEXT_LENGTH, type ScopedThreadRef } from "@t3tools/contracts";
 import { useGT, useLocale } from "gt-react";
 import { CheckIcon, LightbulbIcon, XIcon } from "lucide-react";
-import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  Fragment,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 
 import { useClientSettings } from "~/hooks/useSettings";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -46,9 +53,15 @@ type Suggestions =
   | { readonly key: string; readonly status: "loading" | "failed" }
   | { readonly key: string; readonly status: "ready"; readonly replies: ReadonlyArray<string> };
 
+/** A quick reply: its comment on the citation and the label a forked thread's title starts with. */
+export interface CitationQuickReply {
+  readonly comment: string;
+  readonly label: string;
+}
+
 /**
  * Fork: Yes, No, the user's own replies and suggested ones, joined to Cite in one pill. Each
- * cites the selection with its word as the comment.
+ * cites the selection with its word as the comment; the click's keys pick where it goes.
  */
 export function CitationQuickReplyButtons({
   onReply,
@@ -57,7 +70,7 @@ export function CitationQuickReplyButtons({
   selection,
   source,
 }: {
-  onReply: (comment: string) => void;
+  onReply: (reply: CitationQuickReply, event: ReactMouseEvent) => void;
   threadRef: ScopedThreadRef;
   messageId: string;
   selection: string;
@@ -189,7 +202,7 @@ export function CitationQuickReplyButtons({
             size="xs"
             variant="glass"
             aria-label={ariaLabel}
-            onClick={() => onReply(comment)}
+            onClick={(event) => onReply({ comment, label }, event)}
           >
             {Icon && <Icon aria-hidden="true" className="size-3.5" />}
             {label}
