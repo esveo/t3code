@@ -90,6 +90,8 @@ export function AssistantCitationCommentEditor({
   }));
   const commentTooLong = comment.length > ASSISTANT_CITATION_MAX_COMMENT_LENGTH;
   const submit = (event?: ClickKeys) => {
+    // A running fork takes the citation; saving it here as well would send it twice.
+    if (citationTarget.forkTarget.busy) return;
     citationTarget.save(
       event,
       (use) =>
@@ -100,6 +102,7 @@ export function AssistantCitationCommentEditor({
     );
   };
   const submitAndSend = () => {
+    if (citationTarget.forkTarget.busy) return;
     speech.submitAfterDictation((text) => {
       if (text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) (onSubmitAndSend ?? onSubmit)(text);
     });

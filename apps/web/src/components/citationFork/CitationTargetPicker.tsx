@@ -3,6 +3,7 @@ import { GitForkIcon, Minimize2Icon, QuoteIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { cn } from "~/lib/utils";
+import { composerFloatingLayerProps } from "../chat/composerEventScope";
 import { Button } from "../ui/button";
 import { GroupSeparator } from "../ui/group";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
@@ -101,7 +102,13 @@ function EditorTargetPicker({ forkTarget }: { readonly forkTarget: CitationForkT
         >
           <CitationTargetIcon target={forkTarget.target} />
         </MenuTrigger>
-        <MenuPopup align="end" side="top" aria-label={menuLabel} onKeyDown={closeOnEscape}>
+        <MenuPopup
+          {...composerFloatingLayerProps}
+          align="end"
+          side="top"
+          aria-label={menuLabel}
+          onKeyDown={closeOnEscape}
+        >
           <MenuRadioGroup
             value={forkTarget.picked}
             onValueChange={(value: CitationTarget) => forkTarget.pick(value)}
