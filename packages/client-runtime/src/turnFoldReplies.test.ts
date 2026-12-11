@@ -63,6 +63,12 @@ describe("turnFoldReplies", () => {
         ),
       ).toEqual(["answer"]);
     });
+    it("keeps the answer when only the next-steps buttons separate them", () => {
+      // Fork: the agent answered, offered buttons, then closed with one line.
+      const nextSteps = { kind: "work", toolName: "mcp__t3-code__suggest_next_steps" } as const;
+      expect(retained(answer, nextSteps)).toEqual(["answer"]);
+      expect(retained(answer, nextSteps, watch)).toEqual(["answer"]);
+    });
     it("excludes delivery=async messages from terminal selection and keeps them inline", () => {
       const asyncNote: TurnFoldReplyEntry = {
         kind: "assistant",
