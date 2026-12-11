@@ -59,6 +59,13 @@
     ["_gt_3"],
     "+Shift para também compactá-la."
   ],
+  "61b698fa623407d9": [
+    "A citação vai para: ",
+    ["_gt_1"],
+    ". Segure ",
+    ["_gt_2"],
+    " para uma nova conversa."
+  ],
   "160806cce5d9d64f": "Para onde a citação vai",
   "48b70c3756c407ec": "Este provedor não consegue compactar uma conversa.",
   "28c1e5351d1ee2eb": "Esta resposta é bifurcada como resumo, então não há nada para compactar.",

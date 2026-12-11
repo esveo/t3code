@@ -59,6 +59,7 @@
     ["_gt_3"],
     "+Skift för att också komprimera den."
   ],
+  "61b698fa623407d9": ["Citatet går till: ", ["_gt_1"], ". Håll ", ["_gt_2"], " för en ny tråd."],
   "160806cce5d9d64f": "Vart citatet går",
   "48b70c3756c407ec": "Den här leverantören kan inte komprimera en konversation.",
   "28c1e5351d1ee2eb": "Det här svaret forkas som en sammanfattning, så det finns inget att komprimera.",

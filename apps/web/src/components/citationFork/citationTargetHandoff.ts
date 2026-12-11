@@ -8,7 +8,7 @@ import type { CitationTarget } from "./citationTarget.logic";
  */
 const preselected = new Map<string, CitationTarget>();
 
-const keyOf = (citation: AssistantCitation) =>
+export const citationTargetKey = (citation: AssistantCitation) =>
   JSON.stringify([
     citation.environmentId,
     citation.threadId,
@@ -18,14 +18,13 @@ const keyOf = (citation: AssistantCitation) =>
   ]);
 
 export function preselectCitationTarget(citation: AssistantCitation, target: CitationTarget) {
-  if (target === "here") preselected.delete(keyOf(citation));
-  else preselected.set(keyOf(citation), target);
+  if (target === "here") preselected.delete(citationTargetKey(citation));
+  else preselected.set(citationTargetKey(citation), target);
 }
 
-export function preselectedCitationTarget(citation: AssistantCitation): CitationTarget {
-  return preselected.get(keyOf(citation)) ?? "here";
-}
-
-export function clearPreselectedCitationTarget(citation: AssistantCitation) {
-  preselected.delete(keyOf(citation));
+/** Used up when read, so an editor opened later for the same citation starts here. */
+export function takePreselectedCitationTarget(citation: AssistantCitation): CitationTarget {
+  const target = preselected.get(citationTargetKey(citation)) ?? "here";
+  preselected.delete(citationTargetKey(citation));
+  return target;
 }

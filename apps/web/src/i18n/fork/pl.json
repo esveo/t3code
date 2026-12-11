@@ -59,6 +59,13 @@
     ["_gt_3"],
     "+Shift, aby go też skompaktować."
   ],
+  "61b698fa623407d9": [
+    "Cytat trafia do: ",
+    ["_gt_1"],
+    ". Przytrzymaj ",
+    ["_gt_2"],
+    " dla nowego wątku."
+  ],
   "160806cce5d9d64f": "Dokąd trafia cytat",
   "48b70c3756c407ec": "Ten dostawca nie potrafi kompaktować rozmowy.",
   "28c1e5351d1ee2eb": "Ta odpowiedź jest forkowana jako podsumowanie, więc nie ma czego kompaktować.",

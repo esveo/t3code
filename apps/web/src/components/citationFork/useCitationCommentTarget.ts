@@ -1,7 +1,8 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { AssistantCitation } from "@t3tools/contracts";
 
-import { clearPreselectedCitationTarget, preselectedCitationTarget } from "./citationTargetHandoff";
+import type { ClickKeys } from "./citationTarget.logic";
+import { takePreselectedCitationTarget } from "./citationTargetHandoff";
 import { useCitationForkTarget } from "./useCitationFork";
 
 /**
@@ -12,17 +13,14 @@ export function useCitationCommentTarget(citation: AssistantCitation, onForked?:
   const forkTarget = useCitationForkTarget({
     threadRef: scopeThreadRef(citation.environmentId, citation.threadId),
     citation: onForked ? citation : null,
-    initial: preselectedCitationTarget(citation),
+    initial: () => takePreselectedCitationTarget(citation),
   });
   const save = (
-    event:
-      | { readonly metaKey: boolean; readonly ctrlKey: boolean; readonly shiftKey: boolean }
-      | undefined,
+    event: ClickKeys | undefined,
     readComment: (use: (comment: string) => void) => void,
     saveHere: (comment: string) => unknown,
   ) => {
     const target = forkTarget.take(event);
-    clearPreselectedCitationTarget(citation);
     readComment((comment) => {
       if (target === "here") {
         saveHere(comment);

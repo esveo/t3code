@@ -6,8 +6,8 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { ThreadStructureVisibleTurnItem } from "@t3tools/client-runtime/state/models";
 import {
-  TurnItemId,
   type AssistantCitation,
+  type EnvironmentId,
   type OrchestrationV2ProviderCapabilities,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
@@ -20,14 +20,13 @@ import { useComposerDraftStore } from "~/composerDraftStore";
 import { m } from "~/i18n/messages";
 import { isMacPlatform, newMessageId, newThreadId } from "~/lib/utils";
 import { readThreadShell, readThreadTurnItems, waitForThreadShell } from "~/state/entities";
-import { useEnvironmentProviders } from "~/state/environments";
-import { threadEnvironment } from "~/state/threads";
+import { appAtomRegistry } from "~/rpc/atomRegistry";
+import { readEnvironmentProviders } from "~/state/environments";
+import { environmentThreadDetails, threadEnvironment } from "~/state/threads";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useOrchestrationCommand } from "~/state/use-orchestration-command";
-import { useV2ItemSupport } from "~/state/v2ItemSupport";
 import { buildThreadRouteParams } from "~/threadRoutes";
 import { toastManager } from "../ui/toast";
-import { preselectCitationTarget } from "./citationTargetHandoff";
 import {
   citationForkTitle,
   citationTargetKeys,
@@ -35,7 +34,9 @@ import {
   resolveCitationTarget,
   type CitationTarget,
   type CitationTargetKeys,
+  type ClickKeys,
 } from "./citationTarget.logic";
+import { citationTargetKey, preselectCitationTarget } from "./citationTargetHandoff";
 
 /** The turn item of the cited reply, found in the thread the citation was taken from. */
 export function findCitedReply(citation: AssistantCitation) {
@@ -65,8 +66,30 @@ function canForkCitedReply(
   return canForkNatively(capabilities) || capabilities.context.supportsFullThreadHandoff;
 }
 
-// Without a cited reply the support lookup still needs an item id; it resolves to nothing.
-const NO_ITEM = TurnItemId.make("citation-fork:none");
+/** The cited reply's run and provider thread, from the quiet thread its item came from. */
+function readCitedReplySupport(
+  environmentId: EnvironmentId,
+  cited: ThreadStructureVisibleTurnItem,
+) {
+  const projection = appAtomRegistry.get(
+    environmentThreadDetails.quietThreadAtom(scopeThreadRef(environmentId, cited.sourceThreadId)),
+  )?.projection;
+  if (!projection) return null;
+  const { item } = cited;
+  const run = projection.runs.find((candidate) => candidate.id === item.runId) ?? null;
+  const providerThread =
+    item.providerThreadId == null
+      ? null
+      : (projection.providerThreads.find((candidate) => candidate.id === item.providerThreadId) ??
+        null);
+  const providerSession =
+    providerThread?.providerSessionId == null
+      ? null
+      : (projection.providerSessions.find(
+          (candidate) => candidate.id === providerThread.providerSessionId,
+        ) ?? null);
+  return { run, providerThread, providerSession };
+}
 
 export interface CitationForkRequest {
   readonly comment: string;
@@ -78,12 +101,6 @@ export interface CitationForkRequest {
 
 export type CitationForkTarget = ReturnType<typeof useCitationForkTarget>;
 
-type ClickKeys = {
-  readonly metaKey: boolean;
-  readonly ctrlKey: boolean;
-  readonly shiftKey: boolean;
-};
-
 /**
  * Fork: where a citation goes, picked in a menu or by holding Cmd/Ctrl (Shift to compact), and
  * the fork that continues it in a new thread at the cited reply. A target is used once.
@@ -91,26 +108,31 @@ type ClickKeys = {
 export function useCitationForkTarget(input: {
   readonly threadRef: ScopedThreadRef;
   readonly citation: AssistantCitation | null;
-  readonly initial?: CitationTarget;
+  /** Read once on mount, so a preselected target is used by one editor only. */
+  readonly initial?: () => CitationTarget;
 }) {
   const gt = useGT();
   const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
-  const [picked, setPicked] = useState<CitationTarget>(input.initial ?? "here");
+  const [running, setRunning] = useState(0);
+  const citation = input.citation;
+  const citationKey = citation ? citationTargetKey(citation) : null;
+  // The pick belongs to its selection; another selection starts here again.
+  const [pickedFor, setPickedFor] = useState(() => ({
+    key: citationKey,
+    target: input.initial?.() ?? ("here" as CitationTarget),
+  }));
+  const picked = pickedFor.key === citationKey ? pickedFor.target : "here";
+  const setPicked = (target: CitationTarget) => setPickedFor({ key: citationKey, target });
   const [keys, setKeys] = useState<CitationTargetKeys>(NO_TARGET_KEYS);
   const { environmentId } = input.threadRef;
-  const citation = input.citation;
   const cited = citation ? findCitedReply(citation) : undefined;
-  const support = useV2ItemSupport({
-    environmentId,
-    sourceThreadId: cited?.sourceThreadId ?? input.threadRef.threadId,
-    sourceItemId: cited?.sourceItemId ?? NO_ITEM,
-  });
-  const providers = useEnvironmentProviders().get(environmentId);
+  // Read when the selection renders instead of subscribed, so an idle toolbar costs nothing.
+  const support = cited ? readCitedReplySupport(environmentId, cited) : null;
+  const providers = readEnvironmentProviders(environmentId);
   const forkFromRun = useAtomCommand(threadEnvironment.forkFromRun, { reportFailure: false });
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
 
-  const capabilities = support.providerSession?.capabilities;
+  const capabilities = support?.providerSession?.capabilities;
   const runId = cited?.item.runId ?? null;
   const canFork =
     citation !== null &&
@@ -121,10 +143,10 @@ export function useCitationForkTarget(input: {
   const forksNatively =
     capabilities !== undefined &&
     canForkNatively(capabilities) &&
-    support.providerThread?.nativeThreadRef?.strength === "strong";
+    support?.providerThread?.nativeThreadRef?.strength === "strong";
   const providerCompacts =
     providers
-      ?.find((provider) => provider.instanceId === support.run?.providerInstanceId)
+      ?.find((provider) => provider.instanceId === support?.run?.providerInstanceId)
       ?.slashCommands.some((command) => command.name === "compact") ?? false;
   const compactUnavailableReason = !providerCompacts
     ? gt`This provider cannot compact a conversation.`
@@ -137,15 +159,21 @@ export function useCitationForkTarget(input: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows held modifier keys on the window while a citation can fork, so the target icon switches live
   useEffect(() => {
     if (!canFork) return;
-    const follow = (event: KeyboardEvent) => setKeys(citationTargetKeys(event, isMac));
+    const follow = (event: ClickKeys) => {
+      const next = citationTargetKeys(event, isMac);
+      setKeys((held) => (held.primary === next.primary && held.shift === next.shift ? held : next));
+    };
     const release = () => setKeys(NO_TARGET_KEYS);
     // Capture: the comment editor stops its key events from bubbling.
     window.addEventListener("keydown", follow, true);
     window.addEventListener("keyup", follow, true);
+    // Keys held since before the selection show up with the next pointer move.
+    window.addEventListener("pointermove", follow, true);
     window.addEventListener("blur", release);
     return () => {
       window.removeEventListener("keydown", follow, true);
       window.removeEventListener("keyup", follow, true);
+      window.removeEventListener("pointermove", follow, true);
       window.removeEventListener("blur", release);
       release();
     };
@@ -174,8 +202,8 @@ export function useCitationForkTarget(input: {
    * start several forks; a toast links to each.
    */
   const fork = async (request: CitationForkRequest): Promise<void> => {
-    if (busy || !canFork || citation === null || cited === undefined || runId === null) return;
-    setBusy(true);
+    if (!canFork || citation === null || cited === undefined || runId === null) return;
+    setRunning((count) => count + 1);
     try {
       const comment = request.comment.trim();
       const compact = request.compact && canCompact;
@@ -254,7 +282,7 @@ export function useCitationForkTarget(input: {
         },
       });
     } finally {
-      setBusy(false);
+      setRunning((count) => count - 1);
     }
   };
 
@@ -270,7 +298,7 @@ export function useCitationForkTarget(input: {
     here: (comment: string) => unknown,
   ): boolean => {
     const used = take(event);
-    if (used === "here") {
+    if (used === "here" || citation === null) {
       here(quickReply.comment);
       return false;
     }
@@ -283,7 +311,7 @@ export function useCitationForkTarget(input: {
   };
 
   return {
-    busy,
+    busy: running > 0,
     canFork,
     canCompact,
     compactUnavailableReason,

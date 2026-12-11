@@ -59,6 +59,7 @@
     ["_gt_3"],
     "+Shift to also compact it."
   ],
+  "61b698fa623407d9": ["Citation goes to: ", ["_gt_1"], ". Hold ", ["_gt_2"], " for a new thread."],
   "160806cce5d9d64f": "Where the citation goes",
   "48b70c3756c407ec": "This provider cannot compact a conversation.",
   "28c1e5351d1ee2eb": "This reply forks as a summary, so there is nothing to compact.",

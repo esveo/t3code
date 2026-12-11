@@ -1,6 +1,6 @@
 import { useGT } from "gt-react";
 import { GitForkIcon, Minimize2Icon, QuoteIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
@@ -30,8 +30,9 @@ export function CitationTargetIcon({
 
 /**
  * Fork: a small icon in the citation pill and the comment editor that shows where the citation
- * goes and opens a three-row menu to pick it. The menu stays inside the pill's DOM, since the
- * selection toolbar closes on a pointerdown outside it.
+ * goes and opens a three-row menu to pick it. Icon and menu sit directly in the pill's `Group`,
+ * which positions the menu: the selection toolbar closes on a pointerdown outside its DOM, and
+ * the comment editor's popover clips what hangs below it, so there the menu opens upwards.
  */
 export function CitationTargetPicker({
   forkTarget,
@@ -42,13 +43,18 @@ export function CitationTargetPicker({
 }) {
   const gt = useGT();
   const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLSpanElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const reasonId = useId();
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- closes the inline menu on a pointerdown outside it, like a popup would
   useEffect(() => {
     if (!open) return;
     const close = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!triggerRef.current?.contains(target) && !menuRef.current?.contains(target)) {
+        setOpen(false);
+      }
     };
     document.addEventListener("pointerdown", close, true);
     return () => document.removeEventListener("pointerdown", close, true);
@@ -62,77 +68,88 @@ export function CitationTargetPicker({
     compact: gt({ context: "citation target" })`New thread, compacted`,
   };
   const rows: ReadonlyArray<CitationTarget> = ["here", "thread", "compact"];
-  const triggerLabel = gt`Citation goes to: ${labels[forkTarget.target]}. Hold ${key} for a new thread, ${key}+Shift to also compact it.`;
+  const current = labels[forkTarget.target];
+  const triggerLabel = forkTarget.canCompact
+    ? gt`Citation goes to: ${current}. Hold ${key} for a new thread, ${key}+Shift to also compact it.`
+    : gt`Citation goes to: ${current}. Hold ${key} for a new thread.`;
+  const closeMenu = () => {
+    setOpen(false);
+    triggerRef.current?.focus({ preventScroll: true });
+  };
   return (
     <>
       <GroupSeparator />
-      <span ref={containerRef} className="relative inline-flex">
-        <Button
-          type="button"
-          size={variant === "glass" ? "xs" : "icon-xs"}
-          variant={variant}
-          aria-label={triggerLabel}
-          title={triggerLabel}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          disabled={forkTarget.busy}
+      <Button
+        ref={triggerRef}
+        type="button"
+        size={variant === "glass" ? "xs" : "icon-xs"}
+        variant={variant}
+        aria-label={triggerLabel}
+        title={triggerLabel}
+        aria-expanded={open}
+        disabled={forkTarget.busy}
+        onPointerDown={(event) => event.preventDefault()}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <CitationTargetIcon target={forkTarget.target} />
+      </Button>
+      {open ? (
+        <div
+          ref={menuRef}
+          role="radiogroup"
+          aria-label={gt`Where the citation goes`}
+          className={cn(
+            "dropdown-glass absolute end-0 z-10 flex w-max flex-col rounded-lg p-1 shadow-lg",
+            variant === "glass" ? "top-full mt-1" : "bottom-full mb-1",
+          )}
           onPointerDown={(event) => event.preventDefault()}
-          onClick={() => setOpen((value) => !value)}
           onKeyDown={(event) => {
-            if (event.key === "Escape" && open) {
-              event.preventDefault();
-              event.stopPropagation();
-              setOpen(false);
-            }
+            if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+            // Escape closes only the menu, not the toolbar or comment editor around it.
+            event.preventDefault();
+            event.stopPropagation();
+            closeMenu();
           }}
         >
-          <CitationTargetIcon target={forkTarget.target} />
-        </Button>
-        {open ? (
-          <div
-            role="menu"
-            aria-label={gt`Where the citation goes`}
-            className="dropdown-glass absolute end-0 top-full z-10 mt-1 flex w-max flex-col rounded-lg p-1 shadow-lg"
-            onPointerDown={(event) => event.preventDefault()}
-          >
-            {rows.map((row) => {
-              const disabled = row === "compact" && !forkTarget.canCompact;
-              const item = (
-                <button
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={forkTarget.picked === row}
-                  disabled={disabled}
-                  className={cn(
-                    "flex min-h-7 w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-start text-sm text-foreground outline-none hover:bg-accent focus-visible:bg-accent disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-64",
-                    forkTarget.picked === row && "font-medium",
-                  )}
-                  onClick={() => {
-                    forkTarget.pick(row);
-                    setOpen(false);
-                  }}
-                >
-                  <CitationTargetIcon target={row} className="size-3.5 text-muted-foreground" />
-                  {labels[row]}
-                </button>
-              );
-              if (!disabled)
-                return (
-                  <span key={row} className="flex">
-                    {item}
-                  </span>
-                );
-              // A disabled button gets no pointer events, so the reason hangs on its wrapper.
-              return (
-                <Tooltip key={row}>
-                  <TooltipTrigger render={<span className="flex" />}>{item}</TooltipTrigger>
-                  <TooltipPopup>{forkTarget.compactUnavailableReason}</TooltipPopup>
-                </Tooltip>
-              );
-            })}
-          </div>
-        ) : null}
-      </span>
+          {forkTarget.canCompact ? null : (
+            <span id={reasonId} className="sr-only">
+              {forkTarget.compactUnavailableReason}
+            </span>
+          )}
+          {rows.map((row) => {
+            const disabled = row === "compact" && !forkTarget.canCompact;
+            const item = (
+              <button
+                key={row}
+                type="button"
+                role="radio"
+                aria-checked={forkTarget.picked === row}
+                aria-disabled={disabled || undefined}
+                aria-describedby={disabled ? reasonId : undefined}
+                className={cn(
+                  "flex min-h-7 w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-start text-sm text-foreground outline-none hover:bg-accent focus-visible:bg-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-64 aria-disabled:hover:bg-transparent",
+                  forkTarget.picked === row && "font-medium",
+                )}
+                onClick={() => {
+                  if (disabled) return;
+                  forkTarget.pick(row);
+                  closeMenu();
+                }}
+              >
+                <CitationTargetIcon target={row} className="size-3.5 text-muted-foreground" />
+                {labels[row]}
+              </button>
+            );
+            if (!disabled) return item;
+            return (
+              <Tooltip key={row}>
+                <TooltipTrigger render={item} />
+                <TooltipPopup>{forkTarget.compactUnavailableReason}</TooltipPopup>
+              </Tooltip>
+            );
+          })}
+        </div>
+      ) : null}
     </>
   );
 }

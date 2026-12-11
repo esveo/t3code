@@ -34,6 +34,10 @@ describe("citationTargetKeys", () => {
     expect(citationTargetKeys(event, true)).toEqual({ primary: false, shift: true });
     expect(citationTargetKeys(event, false)).toEqual({ primary: true, shift: true });
   });
+
+  it("ignores AltGr, which reports Ctrl and Alt on Windows while typing", () => {
+    expect(citationTargetKeys({ ...event, altKey: true }, false).primary).toBe(false);
+  });
 });
 
 describe("citationForkTitle", () => {

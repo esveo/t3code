@@ -19,6 +19,7 @@ import { Button } from "../ui/button";
 import { Group } from "../ui/group";
 import { CitationTargetIcon, CitationTargetPicker } from "../citationFork/CitationTargetPicker";
 import { useCitationCommentTarget } from "../citationFork/useCitationCommentTarget";
+import type { ClickKeys } from "../citationFork/citationTarget.logic";
 
 /** Lets the popover finish a running dictation, instead of discarding it, when it is dismissed. */
 export type AssistantCitationCommentDictation = {
@@ -88,7 +89,7 @@ export function AssistantCitationCommentEditor({
     },
   }));
   const commentTooLong = comment.length > ASSISTANT_CITATION_MAX_COMMENT_LENGTH;
-  const submit = (event?: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean }) => {
+  const submit = (event?: ClickKeys) => {
     citationTarget.save(
       event,
       (use) =>
@@ -168,7 +169,7 @@ export function AssistantCitationCommentEditor({
           >
             <T>Cancel</T>
           </Button>
-          <Group>
+          <Group className="relative">
             <Button
               size="xs"
               disabled={

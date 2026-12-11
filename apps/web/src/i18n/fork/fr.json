@@ -59,6 +59,13 @@
     ["_gt_3"],
     "+Maj pour aussi le compacter."
   ],
+  "61b698fa623407d9": [
+    "La citation va vers : ",
+    ["_gt_1"],
+    ". Maintenez ",
+    ["_gt_2"],
+    " pour un nouveau fil."
+  ],
   "160806cce5d9d64f": "Où va la citation",
   "48b70c3756c407ec": "Ce fournisseur ne peut pas compacter une conversation.",
   "28c1e5351d1ee2eb": "Cette réponse est dupliquée sous forme de résumé, il n'y a donc rien à compacter.",

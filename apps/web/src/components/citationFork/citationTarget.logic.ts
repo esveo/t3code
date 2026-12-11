@@ -8,12 +8,20 @@ export interface CitationTargetKeys {
 
 export const NO_TARGET_KEYS: CitationTargetKeys = { primary: false, shift: false };
 
-/** Cmd on a Mac, where Ctrl+click opens the context menu; Ctrl elsewhere. */
-export function citationTargetKeys(
-  event: { readonly metaKey: boolean; readonly ctrlKey: boolean; readonly shiftKey: boolean },
-  isMac: boolean,
-): CitationTargetKeys {
-  return { primary: isMac ? event.metaKey : event.ctrlKey, shift: event.shiftKey };
+export interface ClickKeys {
+  readonly metaKey: boolean;
+  readonly ctrlKey: boolean;
+  readonly shiftKey: boolean;
+  readonly altKey?: boolean;
+}
+
+/**
+ * Cmd on a Mac, where Ctrl+click opens the context menu; Ctrl elsewhere, but not with Alt, since
+ * AltGr on Windows reports both while typing characters such as @.
+ */
+export function citationTargetKeys(event: ClickKeys, isMac: boolean): CitationTargetKeys {
+  const primary = isMac ? event.metaKey : event.ctrlKey && event.altKey !== true;
+  return { primary, shift: event.shiftKey };
 }
 
 /** Held keys win over the target picked in the menu; compacting falls back to a plain fork. */

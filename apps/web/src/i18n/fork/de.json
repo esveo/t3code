@@ -59,6 +59,13 @@
     ["_gt_3"],
     "+Umschalt, um ihn auch zu komprimieren."
   ],
+  "61b698fa623407d9": [
+    "Zitat geht an: ",
+    ["_gt_1"],
+    ". ",
+    ["_gt_2"],
+    " gedrückt halten für einen neuen Thread."
+  ],
   "160806cce5d9d64f": "Wohin das Zitat geht",
   "48b70c3756c407ec": "Dieser Provider kann eine Unterhaltung nicht komprimieren.",
   "28c1e5351d1ee2eb": "Diese Antwort wird als Zusammenfassung geforkt, es gibt nichts zu komprimieren.",
