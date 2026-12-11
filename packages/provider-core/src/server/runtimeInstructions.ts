@@ -20,6 +20,11 @@ const THREAD_DECISIONS_INSTRUCTIONS = `<thread_decisions>
 When you need the user to decide or approve something, record each question with upsert_decision instead of numbering questions in a chat message: it stays in the user's Inbox until answered, however many updates arrive, and the answers come back together in one t3_decisions message. When the user has to do something by hand, such as entering a deploy key, record it as a task (kind "task") rather than as a decision; the user checks it off. Withdraw an item that settled itself with resolve_decision, and check what is still open with list_decisions instead of repeating it in chat. In a thread a coordinator started, your items go to the coordinator's Inbox and their answers come to you through the coordinator.
 </thread_decisions>`;
 
+// Fork: next step buttons, only while Settings > Threads > Next step buttons is on.
+const NEXT_STEPS_INSTRUCTIONS = `<next_step_buttons>
+Before you write the final reply of a turn, check whether it will leave the user a decision about how to go on: options to pick from, a recommendation to confirm, or an offer to do more. If so, and you have suggest_next_steps, call it first with those choices (usually two to four, worded as the user's reply), then write the reply. The user then answers with one click instead of typing.
+</next_step_buttons>`;
+
 /**
  * Shared runtime context; omit model and effort when the harness manages them dynamically.
  */
@@ -33,6 +38,8 @@ export function buildRuntimeInstructions(runtime: {
   readonly pullRequestLinking?: boolean;
   /** Fork: the session asks for decisions through the Inbox. */
   readonly threadDecisions?: boolean | undefined;
+  /** Fork: the agent can offer next steps as buttons. */
+  readonly nextSteps?: boolean | undefined;
   /** Adds the folder list of a multi-folder thread. */
   readonly runtimePolicy?: Pick<ProviderAdapterV2RuntimePolicy, "cwd" | "workspace"> | undefined;
 }): string {
@@ -58,6 +65,7 @@ export function buildRuntimeInstructions(runtime: {
     linked + feedback,
     ...(workspace === "" ? [] : [workspace]),
     ...(runtime.threadDecisions ? [THREAD_DECISIONS_INSTRUCTIONS] : []),
+    ...(runtime.nextSteps ? [NEXT_STEPS_INSTRUCTIONS] : []),
   ].join("\n\n");
 }
 

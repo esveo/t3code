@@ -627,6 +627,7 @@ const claudeQueryOptions = (
     cwd: null,
     mcpServers: { "t3-code": { type: "http", url: "http://127.0.0.1/mcp" } },
     agentFeedback,
+    nextStepButtons: true, // Fork: the eval always offers suggest_next_steps.
     deviceToolsAvailable: device,
     browserToolsAvailable: browser,
   };
@@ -872,6 +873,7 @@ const buildCodexBase = (
       model: options.model,
       reasoningEffort: effort,
       agentFeedback: options.agentFeedback ?? "off",
+      nextSteps: true, // Fork: the eval always offers suggest_next_steps.
     },
     { browser: options.browserAccess ?? true, device: options.deviceAccess ?? true },
   );

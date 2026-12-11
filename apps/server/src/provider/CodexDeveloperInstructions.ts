@@ -2,6 +2,7 @@ import type { AgentFeedbackMode } from "@t3tools/contracts";
 import type { V2TurnStartParams__AdditionalContextEntry } from "effect-codex-app-server/schema";
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
 import { esveoAgentText } from "./esveoAgentText.ts";
+import { areNextStepToolsOn } from "../mcp/McpOrchestrationTools.ts"; // Fork
 
 import {
   T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
@@ -44,6 +45,8 @@ export interface CodexRuntimeInfo {
   readonly model: string;
   readonly modelName?: string | undefined;
   readonly reasoningEffort?: string | undefined;
+  /** Fork: defaults to whether Next step buttons is on now. */
+  readonly nextSteps?: boolean;
 }
 
 /** Keep this outside collaboration mode; model-catalog mode text overrides client developer_instructions. */
@@ -67,6 +70,7 @@ export function buildCodexAdditionalContext(
         harness: "Codex",
         ...runtime,
         threadDecisions: availability.decisions === true,
+        nextSteps: runtime.nextSteps ?? areNextStepToolsOn(), // Fork
       }),
     },
     ...(tools ? { t3_code_tools: { kind: "application", value: tools } } : {}),
