@@ -1595,6 +1595,11 @@ export const ServerSettings = Schema.Struct({
    */
   enableThreadDecisions: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   /**
+   * Fork: agents offer their proposed next steps with `suggest_next_steps`, shown as buttons
+   * above the composer that send their message. Opt-in while new.
+   */
+  nextStepButtonsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  /**
    * Fork: agents' thread tools reach threads in every project of this
    * environment, not only the calling thread's. Off keeps upstream's limit.
    */
@@ -2349,6 +2354,7 @@ export const ServerSettingsPatch = Schema.Struct({
   ),
   enableAgentDeviceAccess: Schema.optionalKey(Schema.Boolean),
   enableThreadDecisions: Schema.optionalKey(Schema.Boolean),
+  nextStepButtonsEnabled: Schema.optionalKey(Schema.Boolean), // Fork
   enableCrossProjectThreads: Schema.optionalKey(Schema.Boolean), // Fork
   parentsAnswerChildQuestions: Schema.optionalKey(Schema.Boolean), // Fork
   // Fork: idle auto-compact.

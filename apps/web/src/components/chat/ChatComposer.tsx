@@ -141,6 +141,7 @@ import {
 } from "./composerContextUndo";
 import { ComposerBanner } from "./ComposerBanner";
 import { ReadAloudBar } from "./ReadAloudBar";
+import { NextStepButtons } from "../nextSteps/NextStepButtons"; // Fork
 import { composerMainSurfaceClassName } from "./ComposerSurface";
 import { CollapsedComposerPromptPreview } from "./CollapsedComposerPromptPreview";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./ComposerBannerStack";
@@ -4281,6 +4282,28 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
           <ReadAloudBar />
+          {/* Fork: the agent's next steps as buttons that send their message. */}
+          <NextStepButtons
+            environmentId={environmentId}
+            threadRef={routeThreadRef}
+            latestRun={activeThread?.latestRun}
+            runs={activeThreadRuns}
+            available={
+              !composerDraftHasUserContent(composerDraft) &&
+              phase !== "running" &&
+              !isSendBusy &&
+              !freshSessionArmed &&
+              !isComposerApprovalState &&
+              !activePendingProgress &&
+              !isEditingQueuedMessage &&
+              !projectSelectionRequired &&
+              !showProviderUnavailable
+            }
+            onSend={(message) => {
+              if (promptRef.current.length > 0) return;
+              if (applyPromptReplacementStable(0, 0, message)) submitComposerStable();
+            }}
+          />
           {showComposerTopDrawer ? (
             <ComposerBanner.Attachment>
               <ComposerBanner.Root data-chat-composer-top-drawer="true" variant="info">

@@ -1114,6 +1114,30 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    // Fork: next steps shown as buttons above the composer.
+    case "next-steps": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Suggested next steps ${{ count }} time`,
+                other: part`Suggested next steps ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to suggest next steps ${{ count }} time`,
+                other: part`Tried to suggest next steps ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "html-preview": {
       const count = selected.length;
       label = done

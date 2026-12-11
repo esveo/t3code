@@ -69,6 +69,7 @@ import { EnvironmentToolkit } from "../../apps/server/src/mcp/toolkits/environme
 import { HtmlToolkit } from "../../apps/server/src/mcp/toolkits/html/tools.ts";
 import { IssuesToolkit } from "../../apps/server/src/mcp/toolkits/issues/tools.ts";
 import { MessageToolkit } from "../../apps/server/src/mcp/toolkits/message/tools.ts";
+import { NextStepsToolkit } from "../../apps/server/src/mcp/toolkits/nextSteps/tools.ts"; // Fork
 import { OrchestratorToolkit } from "../../apps/server/src/mcp/toolkits/orchestrator/tools.ts";
 import { PreviewToolkit } from "../../apps/server/src/mcp/toolkits/preview/tools.ts";
 import { PreviewControlsToolkit } from "../../apps/server/src/mcp/toolkits/previewControls/tools.ts";
@@ -514,6 +515,7 @@ const t3SourceTools: ReadonlyArray<Tool.Any> = [
   DeviceToolkit,
   HtmlToolkit,
   MessageToolkit,
+  NextStepsToolkit, // Fork: off by default in the product; the eval always offers it.
 ].flatMap((toolkit): ReadonlyArray<Tool.Any> => Object.values(toolkit.tools));
 // McpHttpServer decodes arguments with each tool's JSON codec, which drops undeclared keys.
 const t3InputDecoders = new Map(
@@ -625,6 +627,7 @@ const claudeQueryOptions = (
     cwd: null,
     mcpServers: { "t3-code": { type: "http", url: "http://127.0.0.1/mcp" } },
     agentFeedback,
+    nextStepButtons: true, // Fork: the eval always offers suggest_next_steps.
     deviceToolsAvailable: device,
     browserToolsAvailable: browser,
   };
@@ -870,6 +873,7 @@ const buildCodexBase = (
       model: options.model,
       reasoningEffort: effort,
       agentFeedback: options.agentFeedback ?? "off",
+      nextSteps: true, // Fork: the eval always offers suggest_next_steps.
     },
     { browser: options.browserAccess ?? true, device: options.deviceAccess ?? true },
   );

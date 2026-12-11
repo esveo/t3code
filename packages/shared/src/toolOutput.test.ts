@@ -6,6 +6,7 @@ import {
   mcpToolResultOutput,
   SEND_TO_USER_MAX_LENGTH,
   sentMessageFromToolItem,
+  nextStepsFromToolItem,
   toolOutputImages,
   toolOutputIndicatesFailure,
 } from "./toolOutput.ts";
@@ -23,6 +24,19 @@ describe("compactDynamicToolOutput", () => {
     ]) {
       expect(compactDynamicToolOutput(value)).toEqual(metadata);
     }
+  });
+
+  // Fork: next step buttons read their steps from the compacted output.
+  it("keeps the steps suggest_next_steps offered, all or none", () => {
+    const nextSteps = [
+      { label: "Ja, bauen", message: "Ja, bau das so." },
+      { label: "Erst testen", message: "Teste es zuerst." },
+    ];
+    const output = JSON.stringify({ nextSteps, message: "Shown as buttons." });
+    expect(nextStepsFromToolItem({ toolName: "mcp__t3-code__suggest_next_steps", output })).toEqual(
+      nextSteps,
+    );
+    expect(compactDynamicToolOutput({ nextSteps: [...nextSteps, { label: "" }] })).toBeUndefined();
   });
 
   it("keeps a send_to_user message up to its limit, even in 3-byte characters", () => {

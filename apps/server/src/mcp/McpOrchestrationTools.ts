@@ -26,6 +26,11 @@ let voiceCallsOn = false;
 /** Whether `voice_say` is on right now. */
 export const areVoiceCallToolsOn = (): boolean => voiceCallsOn;
 
+let nextStepsOn = false;
+
+/** Whether `suggest_next_steps` is on right now. */
+export const areNextStepToolsOn = (): boolean => nextStepsOn;
+
 const encoder = new TextEncoder();
 export const LIST_CHANGED_MESSAGE = `{"jsonrpc":"2.0","method":"notifications/tools/list_changed"}`;
 const LIST_CHANGED_EVENT = encoder.encode(`event: message\ndata: ${LIST_CHANGED_MESSAGE}\n\n`);
@@ -55,19 +60,26 @@ export const layer = Layer.effect(
     const initial = yield* settings.getSettings.pipe(Effect.option);
     decisionsOn = Option.isSome(initial) && initial.value.enableThreadDecisions;
     voiceCallsOn = Option.isSome(initial) && initial.value.voiceCallEnabled;
+    nextStepsOn = Option.isSome(initial) && initial.value.nextStepButtonsEnabled;
     yield* Effect.addFinalizer(() =>
       Effect.sync(() => {
         decisionsOn = false;
         voiceCallsOn = false;
+        nextStepsOn = false;
       }),
     );
     yield* changes.pipe(
       Stream.runForEach((next) => {
-        if (next.enableThreadDecisions === decisionsOn && next.voiceCallEnabled === voiceCallsOn) {
+        if (
+          next.enableThreadDecisions === decisionsOn &&
+          next.voiceCallEnabled === voiceCallsOn &&
+          next.nextStepButtonsEnabled === nextStepsOn
+        ) {
           return Effect.void;
         }
         decisionsOn = next.enableThreadDecisions;
         voiceCallsOn = next.voiceCallEnabled;
+        nextStepsOn = next.nextStepButtonsEnabled;
         return PubSub.publish(listChanged, undefined);
       }),
       Effect.forkScoped,
