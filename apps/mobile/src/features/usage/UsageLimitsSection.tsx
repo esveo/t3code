@@ -41,6 +41,7 @@ import {
   refreshEnvironmentLimits,
 } from "./usageLimitsRefresh";
 import { usageProviderKind, useProviderColors } from "./usageProviders";
+import { WorkdayMarks } from "./WorkdayMarks";
 
 const PACE_LABEL = {
   ahead: msg("ahead of pace"),
@@ -128,6 +129,7 @@ function WindowRow(props: {
             ))}
           </View>
         )}
+        <WorkdayMarks window={window} className="top-[3px] bottom-[3px]" />
         {tickX !== null ? (
           <View
             className="absolute top-px bottom-px w-0.5 rounded-full bg-foreground"

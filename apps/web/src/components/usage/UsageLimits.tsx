@@ -40,6 +40,7 @@ import {
 } from "../ui/alert-dialog";
 import { Button } from "../ui/button";
 import { UsageLimitsPooled } from "./UsageLimitsPooled";
+import { WorkdayMarks } from "../usagePaceWorkdays/WorkdayMarks";
 import { formatResetsIn, resetCreditChoices } from "@t3tools/shared/usageLimitsCopy";
 import { PROVIDER_PRESENTATION } from "./usageProviders";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -193,6 +194,7 @@ function WindowBar({
             style={{ width: `${remaining}%`, backgroundColor: color }}
           />
         ) : null}
+        <WorkdayMarks window={window} className="inset-y-1.5" />
       </div>
       {paceMark ? (
         <span

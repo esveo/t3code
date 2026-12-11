@@ -18,17 +18,23 @@ export function setUsagePaceWorkdays(days: readonly number[] | null | undefined)
   workdays = valid.size === 0 || valid.size === ALL_WEEKDAYS.length ? null : valid;
 }
 
-/** The working-day milliseconds between `from` and `to`, by local calendar days. */
-export function workdayMillis(from: number, to: number, days: ReadonlySet<number>): number {
-  let total = 0;
+/** Splits `from`..`to` at local midnights, which DST may put 23 or 25 hours apart. */
+function* localDays(from: number, to: number) {
   let cursor = from;
   while (cursor < to) {
     const date = new Date(cursor);
-    // Next local midnight, which DST may put 23 or 25 hours away.
     const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1).getTime();
     const end = Math.min(midnight, to);
-    if (days.has(date.getDay())) total += end - cursor;
+    yield { start: cursor, end, weekday: date.getDay() };
     cursor = end;
+  }
+}
+
+/** The working-day milliseconds between `from` and `to`, by local calendar days. */
+export function workdayMillis(from: number, to: number, days: ReadonlySet<number>): number {
+  let total = 0;
+  for (const day of localDays(from, to)) {
+    if (days.has(day.weekday)) total += day.end - day.start;
   }
   return total;
 }
@@ -49,6 +55,35 @@ export function workdayElapsedShare(
   if (total <= 0) return null;
   const clamped = Math.max(start, Math.min(end, now));
   return workdayMillis(start, clamped, days) / total;
+}
+
+/**
+ * Where each working day of a window ends, as the percent of the window left there: the scale of
+ * the bars' pace mark, so a mark shows how far the bar may drop by that evening. Empty when the
+ * linear pace applies.
+ */
+export function workdayMarks(
+  window: {
+    readonly resetsAt?: string | undefined;
+    readonly windowDurationMins?: number | undefined;
+  },
+  days: ReadonlySet<number> | null = workdays,
+): readonly number[] {
+  if (days === null || window.resetsAt === undefined || !window.windowDurationMins) return [];
+  const end = Date.parse(window.resetsAt);
+  const start = end - window.windowDurationMins * 60_000;
+  if (!Number.isFinite(end) || end - start < DAY) return [];
+  const total = workdayMillis(start, end, days);
+  if (total <= 0) return [];
+  const marks: number[] = [];
+  let worked = 0;
+  for (const day of localDays(start, end)) {
+    if (!days.has(day.weekday)) continue;
+    worked += day.end - day.start;
+    const left = (1 - worked / total) * 100;
+    if (left >= 1) marks.push(left);
+  }
+  return marks;
 }
 
 /**

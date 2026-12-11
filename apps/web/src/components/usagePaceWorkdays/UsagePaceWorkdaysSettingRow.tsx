@@ -8,8 +8,7 @@ import {
   useScopedSettings,
   useUpdateScopedSettings,
 } from "~/components/settings/useScopedSettings";
-import { Toggle } from "~/components/ui/toggle";
-import { ToggleGroup } from "~/components/ui/toggle-group";
+import { Toggle, ToggleGroup } from "~/components/ui/toggle-group";
 
 const WEEK_FROM_MONDAY = [1, 2, 3, 4, 5, 6, 0];
 
@@ -41,8 +40,6 @@ export function UsagePaceWorkdaysSettingRow() {
       control={
         <ToggleGroup
           multiple
-          variant="outline"
-          size="sm"
           aria-label={gt`Working days`}
           value={days.map(String)}
           onValueChange={(values) => {

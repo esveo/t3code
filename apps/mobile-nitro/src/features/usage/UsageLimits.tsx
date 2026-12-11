@@ -48,6 +48,7 @@ import {
   limitsRefreshFailuresAtom,
   refreshEnvironmentLimits,
 } from "./usageLimitsRefresh.ts";
+import { WorkdayMarks } from "./WorkdayMarks.tsx";
 
 const PACE_LABEL = {
   ahead: msg("Ahead of pace"),
@@ -241,6 +242,7 @@ function PoolWindowCard(props: {
                   style={{ background: color, opacity: 0.12 }}
                 />
               </View>
+              <WorkdayMarks window={window} />
               <PaceTick timeLeft={paceRemainingPercent(window, now)} />
               <View
                 layout={{ ...FILL, justifyContent: "center", alignItems: "center" }}

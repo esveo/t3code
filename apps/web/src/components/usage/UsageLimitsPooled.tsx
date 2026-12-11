@@ -47,6 +47,7 @@ import {
   formatResetsIn,
   resetCreditChoices,
 } from "@t3tools/shared/usageLimitsCopy";
+import { WorkdayMarks } from "../usagePaceWorkdays/WorkdayMarks";
 
 function accountInitials(email: string): string {
   const [local = "", domain = ""] = email.split("@");
@@ -428,6 +429,7 @@ function SegmentTriggers({
                 }}
               />
             ) : null}
+            <WorkdayMarks window={window} className="inset-y-0" />
           </div>
         </div>
         {paceMark ? (

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { elapsedShare } from "./usageLimits.ts";
-import { setUsagePaceWorkdays, workdayElapsedShare } from "./usagePaceWorkdays.ts";
+import { setUsagePaceWorkdays, workdayElapsedShare, workdayMarks } from "./usagePaceWorkdays.ts";
 
 const WEEKDAYS = new Set([1, 2, 3, 4, 5]);
 // Local times, so the expectations hold in any time zone. 2026-12-07 is a Monday.
@@ -47,5 +47,16 @@ describe("elapsedShare with working days", () => {
     expect(elapsedShare(window, at(9))).toBeCloseTo(0.4);
     setUsagePaceWorkdays([0, 1, 2, 3, 4, 5, 6]);
     expect(elapsedShare(window, at(9))).toBeCloseTo(2 / 7);
+  });
+});
+
+describe("workdayMarks", () => {
+  it("marks the end of each working day on the bar's time-left scale", () => {
+    const window = { resetsAt: new Date(at(14)).toISOString(), windowDurationMins: 7 * 24 * 60 };
+    const marks = workdayMarks(window, WEEKDAYS);
+    expect(marks).toHaveLength(4);
+    [80, 60, 40, 20].forEach((left, index) => expect(marks[index]).toBeCloseTo(left));
+    expect(workdayMarks(window, null)).toEqual([]);
+    expect(workdayMarks({ ...window, windowDurationMins: 300 }, WEEKDAYS)).toEqual([]);
   });
 });
