@@ -10,6 +10,7 @@ import type { MouseEvent } from "react";
 import { readIssueListPreferences } from "../components/issue/issueListPreferences";
 import { ISSUES_PANEL_REF, PULL_REQUESTS_PANEL_REF, useRightPanelStore } from "../rightPanelStore";
 import { useProjects, useServerConfigs } from "../state/entities";
+import { useClientSettings } from "../hooks/useSettings"; // Fork
 
 /**
  * Opens an issue link beside the thread, and says whether it did. Anything else — a host no
@@ -33,7 +34,9 @@ export function useOpenIssueLink(
   const allProjects = useProjects();
   const serverConfigs = useServerConfigs();
   const navigate = useNavigate();
+  const openInApp = useClientSettings((settings) => settings.esveoIssueLinksOpenInApp); // Fork
   return (event, targetUrl, targetEnvironmentId, trackers) => {
+    if (!openInApp) return false; // Fork
     // Shift and Alt keep their browser meaning (new window, download), as on commit links.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
     const resolvedPanelRef = panelRef ?? threadRef;

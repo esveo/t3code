@@ -997,6 +997,16 @@ export const SETTINGS_SEARCH_ITEMS = [
     fork: true,
     searchTerms: [msg("cite quote selection suggest replies haiku model automatic lightbulb")],
   },
+  // Fork: issue links beside the thread or in the browser.
+  {
+    id: "esveo-issue-links-open-in-app",
+    title: msg("Open issues in esveo code"),
+    to: "/settings/diffs",
+    fork: true,
+    searchTerms: [
+      msg("issue work item links github azure devops gitlab linear browser external click panel"),
+    ],
+  },
   // Fork: easter eggs.
   {
     id: "easter-eggs",

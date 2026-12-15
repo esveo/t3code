@@ -634,6 +634,8 @@ export const ClientSettingsSchema = Schema.Struct({
   citationReplySuggestionsAuto: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(false)),
   ),
+  // Fork: off opens issue links like any other link instead of in the Issues panel.
+  esveoIssueLinksOpenInApp: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   sidebarProjectGroupingMode: SidebarProjectGroupingMode.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_SIDEBAR_PROJECT_GROUPING_MODE)),
   ),
@@ -2626,6 +2628,7 @@ export const ClientSettingsPatch = Schema.Struct({
   threadDetailsOpenByDefault: Schema.optionalKey(Schema.Boolean),
   citationQuickReplies: Schema.optionalKey(Schema.Array(Schema.String)), // Fork
   citationReplySuggestionsAuto: Schema.optionalKey(Schema.Boolean), // Fork
+  esveoIssueLinksOpenInApp: Schema.optionalKey(Schema.Boolean), // Fork
   sidebarProjectGroupingMode: Schema.optionalKey(SidebarProjectGroupingMode),
   sidebarProjectGroupingOverrides: Schema.optionalKey(
     Schema.Record(TrimmedNonEmptyString, SidebarProjectGroupingMode),
