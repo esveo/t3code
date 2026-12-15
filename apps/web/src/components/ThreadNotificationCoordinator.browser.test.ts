@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-mock-soup-in-tests -- fork regression coverage written before upstream banned mocks; port to Story when touched */
 import type { AnyRouter } from "@tanstack/react-router";
 import type { ClientSettings } from "@t3tools/contracts/settings";
 import * as DateTime from "effect/DateTime";
@@ -148,7 +149,7 @@ function setup() {
 it("shows the thread and project identity for an approval", async () => {
   await using app = setup();
   app.requestApproval();
-  expect(state.toast).toHaveBeenCalledTimes(1);
+  await vi.waitFor(() => expect(state.toast).toHaveBeenCalledTimes(1));
   expect(state.toast).toHaveBeenCalledWith(
     expect.objectContaining({
       title: "Fix the login form",
@@ -160,6 +161,7 @@ it("shows the thread and project identity for an approval", async () => {
 it("opens a notification in the split when possible", async () => {
   await using app = setup();
   app.requestApproval();
+  await vi.waitFor(() => expect(state.toast).toHaveBeenCalledTimes(1));
   const toast = state.toast.mock.calls[0]![0];
   toast.actionProps.onClick();
   expect(state.reveal).toHaveBeenCalledWith(
