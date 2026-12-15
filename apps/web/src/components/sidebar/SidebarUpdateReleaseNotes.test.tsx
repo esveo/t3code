@@ -35,7 +35,7 @@ vi.mock("gt-react", async (importOriginal) => {
   return {
     ...actual,
     useGT: () => fallback,
-    useMessages: () => actual.mFallback,
+    useMessages: () => actual.mSource,
     T: ({ children }: { children: ReactNode }) => children,
     Var: ({ children }: { children: ReactNode }) => children,
   };

@@ -10373,3 +10373,198 @@ describe("ClaudeAdapter subagents, workflows & native goals", () => {
     );
   });
 });
+
+// Fork: esveo code's Claude adapter behavior, kept in one block at the end so upstream
+// syncs touch it as one unit.
+describe("ClaudeAdapter fork behavior", () => {
+  it.effect("hands an MCP app its result's images as MCP image content", () =>
+    Effect.gen(function* () {
+      const data = Buffer.alloc(3_000, 7).toString("base64");
+      const h = yield* makeClaudeHarness({
+        query: {
+          mcp: {
+            mcpServerStatus: Effect.succeed([
+              {
+                name: "probe.server",
+                status: "connected",
+                tools: [
+                  {
+                    name: "show_weather",
+                    _meta: { ui: { resourceUri: "ui://probe/weather.html" } },
+                  },
+                ],
+              } satisfies ClaudeSdk.McpServerStatus,
+            ]),
+            readMcpResource: ({ uri }) =>
+              Effect.succeed({
+                contents: [{ uri, mimeType: "text/html;profile=mcp-app", text: "<html></html>" }],
+              }),
+          },
+        },
+      });
+      yield* h.startTurn("Show the weather");
+      yield* h.claude.emitAndWait(
+        F.init({
+          capabilities: [
+            "mcp_tool_ui_meta_v1",
+            "mcp_read_resource_v1",
+            "mcp_call_result_not_for_model_v1",
+          ],
+        }),
+      );
+      yield* h.claude.emitAndWait(
+        F.assistantToolUse({
+          id: "weather-app-call",
+          name: "mcp__probe_server__show_weather",
+          input: { city: "Oslo" },
+        }),
+      );
+      yield* h.claude.emitAndWait(
+        F.toolResult(
+          { toolUseId: "weather-app-call", content: "Framed 3 objects." },
+          {
+            toolUseResult: [
+              { type: "image", source: { type: "base64", media_type: "image/png", data } },
+              { type: "text", text: "Framed 3 objects." },
+            ],
+          },
+        ),
+      );
+      yield* h.finishTurn("Shown");
+      const item = h.harness
+        .eventsOf("turn_item.updated")
+        .flatMap((e) => (e.turnItem.type === "dynamic_tool" ? [e.turnItem] : []))
+        .at(-1)!;
+      assert.isDefined(mcpAppFromToolItem(item));
+      assert.deepEqual((item.output as { readonly result?: unknown }).result, {
+        content: [
+          { type: "image", data, mimeType: "image/png" },
+          { type: "text", text: "Framed 3 objects." },
+        ],
+      });
+    }).pipe(Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect("puts a monitor_ws watch on the roster as a monitor, not a subagent", () =>
+    Effect.gen(function* () {
+      const h = yield* makeClaudeHarness();
+      yield* h.startTurn("Publish the page and watch it.");
+      yield* h.claude.emitAndWait(
+        F.taskStarted({
+          taskId: "watch-task",
+          description: "Watch artifact comments",
+          taskType: "monitor_ws",
+        }),
+      );
+      yield* h.finishTurn("Watching.");
+      assert.deepEqual(h.publishedRoster(), [
+        {
+          taskId: "watch-task",
+          kind: "monitor",
+          description: "Watch artifact comments",
+          awaited: true,
+        },
+      ]);
+      assert.lengthOf(h.harness.eventsOf("subagent.updated"), 0);
+      assert.isTrue(yield* h.hasPendingBackgroundWork);
+    }).pipe(Effect.provide(layerAdapterTest)),
+  );
+
+  // Claude Code arms an ambient watch on every artifact publish.
+  it.effect("keeps ambient watches off the roster", () =>
+    Effect.gen(function* () {
+      const h = yield* makeClaudeHarness();
+      yield* h.startTurn("Publish the page.");
+      const ambientWatch = {
+        task_id: "ambient-watch",
+        description: "live updates for artifact (auto-armed on publish)",
+        task_type: "monitor_ws",
+        ambient: true,
+      };
+      yield* h.claude.emitAndWait(
+        F.taskStarted({
+          taskId: ambientWatch.task_id,
+          description: ambientWatch.description,
+          taskType: ambientWatch.task_type,
+          ambient: true,
+        }),
+      );
+      yield* h.claude.emitAndWait(
+        F.bgTasksChanged([
+          ambientWatch,
+          { task_id: "watch-task", description: "Watch the deploy", task_type: "monitor_ws" },
+        ]),
+      );
+      yield* h.finishTurn("Published.");
+      const rosters = h.harness
+        .eventsOf("provider_thread.updated")
+        .map((event) => event.providerThread.pendingBackgroundTasks);
+      assert.isFalse(
+        rosters.some((roster) => roster?.some((task) => task.taskId === "ambient-watch")),
+      );
+      assert.deepEqual(rosters.at(-1), [
+        { taskId: "watch-task", kind: "monitor", description: "Watch the deploy" },
+      ]);
+    }).pipe(Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect("publishes a background subagent's progress while the root turn is idle", () =>
+    Effect.gen(function* () {
+      const taskId = "task-idle-progress";
+      const h = yield* makeClaudeHarness();
+      const progressLines = () =>
+        h.harness
+          .eventsOf("subagent.updated")
+          .flatMap((event) =>
+            event.subagent.progress === undefined
+              ? []
+              : [[event.subagent.progress, event.subagent.status] as const],
+          );
+      yield* h.startTurn("Spawn a background subagent.");
+      yield* h.claude.emitAndWait(
+        F.taskStarted({
+          taskId,
+          toolUseId: "toolu-idle-progress",
+          description: "Smoke-test the release build",
+          subagentType: "general-purpose",
+          taskType: "local_agent",
+          prompt: "Smoke-test the release build.",
+        }),
+      );
+      yield* h.finishTurn("Spawned the subagent in the background.");
+
+      for (const [index, progress] of [
+        { description: "Running Wait for emulator boot" },
+        { description: "Running Wait for emulator boot", summary: "Installing the APK" },
+        // The settled turn carries each frame, a repeated line included.
+        { description: "Running Wait for emulator boot", summary: "Installing the APK" },
+        { description: "Running Launch the app" },
+      ].entries()) {
+        yield* h.claude.emitAndWait(
+          F.raw({
+            type: "system",
+            subtype: "task_progress",
+            task_id: taskId,
+            tool_use_id: "toolu-idle-progress",
+            ...progress,
+            usage: { total_tokens: 100, tool_uses: index + 1, duration_ms: 1000 },
+            uuid: `00000000-0000-4000-8000-00000000039${3 + index}`,
+            session_id: NATIVE_SESSION,
+          }),
+        );
+      }
+
+      yield* h.harness.awaitEventOf(
+        "subagent.updated",
+        (event) => event.subagent.progress === "Running Launch the app",
+      );
+      assert.deepEqual(progressLines(), [
+        ["Running Wait for emulator boot", "running"],
+        ["Installing the APK", "running"],
+        ["Installing the APK", "running"],
+        ["Running Launch the app", "running"],
+      ]);
+      assert.lengthOf(h.continuationRequests, 0);
+    }).pipe(Effect.provide(layerAdapterTest)),
+  );
+});

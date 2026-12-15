@@ -309,7 +309,27 @@ function layerTest(input: {
           input.createOutcomes === undefined ? input.window : (input.createOutcomes[index] ?? null);
         if (outcome === null) {
           return yield* new ElectronWindow.ElectronWindowCreateError({
-            options,
+            options: {
+              title: options.title ?? null,
+              width: null,
+              height: null,
+              minWidth: null,
+              minHeight: null,
+              show: null,
+              modal: null,
+              frame: null,
+              transparent: null,
+              backgroundColor: null,
+              webPreferences: {
+                preload: null,
+                partition: null,
+                backgroundThrottling: null,
+                sandbox: null,
+                contextIsolation: null,
+                nodeIntegration: null,
+                webviewTag: null,
+              },
+            },
             cause: new Error("simulated window-open failure"),
           });
         }
@@ -1240,7 +1260,7 @@ describe("DesktopWindow", () => {
 
           yield* Ref.set(state.databaseMigrationProgress, { current: 2, total: 7 });
           yield* TestClock.adjust("1 second");
-          assert.include(splashHtml(), "Upgrading database (2 of 7)");
+          assert.include(splashHtml(), "Finishing update · step 2 of 7");
 
           const readyExit = yield* Effect.exit(
             desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773")),
@@ -1251,11 +1271,11 @@ describe("DesktopWindow", () => {
 
           yield* Ref.set(state.databaseMigrationProgress, { current: 3, total: 7 });
           yield* TestClock.adjust("1 second");
-          assert.include(splashHtml(), "Upgrading database (3 of 7)");
+          assert.include(splashHtml(), "Finishing update · step 3 of 7");
           yield* Ref.set(state.databaseMigrationProgress, null);
           yield* TestClock.adjust("1 second");
           assert.include(splashHtml(), "Connecting to WSL…");
-          assert.notInclude(splashHtml(), "Upgrading database");
+          assert.notInclude(splashHtml(), "Finishing update");
 
           yield* desktopWindow.activate;
           assert.equal(yield* Ref.get(scenario.createCalls), 3);

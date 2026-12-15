@@ -45,6 +45,7 @@ function mount(onCite: Parameters<typeof AssistantSelectionToolbar>[0]["onCite"]
         <AssistantSelectionToolbar
           viewport={viewport}
           threadRef={threadRef}
+          isWorking={false}
           {...(onCite ? { onCite } : {})}
         />
       </div>

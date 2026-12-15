@@ -83,6 +83,7 @@ function makeTestWorkflowService(
   return GitWorkflowService.GitWorkflowService.of({
     repositoryRoot: () => Effect.succeed("/repo"),
     hasCommit: () => unimplemented("hasCommit"),
+    listCommitGraph: () => unimplemented("listCommitGraph"), // Fork: git graph
     hasRefNamed: () => unimplemented("hasRefNamed"),
     status: () => unimplemented("status"),
     localStatus: () => unimplemented("localStatus"),

@@ -168,20 +168,27 @@ const azureDevOpsMediaResponse = Effect.fn("AzureDevOpsMediaFetch.azureDevOpsMed
   },
 );
 
-/** The asset route's answer for an Azure DevOps attachment; a broken hop becomes a 502. */
-export const azureDevOpsMediaHttpResponse = (asset: {
-  readonly url: string;
-  readonly cwd: string;
-  readonly expiresAt: number;
-}) =>
-  azureDevOpsMediaResponse(asset).pipe(
-    Effect.tapError((cause) =>
-      Effect.logWarning("Failed to fetch Azure DevOps media.", { url: asset.url, cause }),
-    ),
-    Effect.orElseSucceed(() =>
-      emptyResponse(502, {
-        "cache-control": "private, no-store",
-        "x-content-type-options": "nosniff",
-      }),
-    ),
-  );
+/**
+ * The asset route's answer for an Azure DevOps attachment; a broken hop becomes a 502. The route
+ * reads `az` and the HTTP client from the server's context optionally, so upstream's asset route
+ * keeps its own requirements.
+ */
+export const azureDevOpsMediaHttpResponse = Effect.fn("AzureDevOpsMediaFetch.httpResponse")(
+  function* (asset: { readonly url: string; readonly cwd: string; readonly expiresAt: number }) {
+    const azure = yield* Effect.serviceOption(AzureDevOpsCli.AzureDevOpsCli);
+    const httpClient = yield* Effect.serviceOption(HttpClient.HttpClient);
+    const failed = emptyResponse(502, {
+      "cache-control": "private, no-store",
+      "x-content-type-options": "nosniff",
+    });
+    if (Option.isNone(azure) || Option.isNone(httpClient)) return failed;
+    return yield* azureDevOpsMediaResponse(asset).pipe(
+      Effect.provideService(AzureDevOpsCli.AzureDevOpsCli, azure.value),
+      Effect.provideService(HttpClient.HttpClient, httpClient.value),
+      Effect.tapError((cause) =>
+        Effect.logWarning("Failed to fetch Azure DevOps media.", { url: asset.url, cause }),
+      ),
+      Effect.orElseSucceed(() => failed),
+    );
+  },
+);

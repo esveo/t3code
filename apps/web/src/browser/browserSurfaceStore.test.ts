@@ -4,7 +4,6 @@ import {
   acquireBrowserSurface,
   acquireBrowserSurfaceActivity,
   canReclaimBrowserSurface,
-  resolveBrowserSurfacePanelRect,
   useBrowserSurfaceStore,
 } from "./browserSurfaceStore";
 

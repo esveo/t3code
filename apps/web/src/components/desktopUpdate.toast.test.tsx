@@ -21,7 +21,7 @@ vi.mock("gt-react", async (importOriginal) => {
   return {
     ...actual,
     useGT: () => fallback,
-    useMessages: () => actual.mFallback,
+    useMessages: () => actual.mSource,
     T: ({ children }: { children: ReactNode }) => children,
     Var: ({ children }: { children: ReactNode }) => children,
   };
@@ -30,6 +30,7 @@ vi.mock("./ui/toast", () => ({
   toastManager: { add: testState.addToast },
 }));
 
+import { mSource } from "gt-react";
 import { showDesktopUpdateDownloadedToast } from "./desktopUpdate.toast";
 
 type ClickableElement = ReactElement<{ readonly onClick?: () => void }>;
@@ -92,7 +93,7 @@ describe("showDesktopUpdateDownloadedToast", () => {
     vi.stubEnv("T3CODE_DESKTOP_UPDATE_REPOSITORY", "JustYannicc/t3code");
     const openExternal = vi.fn().mockResolvedValue(true);
 
-    showDesktopUpdateDownloadedToast({ openExternal }, downloadedState());
+    showDesktopUpdateDownloadedToast({ openExternal }, downloadedState(), mSource);
     findReleaseNotesLink(getDescription())?.props.onClick?.();
 
     await vi.waitFor(() => {
@@ -105,7 +106,7 @@ describe("showDesktopUpdateDownloadedToast", () => {
   it("opens the downloaded version's release notes", async () => {
     const openExternal = vi.fn().mockResolvedValue(true);
 
-    showDesktopUpdateDownloadedToast({ openExternal }, downloadedState());
+    showDesktopUpdateDownloadedToast({ openExternal }, downloadedState(), mSource);
     const link = findReleaseNotesLink(getDescription());
     link?.props.onClick?.();
     await vi.waitFor(() => {
@@ -123,6 +124,7 @@ describe("showDesktopUpdateDownloadedToast", () => {
     showDesktopUpdateDownloadedToast(
       { openExternal },
       downloadedState({ downloadedVersion: null }),
+      mSource,
     );
     findReleaseNotesLink(getDescription())?.props.onClick?.();
 
@@ -137,6 +139,7 @@ describe("showDesktopUpdateDownloadedToast", () => {
     showDesktopUpdateDownloadedToast(
       { openExternal: vi.fn() },
       downloadedState({ availableVersion: null, downloadedVersion: null }),
+      mSource,
     );
 
     expect(findReleaseNotesLink(getDescription())).toBeNull();
@@ -146,7 +149,7 @@ describe("showDesktopUpdateDownloadedToast", () => {
     ["returns false", vi.fn().mockResolvedValue(false)],
     ["rejects", vi.fn().mockRejectedValue(new Error("open failed"))],
   ])("shows an error when opening release notes %s", async (_description, openExternal) => {
-    showDesktopUpdateDownloadedToast({ openExternal }, downloadedState());
+    showDesktopUpdateDownloadedToast({ openExternal }, downloadedState(), mSource);
     findReleaseNotesLink(getDescription())?.props.onClick?.();
 
     await vi.waitFor(() => {
