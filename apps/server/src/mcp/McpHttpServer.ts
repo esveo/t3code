@@ -127,6 +127,8 @@ import { HtmlPreviewTool, HtmlPreviewToolkit, HtmlRenderToolkit } from "./toolki
 import { MCP_HTTP_PATH } from "../httpCors.ts";
 import { requestUrl } from "../requestUrl.ts";
 import * as VoiceCallHandlers from "./toolkits/voiceCall/handlers.ts";
+import * as EsveoThreadMoveHandlers from "./toolkits/esveoThreadMove/handlers.ts";
+import { EsveoThreadMoveToolkit } from "./toolkits/esveoThreadMove/tools.ts";
 import { VoiceCallToolkit } from "./toolkits/voiceCall/tools.ts";
 import * as NextStepsHandlers from "./toolkits/nextSteps/handlers.ts"; // Fork
 import { NextStepsToolkit } from "./toolkits/nextSteps/tools.ts"; // Fork
@@ -1704,6 +1706,7 @@ export const layerTools = Layer.mergeAll(
   layerTerminalsToolkit,
   toolkitRegistration(VoiceCallToolkit, VoiceCallHandlers.layer),
   toolkitRegistration(NextStepsToolkit, NextStepsHandlers.layer), // Fork
+  toolkitRegistration(EsveoThreadMoveToolkit, EsveoThreadMoveHandlers.layer), // Fork
 );
 
 const enabledWhenFallbackClient = {
