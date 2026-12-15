@@ -234,8 +234,9 @@ offer until the user installs it or deletes it from the menu.
   `--home-dir`, and stop what you started before you finish.
 - Use Node 26 (`nvm use 26`) for every command, including `git commit`: the
   pre-commit hook fails under the shell's default Node 20.
-- Scope checks to what you touched: typecheck the affected app
-  (`cd apps/web && npx tsc --noEmit`), run the touched specs with
+- Scope checks to what you touched: typecheck with
+  `npx effect-tsgo vp lint --type-check-only` (the whole repo in under a
+  minute; packages have no typecheck script), run the touched specs with
   `npx vp test run <files>`, and `npx vp lint <files>`. The prepare hook
   rewrites `pnpm-lock.yaml`; restore it with `git checkout pnpm-lock.yaml`
   unless dependencies really changed.
