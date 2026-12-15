@@ -293,6 +293,25 @@ from the Actions tab on that branch. It builds the same signed APK but attaches
 it to the run as an artifact (a zip) instead of publishing a release, so
 Obtainium does not offer it.
 
+## macOS permissions across builds
+
+Builds are signed ad hoc, and macOS ties Screen Recording and Accessibility to
+an ad-hoc build's exact binary. Every build you switch to therefore loses
+them: SnapShots keep asking for access although System Settings shows esveo
+code switched on. Sign your builds with a certificate of your own instead:
+
+```bash
+scripts/fork-app.sh setup-signing
+```
+
+It creates a self-signed certificate in its own keychain
+(`~/Library/Keychains/esveo-code-signing.keychain-db`), which stays on your
+Mac. Every build you switch to from then on is signed with it. Allow both
+permissions once more after that switch; if System Settings already lists
+esveo code, remove the entry with **–** first. From then on the grants last
+across builds.
+`scripts/fork-app.sh remove-signing` goes back to ad-hoc signing.
+
 ## Dictation
 
 Dictation is upstream's. Builds before it ran their own Whisper and left its
