@@ -1523,7 +1523,7 @@ it.effect("checks a task's destination thread only when the destination changes"
         ["thread:missing", "Thread 'thread:missing' does not exist."],
         ["thread:deleted", "Thread 'thread:deleted' does not exist."],
         ["thread:archived", "That thread is archived. Unarchive it or pick another destination."],
-        ["thread:other-project", "'Thread' belongs to another project."],
+        ["thread:other-project", "'Thread thread:other-project' belongs to another project."],
       ] as const) {
         const refused = yield* save(ThreadId.make(threadId)).pipe(Effect.flip);
         assert.equal(refused.message, message);
