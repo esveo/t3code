@@ -4,6 +4,7 @@ import * as EffectWorker from "./EffectWorker.ts";
 import * as SourceControlProviderRegistry from "../sourceControl/SourceControlProviderRegistry.ts";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as NodeHttpClient from "@effect/platform-node/NodeHttpClient";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it, vi } from "@effect/vitest";
 import {
@@ -61,7 +62,7 @@ import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderContinuationService from "./ProviderContinuationService.ts";
 
 const layerPlatformTest = Layer.merge(
-  Layer.mergeAll(NodeServices.layer, NodeCrypto.layer),
+  Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NodeHttpClient.layerUndici),
   Layer.mock(SourceControlProviderRegistry.SourceControlProviderRegistry)({
     resolveLink: () => Effect.die("unused title link"),
   }),
@@ -121,7 +122,7 @@ const layerTestProviderInstanceRegistry = Layer.merge(
 );
 
 const layerTest = Layer.mergeAll(
-  RuntimeLayer.layer,
+  RuntimeLayer.layerWithoutProviderContinuationWorker,
   RuntimeLayer.layerEventSink,
   ThreadCommandExecutor.layer,
   EffectOutbox.layer,
@@ -2039,10 +2040,12 @@ it.layer(Layer.merge(layerTest, ProviderContinuationRequests.layer))(
         assert.equal(completed.status, "completed");
         assert.deepEqual(completed.completedAt, now);
         assert.equal(completed.checkpointId, checkpointId);
+        assert.equal(completed.delegatedCompletion?.disposition, "open");
         assert.deepEqual(completed.delegatedCompletion?.delivery?.taskIds, [child.taskId]);
         const wake = yield* requests.take;
         assert.equal(wake.delegatedCompletion?.parentRunId, runId);
         const delivery = completed.delegatedCompletion!.delivery!;
+        assert.isFalse(finished.messages.some((message) => message.id === delivery.messageId));
         yield* orchestrator.dispatch({
           type: "message.dispatch",
           createdBy: "agent",

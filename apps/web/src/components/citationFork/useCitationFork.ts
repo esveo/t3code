@@ -204,7 +204,7 @@ export function useCitationForkTarget(input: {
   const fork = async (request: CitationForkRequest): Promise<void> => {
     if (!canFork || citation === null || cited === undefined || runId === null) return;
     setRunning((count) => count + 1);
-    try {
+    const createFork = async () => {
       const comment = request.comment.trim();
       const compact = request.compact && canCompact;
       const sourceTitle = readThreadShell(
@@ -281,9 +281,8 @@ export function useCitationForkTarget(input: {
           },
         },
       });
-    } finally {
-      setRunning((count) => count - 1);
-    }
+    };
+    await createFork().finally(() => setRunning((count) => count - 1));
   };
 
   /** Cite opens the comment editor, which picks this click's target up. */

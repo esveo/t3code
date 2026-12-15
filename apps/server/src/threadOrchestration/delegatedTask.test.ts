@@ -1,5 +1,7 @@
+/* oxlint-disable t3code/no-mock-soup-in-tests -- fork regression coverage uses the live orchestration layers with narrow boundary substitutes */
 import { SourceControlProviderRegistry } from "../sourceControl/SourceControlProviderRegistry.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as NodeHttpClient from "@effect/platform-node/NodeHttpClient";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import { parseThreadUpdates } from "@t3tools/shared/threadOrchestration";
@@ -49,6 +51,7 @@ import { layer as worktreeRepairDependenciesTestLayer } from "../orchestration-v
 const PlatformTestLayer = Layer.mergeAll(
   NodeServices.layer,
   NodeCrypto.layer,
+  NodeHttpClient.layerUndici,
   Layer.mock(SourceControlProviderRegistry)({ resolveLink: () => Effect.die("unused title link") }),
 );
 
