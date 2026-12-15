@@ -121,20 +121,9 @@ cmd_checks() {
   fi
   step "pnpm-lock.yaml committed" git diff --quiet HEAD -- pnpm-lock.yaml
   step "electron runtime" vp run --filter @t3tools/desktop ensure:electron
-  # Every package, not `vpr typecheck`, which stops at the first red one.
-  local dir red=""
-  for dir in $(git ls-files -- 'apps/*/package.json' 'packages/*/package.json' | xargs dirname); do
-    node -e "process.exit(require('./$dir/package.json').scripts?.typecheck ? 0 : 1)" 2>/dev/null || continue
-    echo "::group::typecheck $dir"; echo "== typecheck $dir" >> "$log"
-    (cd "$dir" && vp run typecheck) 2>&1 | tee -a "$log" || red+=" $dir"
-    echo "::endgroup::"
-  done
-  if [ -n "$red" ]; then
-    echo "- ❌ typecheck:$red" >> "$report"
-    failed=1
-  else
-    echo "- ✅ typecheck" >> "$report"
-  fi
+  # Packages have no typecheck script of their own: upstream type checks the whole
+  # repo through the linter. Its lint rules do not gate the fork, so types only.
+  step "typecheck" npx effect-tsgo vp lint --type-check-only
 
   # vitest runs per package with the package's own `test` script flags.
   local files pkg rel extra

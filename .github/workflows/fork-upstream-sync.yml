@@ -222,7 +222,7 @@ jobs:
           typechecks, runs the tests related to the files both sides changed and
           checks the merge's shape; its reports land in $SYNC_DIR (checks.md,
           checks.log, guards.md, audit.md). It takes 20 to 30 minutes, so while you
-          fix, run targeted checks instead (\`vp run --filter <package> typecheck\`,
+          fix, run targeted checks instead (\`npx effect-tsgo vp lint --type-check-only\`,
           \`cd <package> && vp test run <files>\`), and run verify at most once, at
           the end, with its output redirected to a file. The workflow runs verify
           after your session anyway and, while it is red, starts another session

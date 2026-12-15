@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Static architecture test scans source files.
+// oxlint-disable effecttsgo/node-builtin-import -- Static architecture test scans source files.
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
@@ -13,6 +13,7 @@ const legacyReaders = ["orchestration-v2/legacy/", "persistence/Migrations/"] as
 const legacyReaderFiles: Record<string, string> = {
   "serverSettings.ts": "one-time provider history for settings migration",
   "persistence/DatabaseMaintenance.ts": "counts V1 records a database repair would drop",
+  "orchestration-v2/ProjectionMaintenance.ts": "purges a deleted thread's V1 title",
   // Fork: one-time import of V1 coordinator links, and the creation time of threads
   // that only exist in V1 for usage attribution.
   "threadOrchestration/forkSchema.ts": "one-time V1 coordinator link import",
