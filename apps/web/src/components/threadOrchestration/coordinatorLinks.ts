@@ -67,7 +67,7 @@ export function coordinatorLinksKey(
   return [...new Set(threads.map((thread) => thread.environmentId))]
     .filter(
       (environmentId) =>
-        serverConfigs.get(environmentId)?.environment?.capabilities.threadCoordinators === true,
+        serverConfigs.get(environmentId)?.environment?.capabilities?.threadCoordinators === true,
     )
     .toSorted()
     .join(KEY_SEPARATOR);
