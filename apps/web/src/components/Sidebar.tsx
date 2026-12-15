@@ -247,7 +247,6 @@ import {
   snoozeWakeLabel,
   type SnoozePreset,
 } from "./Sidebar.snooze";
-import { ProjectFavicon } from "./ProjectFavicon";
 // Fork: per-project runs in the thread list.
 import {
   ThreadParentDialogHost,
@@ -393,7 +392,11 @@ function SidebarSortableContext({
   routeThreadKey,
   snoozedThreadCount,
 }: Required<
-  Omit<Parameters<typeof createSidebarSortingStrategy>[0], "cardHeight" | "slimHeight">
+  Omit<
+    Parameters<typeof createSidebarSortingStrategy>[0],
+    // Fork: activeOrder, baseCardHeight and boundaryLabelHeight are the fork's optional inputs.
+    "cardHeight" | "slimHeight" | "activeOrder" | "baseCardHeight" | "boundaryLabelHeight"
+  >
 > & {
   dragging: boolean;
   children: ReactNode;
@@ -3378,7 +3381,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         );
         if (clicked._tag === "Failure" || clicked.value === null) return;
         if (clicked.value === "assign-parent" || clicked.value === "detach-parent") {
-          if (!checkThreadOperations([thread])) return;
+          if (!checkThreadOperations([thread], undefined, messages)) return;
           await threadParentActions.handle(clicked.value, thread);
           return;
         }

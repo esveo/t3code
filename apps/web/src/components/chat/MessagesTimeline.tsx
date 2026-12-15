@@ -2320,11 +2320,7 @@ function ContextCompactionTimelineRow({
         ? gt`${{ title: row.title }} ${{ before: row.tokenCounts.before }} → ${{ after: row.tokenCounts.after }} tokens`
         : row.title
       : row.label;
-  const Icon = row.failed
-    ? CircleAlertIcon
-    : isVoiceCallMarkId(row.id)
-      ? PhoneIcon
-      : Minimize2Icon;
+  const Icon = row.failed ? CircleAlertIcon : isVoiceCallMarkId(row.id) ? PhoneIcon : Minimize2Icon;
   const content = (
     <>
       {row.tokenCounts ? (

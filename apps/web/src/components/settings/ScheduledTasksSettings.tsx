@@ -66,7 +66,18 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { msg, T, useGT, useLocale, useMessages, Var, plural, part, type Msg } from "gt-react";
+import {
+  msg,
+  T,
+  useGT,
+  useLocale,
+  useMessages,
+  Var,
+  plural,
+  part,
+  type Msg,
+  type M,
+} from "gt-react";
 
 import { useClientSettings, useEnvironmentSettings } from "../../hooks/useSettings";
 import { getCustomModelOptionsByInstance, selectsPlanAgent } from "../../modelSelection";
@@ -197,8 +208,8 @@ const SCOPE_SUMMARY_TEMPLATES: Record<string, (values: { environments: string })
       msg`No tasks on ${{ environments }}`,
   };
 
-function scheduleFromDraft(draft: DraftState) {
-  const schedule = scheduleFromDraftBase(draft);
+function scheduleFromDraft(draft: DraftState, m: M) {
+  const schedule = scheduleFromDraftBase(draft, m);
   if (schedule?.type !== "fixed_time" || !draft.catchUpMissedRuns) return schedule;
   return { ...schedule, catchUpMissedRuns: true };
 }

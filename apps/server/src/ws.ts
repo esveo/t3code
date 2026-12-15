@@ -1234,14 +1234,12 @@ const PROVIDER_STATUS_DEBOUNCE_MS = 200;
 // Middleware added later wraps middleware added earlier, so instrumentation wraps authorization.
 const ServerWsRpcGroup = WsRpcGroup.middleware(RpcInstrumentation.RpcInstrumentation);
 // Fork: upstream's handlers and esveo code's are two maps (see ForkWsRpcGroup).
-const UpstreamServerWsRpcGroup =
-  UpstreamWsRpcGroup.middleware(RpcScopeAuthorization).middleware(
-    RpcInstrumentation.RpcInstrumentation,
-  );
-const ForkServerWsRpcGroup =
-  ForkWsRpcGroup.middleware(RpcScopeAuthorization).middleware(
-    RpcInstrumentation.RpcInstrumentation,
-  );
+const UpstreamServerWsRpcGroup = UpstreamWsRpcGroup.middleware(RpcScopeAuthorization).middleware(
+  RpcInstrumentation.RpcInstrumentation,
+);
+const ForkServerWsRpcGroup = ForkWsRpcGroup.middleware(RpcScopeAuthorization).middleware(
+  RpcInstrumentation.RpcInstrumentation,
+);
 
 type ServerWsRpc = RpcGroup.Rpcs<typeof UpstreamServerWsRpcGroup>;
 const serverWsRpcs = Array.from(UpstreamServerWsRpcGroup.requests.values());

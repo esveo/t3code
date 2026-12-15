@@ -2,7 +2,7 @@ import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 import { CheckIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { useThreadShellsForProjectRefs } from "../../state/entities";
+import { useThreadShellsForProjectRefs } from "../../state/esveoThreadShells";
 import { EsveoSettingBadge } from "../esveoSettings/EsveoSettingBadge";
 import {
   Combobox,

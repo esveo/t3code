@@ -16935,7 +16935,9 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               attachmentsDir,
               fileSystem,
               pdfReservation,
-              skills: runningTurnSkills.get(turnInput.providerThread.id)?.skills,
+              ...(runningTurnSkills.get(turnInput.providerThread.id)?.skills
+                ? { skills: runningTurnSkills.get(turnInput.providerThread.id)!.skills }
+                : {}),
             }).pipe(
               Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
               Effect.provideService(Path.Path, path),

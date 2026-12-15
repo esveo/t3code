@@ -5,7 +5,7 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import { describeChildThread } from "@t3tools/shared/threadOrchestration";
 import { useMemo } from "react";
 
-import { useThreadShells } from "~/state/entities";
+import { useThreadShells } from "~/state/esveoThreadShells";
 import { useCoordinatorOf } from "../threadOrchestration/coordinatorLinks";
 import { descendantThreadsOf } from "../threadOrchestration/threadOverview.logic";
 import { ThreadLinkChip } from "../threadOrchestration/ThreadLinkChip";

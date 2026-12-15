@@ -1,4 +1,4 @@
-import type { ProviderApprovalDecision, RuntimeRequestId } from "@t3tools/contracts";
+import type { EnvironmentId, ProviderApprovalDecision, RuntimeRequestId } from "@t3tools/contracts";
 import { formatDuration } from "@t3tools/shared/orchestrationTiming";
 import {
   BookOpen,
@@ -60,6 +60,7 @@ export interface StageOpenAction {
 }
 
 export interface StageApprovalHandlers {
+  readonly environmentId: EnvironmentId;
   readonly respondingRequestIds: ReadonlyArray<RuntimeRequestId>;
   readonly onRespondToApproval: (
     requestId: RuntimeRequestId,
@@ -797,6 +798,7 @@ function StageAttentionBar({
       {lead.approval !== null && approvals !== null ? (
         <div className="flex flex-wrap items-center gap-1.5">
           <ComposerPendingApprovalActions
+            environmentId={approvals.environmentId}
             requestId={lead.approval.requestId}
             isResponding={approvals.respondingRequestIds.includes(lead.approval.requestId)}
             canRespond={lead.approval.responseCapability === "live"}

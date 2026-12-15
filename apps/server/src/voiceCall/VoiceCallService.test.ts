@@ -232,9 +232,8 @@ const processed = (
       { type: "turn.created", turnId: marker, speaker: "voice", text: "" },
       { type: "turn.done", turnId: marker, speaker: "voice", text: marker },
     ]);
-    const untilMarker: Effect.Effect<void> = Effect.flatMap(
-      nextOf(events, "transcript"),
-      (event) => (event.done && event.text === marker ? Effect.void : untilMarker),
+    const untilMarker: Effect.Effect<void> = Effect.flatMap(nextOf(events, "transcript"), (event) =>
+      event.done && event.text === marker ? Effect.void : untilMarker,
     );
     yield* untilMarker;
   });

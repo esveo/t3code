@@ -12,8 +12,8 @@ import {
   useProjects,
   useThreadProjection,
   useThreadShell,
-  useThreadShells,
 } from "../../state/entities";
+import { useThreadShells } from "../../state/esveoThreadShells";
 import { threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useOpenThreadInPane } from "../split/useOpenThreadInPane";
@@ -234,5 +234,5 @@ function useStageApprovals(threadRef: ScopedThreadRef) {
       setRespondingRequestIds((existing) => existing.filter((id) => id !== requestId));
     });
   };
-  return { respondingRequestIds, onRespondToApproval };
+  return { environmentId: threadRef.environmentId, respondingRequestIds, onRespondToApproval };
 }

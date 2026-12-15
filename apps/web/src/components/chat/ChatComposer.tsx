@@ -3225,6 +3225,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       showProviderUnavailable={showProviderUnavailable}
       providerSetupInstanceId={providerSetupInstanceId}
       onOpenProviderSetup={onOpenProviderSetup}
+      onAddProvider={canAddProvider ? openAddProvider : undefined}
       providerCatalogPending={providerCatalogPending}
       isSendBusy={isSendBusy}
       multipleModelsEnabled={routeKind === "draft" && supportsMultipleModels}

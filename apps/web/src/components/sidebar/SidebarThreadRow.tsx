@@ -180,8 +180,6 @@ import {
 import { resolveDoneWhileWaitingStatus } from "../sidebarDoneWhileWaiting/doneWhileWaiting.logic";
 import { useWaitingForYou, WaitingForYouStatusButton } from "../waitingForYou/WaitingForYou";
 import { withWaitingForYou } from "../waitingForYou/waitingForYou.logic";
-import { ThreadDetailsIssueRows } from "../chat/ThreadDetailsIssueRows";
-import { IssueGlyph, issueStatePresentation } from "../issue/issuePresentation";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
 
 // The fields thread rows show. Provider status pushes refresh `checkedAt`,

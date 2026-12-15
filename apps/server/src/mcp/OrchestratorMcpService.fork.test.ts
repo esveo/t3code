@@ -96,8 +96,6 @@ const layerOrchestratorService = OrchestratorMcpService.layer.pipe(
 );
 
 describe("OrchestratorMcpService", () => {
-
-
   it.effect("reports a child run the provider has not started yet as starting", () =>
     Effect.gen(function* () {
       const parentThreadId = ThreadId.make("thread:mcp-starting-parent");
@@ -187,8 +185,6 @@ describe("OrchestratorMcpService", () => {
     }),
   );
 
-
-
   it.effect("does not dispose delivery when a nonterminal task has no active child run", () =>
     Effect.gen(function* () {
       const parentThreadId = ThreadId.make("thread:mcp-cancel-parent");
@@ -268,7 +264,6 @@ describe("OrchestratorMcpService", () => {
       }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
     }),
   );
-
 
   it.effect("does not dispose delivery when the child stop fails", () =>
     Effect.gen(function* () {
@@ -372,7 +367,6 @@ describe("OrchestratorMcpService", () => {
     }),
   );
 
-
   it.effect(
     "reports the dispatch cause instead of the generic wrapper when disposing a finished task's completion delivery fails",
     () =>
@@ -464,7 +458,6 @@ describe("OrchestratorMcpService", () => {
         );
       }),
   );
-
 
   const cancelOverRaisedGrandchild = (child: {
     readonly deleted: boolean;
@@ -664,7 +657,6 @@ describe("OrchestratorMcpService", () => {
       }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
     });
 
-
   it.effect("reports a task under the child that its user raises while it is being stopped", () =>
     Effect.gen(function* () {
       const outcome = yield* cancelOverRaisedGrandchild({ deleted: false, raisedDuringStop: true });
@@ -797,8 +789,6 @@ describe("OrchestratorMcpService provider resolution", () => {
     turnItems: [],
   } as unknown as OrchestrationV2ThreadProjection;
 
-
-
   it.effect("leaves a result undelivered when the caller goes away after its wait times out", () =>
     Effect.gen(function* () {
       const subscribed = yield* Deferred.make<void>();
@@ -884,9 +874,6 @@ describe("OrchestratorMcpService provider resolution", () => {
       }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(dependencies))));
     }),
   );
-
-
-
 
   describe("listed models", () => {
     const opencodeInstanceId = ProviderInstanceId.make("opencode");
@@ -1003,10 +990,6 @@ describe("OrchestratorMcpService provider resolution", () => {
         omitted: provider.omittedModels ?? 0,
       }));
 
-
-
-
-
     it.effect("marks which listed models are the user's favorites", () =>
       Effect.gen(function* () {
         const favorites = (yield* capabilitiesWith()).providers.map((provider) =>
@@ -1019,7 +1002,6 @@ describe("OrchestratorMcpService provider resolution", () => {
       }),
     );
   });
-
 
   it.effect("delegates to a model only the parent project's folder config advertises", () =>
     Effect.gen(function* () {
@@ -1116,8 +1098,6 @@ describe("OrchestratorMcpService provider resolution", () => {
       }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(dependencies))));
     }),
   );
-
-
 
   it.effect("gives a worktree child in a project whose folder holds several repositories", () =>
     Effect.gen(function* () {
@@ -1219,7 +1199,6 @@ describe("OrchestratorMcpService provider resolution", () => {
       }).pipe(Effect.provide(layerService));
     }),
   );
-
 
   it.effect("rejects delegation to a provider without a registered adapter", () =>
     Effect.gen(function* () {
@@ -1465,8 +1444,6 @@ describe("OrchestratorMcpService provider resolution", () => {
       }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
     }),
   );
-
-
 
   it.effect(
     "prepares the worktree of a child delegated with workspace.worktree, refusing isolation too",
@@ -1721,9 +1698,6 @@ describe("OrchestratorMcpService provider resolution", () => {
       }),
   );
 
-
-
-
   describe("scheduled tasks at modes above the caller's", () => {
     const projectId = ProjectId.make("project:scheduled");
     const boundThreadId = ThreadId.make("thread:scheduled-bound");
@@ -1831,7 +1805,6 @@ describe("OrchestratorMcpService provider resolution", () => {
         ),
       );
 
-
     it.effect("lists only the named task within the requested project", () =>
       Effect.gen(function* () {
         const upserted = yield* Ref.make(0);
@@ -1852,10 +1825,6 @@ describe("OrchestratorMcpService provider resolution", () => {
         assert.deepEqual(yield* ids({ projectId, scheduledTaskId: elsewhere.id }), []);
       }),
     );
-
-
-
-
 
     it.effect("reports a saved task even when its bound thread cannot be read", () =>
       Effect.gen(function* () {
@@ -2010,8 +1979,6 @@ describe("OrchestratorMcpService provider resolution", () => {
       resolveCommit: () => Effect.succeed({ commitSha: "abc123" }),
     };
     const schedule = { type: "interval", everyMs: 3_600_000 } as const;
-
-
 
     it.effect.each([
       {
@@ -2174,7 +2141,6 @@ describe("OrchestratorMcpService provider resolution", () => {
         assert.deepEqual(yield* Ref.get(saved), [{ type: "root" }]);
       }),
     );
-
   });
   it.effect(
     "reports the child run's selection after a restart and the thread selection before launch",
@@ -2261,8 +2227,6 @@ describe("OrchestratorMcpService provider resolution", () => {
         }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(dependencies))));
       }),
   );
-
-
 
   it.effect("accepts the inherited options it reports back as a delegate target", () =>
     Effect.gen(function* () {
@@ -2468,7 +2432,6 @@ describe("OrchestratorMcpService provider resolution", () => {
         assert.include(error.message, "approval-required, full-access");
       }),
     );
-
   });
 });
 
@@ -2885,7 +2848,6 @@ describe("OrchestratorMcpService thread lookup", () => {
     }),
   );
 
-
   it.effect("waits on the caller's own thread without a separate shell lookup", () =>
     Effect.gen(function* () {
       const sent = yield* Ref.make(0);
@@ -3038,7 +3000,6 @@ describe("OrchestratorMcpService thread list", () => {
     ),
   );
 
-
   it.effect("refuses a projectId that names no project", () =>
     Effect.gen(function* () {
       const mcp = yield* OrchestratorMcpService.OrchestratorMcpService;
@@ -3052,7 +3013,6 @@ describe("OrchestratorMcpService thread list", () => {
       assert.include(listed.failure.message, "not found");
     }).pipe(Effect.provide(service)),
   );
-
 
   it.effect("skips building shells for settled threads when every status filter is live", () =>
     Effect.gen(function* () {
@@ -3069,7 +3029,6 @@ describe("OrchestratorMcpService thread list", () => {
       assert.notInclude(shellRequests.flat(), ThreadId.make("thread:c-settled"));
     }).pipe(Effect.provide(service)),
   );
-
 
   it.effect("points a caller outside any thread at allProjects when it omits projectId", () =>
     Effect.gen(function* () {
@@ -3166,5 +3125,4 @@ describe("OrchestratorMcpService thread stop", () => {
         };
       }),
   });
-
 });

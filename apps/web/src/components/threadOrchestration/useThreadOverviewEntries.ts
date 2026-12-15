@@ -5,7 +5,8 @@ import * as DateTime from "effect/DateTime";
 import { Atom } from "effect/reactivity";
 import { useMemo } from "react";
 
-import { useThreadShell, useThreadShells } from "~/state/entities";
+import { useThreadShell } from "~/state/entities";
+import { useThreadShells } from "~/state/esveoThreadShells";
 import { environmentThreadDetails } from "~/state/threads";
 import { useCoordinatorOf } from "./coordinatorLinks";
 import {

@@ -21,12 +21,12 @@ import { ProviderInstanceIcon } from "../../components/ProviderIcon";
 import { cn } from "../../lib/cn";
 import { esveoThreadRowShowsProjectAtom } from "./esveoThreadRowPreferences";
 import type { useThreadPr } from "../../state/use-thread-pr";
-import type { getThreadListV2RowAppearance } from "../threads/thread-list-v2-row-appearance";
+import type { getThreadListRowAppearance } from "../threads/thread-list-row-appearance";
 import type { ThreadRowProviderInstance } from "../threads/thread-provider-instance";
-import type { ThreadListV2Status } from "../threads/threadListV2";
+import type { ThreadListStatus } from "../threads/threadList";
 
 type RowAppearance = Pick<
-  ReturnType<typeof getThreadListV2RowAppearance>,
+  ReturnType<typeof getThreadListRowAppearance>,
   | "foregroundClassName"
   | "mutedForegroundClassName"
   | "mutedIconTintClassName"
@@ -35,7 +35,7 @@ type RowAppearance = Pick<
 type ThreadPr = NonNullable<ReturnType<typeof useThreadPr>>;
 
 // The same hues as the status labels: amber approval, indigo input, sky working.
-const DOT_COLOR: Partial<Record<ThreadListV2Status, string>> = {
+const DOT_COLOR: Partial<Record<ThreadListStatus, string>> = {
   approval: "#f59e0b",
   input: "#818cf8",
   working: "#38bdf8",
@@ -50,7 +50,7 @@ export function EsveoThreadRowContent(props: {
   /** Omitted where every row shares one project, as in a coordinator's tab. */
   readonly project?: EnvironmentProject | null;
   readonly projectTitle?: string;
-  readonly status: ThreadListV2Status;
+  readonly status: ThreadListStatus;
   readonly isUnread: boolean;
   /** Status label or the time, as the upstream row shows it. */
   readonly trailingLabel: string;

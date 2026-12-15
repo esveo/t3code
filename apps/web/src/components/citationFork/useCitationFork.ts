@@ -12,12 +12,11 @@ import {
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
 
 import { formatAssistantCitationForComposer } from "~/composer-logic";
 import { useComposerDraftStore } from "~/composerDraftStore";
-import { m } from "~/i18n/messages";
 import { isMacPlatform, newMessageId, newThreadId } from "~/lib/utils";
 import { readThreadShell, readThreadTurnItems, waitForThreadShell } from "~/state/entities";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
@@ -112,6 +111,7 @@ export function useCitationForkTarget(input: {
   readonly initial?: () => CitationTarget;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   const navigate = useNavigate();
   const [running, setRunning] = useState(0);
   const citation = input.citation;
@@ -225,7 +225,9 @@ export function useCitationForkTarget(input: {
       });
       if (forked._tag === "Failure") {
         if (!isAtomCommandInterrupted(forked)) {
-          fail(thrownErrorMessage(squashAtomCommandFailure(forked), m) ?? gt`The fork failed.`);
+          fail(
+            thrownErrorMessage(squashAtomCommandFailure(forked), messages) ?? gt`The fork failed.`,
+          );
         }
         return;
       }

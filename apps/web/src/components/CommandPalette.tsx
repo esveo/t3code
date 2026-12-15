@@ -116,14 +116,9 @@ import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { forkChangelogCommandItem } from "./forkChangelog/ForkChangelogDialog";
 import { forkNotesCommandItems } from "./forkNotes/ForkNotesCaptureDialog";
 import { esveoNotionCommandItems } from "./esveoNotion/esveoNotionCommandItems";
-import { useOpenPanelPullRequestUrl } from "../hooks/useOpenPanelPullRequestUrl";
 import { useActiveCopyReferenceTarget } from "../hooks/useActiveCopyReferenceTarget";
 import { configuredHostedAppUrl } from "../hostedPairing";
-import {
-  copyActiveReference,
-  copyThreadReference,
-  resolveActiveReferenceCopyTarget,
-} from "../lib/copyThreadReference";
+import { copyActiveReference, resolveActiveReferenceCopyTarget } from "../lib/copyThreadReference";
 import { moveDraftToProject } from "../lib/moveDraftToProject";
 import {
   queueWorkspaceFocusFromPalette,
@@ -618,7 +613,6 @@ function OpenCommandPaletteDialog(props: {
           project.id === activeCopyThreadOrDraft.projectId,
       )
     : undefined;
-  const openPanelPullRequestUrl = useOpenPanelPullRequestUrl(referencePanelRef);
   const serverConfigs = useServerConfigs();
   const workflowsReachable = useWorkflowEnvironmentIds().length > 0;
   const activeThreadServerConfig = serverConfigs.get(
@@ -1992,7 +1986,7 @@ function OpenCommandPaletteDialog(props: {
     },
   });
 
-  actionItems.push(forkChangelogCommandItem);
+  actionItems.push(forkChangelogCommandItem(messages));
   actionItems.push(...forkNotesCommandItems(activeThread));
   actionItems.push(...esveoNotionCommandItems(activeThread, query));
 

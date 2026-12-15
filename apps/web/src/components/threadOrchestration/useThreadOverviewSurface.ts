@@ -2,7 +2,8 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useCallback } from "react";
 
 import { useRightPanelStore } from "~/rightPanelStore";
-import { useThreadShell, useThreadShells } from "~/state/entities";
+import { useThreadShell } from "~/state/entities";
+import { useThreadShells } from "~/state/esveoThreadShells";
 import { useCoordinatorOf } from "./coordinatorLinks";
 import { waitingThreadCount } from "./threadOverview.logic";
 import { useThreadOverviewEntries } from "./useThreadOverviewEntries";

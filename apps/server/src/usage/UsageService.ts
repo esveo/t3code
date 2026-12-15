@@ -2458,10 +2458,20 @@ export const make = Effect.gen(function* () {
     const resolved = yield* resolveTranscriptDirs(settings, retentionCutoffMs, false).pipe(
       Effect.provideContext(readerContext),
     );
-    const [, scannedDirs] = yield* Effect.all(
+    const [, { scanned: scannedDirs }] = yield* Effect.all(
       [
         ensureRates(false),
-        collectDirs(resolved, windowStartMs, settings, retentionCutoffMs, false, false),
+        collectDirs(
+          resolved,
+          windowStartMs,
+          settings,
+          retentionCutoffMs,
+          false,
+          false,
+          false,
+          startedAtMs,
+          undefined,
+        ),
       ],
       { concurrency: 2 },
     );
