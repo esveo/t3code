@@ -9,7 +9,7 @@ import {
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 
-import type { ProviderAdapterV2SessionRuntime } from "@t3tools/provider-core/server/ProviderAdapter";
+import type { ProviderAdapterSessionRuntime } from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderSubagentControl from "./ProviderSubagentControl.ts";
 
 const PARENT = ThreadId.make("parent");
@@ -21,7 +21,7 @@ type Records = Pick<OrchestrationV2ThreadProjection, "thread" | "subagents" | "p
 
 function makeDeps(input: {
   readonly driver: string;
-  readonly runtime: Pick<ProviderAdapterV2SessionRuntime, "stopSubagent"> | null;
+  readonly runtime: Pick<ProviderAdapterSessionRuntime, "stopSubagent"> | null;
 }) {
   // Only the fields the controls read; the rest of each record is irrelevant here.
   const records = new Map<ThreadId, Records>([
@@ -56,7 +56,7 @@ function makeDeps(input: {
     getSession: (sessionId: ProviderSessionId) =>
       Effect.succeed(
         sessionId === SESSION && input.runtime !== null
-          ? Option.some(input.runtime as ProviderAdapterV2SessionRuntime)
+          ? Option.some(input.runtime as ProviderAdapterSessionRuntime)
           : Option.none(),
       ),
   } as unknown as ProviderSubagentControl.ProviderSubagentControlDeps;

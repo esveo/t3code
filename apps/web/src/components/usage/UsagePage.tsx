@@ -1116,7 +1116,6 @@ function UsageOverview({
           </div>
         )}
       </section>
-      {/* Fork: where agents spend their time. */}
       <AgentTimeSection environments={selectedEnvironments} window={shownWindow} />
     </div>
   );

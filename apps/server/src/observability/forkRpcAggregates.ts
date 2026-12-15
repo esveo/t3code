@@ -1,5 +1,6 @@
 import {
   AGENT_TIME_WS_METHODS,
+  CITATION_REPLIES_WS_METHODS,
   ESVEO_NOTION_WS_METHODS,
   THREAD_IMAGES_WS_METHODS,
   FORK_INSTRUCTIONS_WS_METHODS,
@@ -40,4 +41,5 @@ export const FORK_RPC_AGGREGATES = {
   [ESVEO_NOTION_WS_METHODS.page]: "server",
   [ESVEO_NOTION_WS_METHODS.pageRefs]: "server",
   [ESVEO_NOTION_WS_METHODS.fileUrl]: "server",
+  [CITATION_REPLIES_WS_METHODS.suggest]: "orchestration",
 } as const;

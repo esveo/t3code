@@ -26,7 +26,7 @@ import { threadListEnvironmentsAtom } from "../../state/presentation";
 import { useThreadPr } from "../../state/use-thread-pr";
 import { EsveoThreadRowContent } from "../esveoThreadRow/EsveoThreadRowContent";
 import { useThreadRowProviderInstanceResolver } from "../threads/thread-provider-instance";
-import { resolveThreadListV2Status, threadHasUnseenCompletion } from "../threads/threadListV2";
+import { resolveThreadListStatus, threadHasUnseenCompletion } from "../threads/threadList";
 import { useCoordinatedThreads, useCoordinatorDecisions } from "./coordinatorState";
 import { CoordinatorInbox } from "./CoordinatorInbox";
 
@@ -193,7 +193,7 @@ function CoordinatedThreadRow(props: { readonly thread: EnvironmentThreadShell }
         (thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId),
     )?.iconUrl;
   const pr = useThreadPr(thread);
-  const status = resolveThreadListV2Status(thread);
+  const status = resolveThreadListStatus(thread);
   const isUnread = status === "ready" && threadHasUnseenCompletion(thread);
   return (
     <Pressable

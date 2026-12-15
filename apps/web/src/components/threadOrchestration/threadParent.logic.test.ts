@@ -1,3 +1,4 @@
+import { mSource } from "gt-react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { EnvironmentId, ThreadId, type ContextMenuItem } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
@@ -69,7 +70,7 @@ describe("withThreadParentMenuItems", () => {
     { id: "copy", label: "Copy" },
   ];
   const ids = (state: Parameters<typeof withThreadParentMenuItems>[1]) =>
-    withThreadParentMenuItems(items, state).map((item) => item.id);
+    withThreadParentMenuItems(items, state, mSource).map((item) => item.id);
 
   it("adds assign before Copy, except for a coordinator", () => {
     expect(ids({ hasParent: false, hasChildren: false })).toEqual([

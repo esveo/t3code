@@ -5,12 +5,13 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { ContextMenuItem, ContextMenuSource, LocalApi, ThreadId } from "@t3tools/contracts";
 import { MessageSquareIcon, NetworkIcon } from "lucide-react";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, useMessages, Var } from "gt-react";
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 
 import { useStableCallback } from "~/hooks/useStableCallback";
-import { useProjects, useThreadShells } from "~/state/entities";
+import { useProjects } from "~/state/entities";
+import { useThreadShells } from "~/state/esveoThreadShells";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { Command, CommandInput, CommandItem, CommandList } from "../ui/command";
 import { Dialog, DialogPopup, DialogTitle } from "../ui/dialog";
@@ -131,6 +132,7 @@ function ThreadParentDialog({ thread }: { thread: EnvironmentThreadShell }) {
  */
 export function useThreadParentActions() {
   const gt = useGT();
+  const messages = useMessages();
   const threads = useThreadShells();
   const coordinatorOf = useCoordinatorOf(threads);
   const setCoordinator = useAtomCommand(coordinatorLinksEnvironment.set, {
@@ -146,10 +148,14 @@ export function useThreadParentActions() {
         source?: ContextMenuSource,
       ) =>
         api.contextMenu.show<Id | ThreadParentMenuId>(
-          withThreadParentMenuItems(items, {
-            hasParent: coordinatorOf(thread) !== null,
-            hasChildren: hasChildThreads(threads, thread, coordinatorOf),
-          }),
+          withThreadParentMenuItems(
+            items,
+            {
+              hasParent: coordinatorOf(thread) !== null,
+              hasChildren: hasChildThreads(threads, thread, coordinatorOf),
+            },
+            messages,
+          ),
           position,
           source,
         ),

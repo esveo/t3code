@@ -5,7 +5,7 @@ import { msg, T, useGT } from "gt-react";
 import { NewspaperIcon } from "lucide-react";
 import { useEffect } from "react";
 
-import { m } from "~/i18n/messages";
+import type { MessageResolver } from "~/i18n/messages";
 
 import { type CommandPaletteActionItem, ITEM_ICON_CLASS } from "../CommandPalette.logic";
 import { Badge } from "../ui/badge";
@@ -22,16 +22,14 @@ import {
 import type { ForkChangelogEntry, ForkChangelogSection } from "./forkChangelog.logic";
 import { FORK_CHANGELOG_ENTRIES, useForkChangelogStore } from "./forkChangelogStore";
 
-export const forkChangelogCommandItem: CommandPaletteActionItem = {
+export const forkChangelogCommandItem = (resolve: MessageResolver): CommandPaletteActionItem => ({
   kind: "action",
   value: "action:fork-whats-new",
   searchTerms: ["what's new", "whats new", "changelog", "features", "release notes", "neu"],
-  get title() {
-    return m(msg("What's new"));
-  },
+  title: resolve(msg("What's new")),
   icon: <NewspaperIcon className={ITEM_ICON_CLASS} />,
   run: async () => useForkChangelogStore.getState().showAll(),
-};
+});
 
 export function ForkChangelogDialog() {
   const open = useForkChangelogStore((state) => state.open);

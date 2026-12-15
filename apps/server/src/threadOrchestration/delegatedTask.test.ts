@@ -1,5 +1,7 @@
+/* oxlint-disable t3code/no-mock-soup-in-tests -- fork regression coverage uses the live orchestration layers with narrow boundary substitutes */
 import { SourceControlProviderRegistry } from "../sourceControl/SourceControlProviderRegistry.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
+import * as NodeHttpClient from "@effect/platform-node/NodeHttpClient";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import { parseThreadUpdates } from "@t3tools/shared/threadOrchestration";
@@ -34,7 +36,7 @@ import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as ModelManifest from "../provider/ModelManifest.ts";
 import { WorkspacePaths } from "../workspace/WorkspacePaths.ts";
-import { CodexProviderCapabilitiesV2 } from "../orchestration-v2/Adapters/CodexAdapterV2.ts";
+import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapter.ts";
 import { EventSinkV2 } from "../orchestration-v2/EventSink.ts";
 import { OrchestratorV2 } from "../orchestration-v2/Orchestrator.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
@@ -44,11 +46,12 @@ import {
   layerEventSink as OrchestrationV2EventSinkLayerLive,
   layerProjectService as ProjectServiceLayerLive,
 } from "../orchestration-v2/runtimeLayer.ts";
-import { layer as worktreeRepairDependenciesTestLayer } from "../orchestration-v2/ProviderTurnStartService.testkit.ts";
+import { layer as worktreeRepairDependenciesTestLayer } from "../../testkit/ProviderTurnStartFixtures.ts";
 
 const PlatformTestLayer = Layer.mergeAll(
   NodeServices.layer,
   NodeCrypto.layer,
+  NodeHttpClient.layerUndici,
   Layer.mock(SourceControlProviderRegistry)({ resolveLink: () => Effect.die("unused title link") }),
 );
 
@@ -75,10 +78,10 @@ const driver = ProviderDriverKind.make("codex");
 const orchestrationAdapter = {
   instanceId: modelSelection.instanceId,
   driver,
-  getCapabilities: () => Effect.succeed(CodexProviderCapabilitiesV2),
+  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),
   openSession: () => Effect.die("sessions are not used by delegated completion tests"),
-} as ProviderAdapter.ProviderAdapterV2["Service"];
+} as ProviderAdapter.ProviderAdapter["Service"];
 const providerInstance = {
   instanceId: modelSelection.instanceId,
   driverKind: driver,

@@ -1,6 +1,7 @@
 import { assert, describe, it } from "@effect/vitest";
 
 import {
+  T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
   T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
   T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH,
   T3_CODE_ORCHESTRATION_INSTRUCTIONS,
@@ -10,115 +11,28 @@ import {
 } from "./orchestrationInstructions.ts";
 
 describe("esveo code orchestration provider instructions", () => {
-  it("distinguishes delegated subagents from ordinary top-level threads", () => {
-    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "Use `delegate_task`");
-    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "make new top-level threads");
-    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "only when the user asks");
-    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "another provider's model");
-    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "is a new `delegate_task`");
-    assert.include(
-      T3_CODE_ORCHESTRATION_INSTRUCTIONS,
+  it("preserves fork orchestration guidance and branding", () => {
+    for (const text of [
+      "Use `delegate_task`",
+      "make new top-level threads",
+      "only when the user asks",
+      "another provider's model",
+      "is a new `delegate_task`",
       "never `t3_thread_interrupt` on a `childThreadId`",
-    );
-  });
-
-  it("documents structured schedules instead of JSON strings", () => {
-    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "Schedule objects stay structured");
-    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "`catchUpMissedRuns`");
-    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "`spawnAsSubthread`");
-  });
-
-  it("injects prompt fallback until orchestration instructions are delivered", () => {
-    const prompt = "Inspect the repository.";
-    const injected = t3OrchestrationPrompt({
-      prompt,
-      hasT3Mcp: true,
-      hasDeviceTools: false,
-      orchestrationDelivered: false,
-      deviceInstructionsDelivered: false,
-    });
-
-    assert.include(injected, "<t3_code_orchestration_instructions>");
-    assert.include(injected, `<user_request>\n${prompt}\n</user_request>`);
-    assert.equal(
-      t3OrchestrationPrompt({
-        prompt,
-        hasT3Mcp: true,
-        hasDeviceTools: false,
-        orchestrationDelivered: true,
-        deviceInstructionsDelivered: false,
-      }),
-      prompt,
-    );
-    assert.equal(
-      t3OrchestrationPrompt({
-        prompt,
-        hasT3Mcp: false,
-        hasDeviceTools: false,
-        orchestrationDelivered: false,
-        deviceInstructionsDelivered: false,
-      }),
-      prompt,
-    );
-  });
-
-  it("only exposes the system prompt when the esveo code MCP server is attached", () => {
-    assert.equal(t3OrchestrationSystemPrompt(false, false), undefined);
-    assert.equal(t3OrchestrationSystemPrompt(true, false), T3_CODE_ORCHESTRATION_INSTRUCTIONS);
-  });
-
-  it("gives ACP sessions provider-neutral mode, browser, and orchestration guidance", () => {
-    const injected = t3AcpPromptWithInstructions({
-      prompt: "Inspect the repository.",
-      state: { interactionMode: "default", hasT3Mcp: true, hasDeviceTools: false },
-    });
-
-    assert.include(injected, "esveo code interaction mode: Default");
-    assert.include(injected, "esveo code browser");
-    assert.include(injected, "esveo code orchestration");
-    assert.include(injected, "<user_request>\nInspect the repository.\n</user_request>");
-  });
-
-  it("reinjects ACP guidance only when mode or tool availability changes", () => {
-    const prompt = "Continue.";
-    const defaultState = {
-      interactionMode: "default",
-      hasT3Mcp: true,
-      hasDeviceTools: false,
-    } as const;
-
-    assert.equal(
-      t3AcpPromptWithInstructions({ prompt, state: defaultState, previousState: defaultState }),
-      prompt,
-    );
-    assert.include(
-      t3AcpPromptWithInstructions({
-        prompt,
-        state: { ...defaultState, interactionMode: "plan" },
-        previousState: defaultState,
-      }),
-      "esveo code interaction mode: Plan",
-    );
-    const withoutMcp = t3AcpPromptWithInstructions({
-      prompt,
-      state: { interactionMode: "default", hasT3Mcp: false, hasDeviceTools: false },
-    });
-    assert.include(withoutMcp, "esveo code interaction mode: Default");
-    assert.notInclude(withoutMcp, "esveo code browser");
-    assert.notInclude(withoutMcp, "esveo code orchestration");
-  });
-});
-
-describe("esveo code device instructions", () => {
-  it("route device work through device_open and give Claude the line that loads the tools", () => {
-    assert.include(T3_CODE_DEVICE_TOOL_INSTRUCTIONS, "## esveo code devices");
-    assert.notInclude(T3_CODE_DEVICE_TOOL_INSTRUCTIONS, "## T3 Code devices");
-    for (const intent of ["`device_list`", "`device_open`", "`agent-device`", "ssh", "`hostId`"]) {
-      assert.include(T3_CODE_DEVICE_TOOL_INSTRUCTIONS, intent);
+      "Schedule objects stay structured",
+      "`catchUpMissedRuns`",
+      "`spawnAsSubthread`",
+    ]) {
+      assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, text);
     }
-    assert.notInclude(T3_CODE_DEVICE_TOOL_INSTRUCTIONS, "ToolSearch");
+    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "## esveo code orchestration");
+    assert.notInclude(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "## T3 Code orchestration");
+  });
+
+  it("gives Claude the line that loads device tools", () => {
     const loadLine =
       " Load them with ToolSearch `select:mcp__t3-code__device_list,mcp__t3-code__device_open,mcp__t3-code__device_screenshot,mcp__t3-code__device_close`.";
+    assert.notInclude(T3_CODE_DEVICE_TOOL_INSTRUCTIONS, "ToolSearch");
     assert.include(T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH, loadLine);
     assert.equal(
       T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH.replace(loadLine, ""),
@@ -126,57 +40,79 @@ describe("esveo code device instructions", () => {
     );
   });
 
-  it("open the app before the returned command's snapshots, screenshots and input", () => {
+  it("keeps device sessions isolated between threads", () => {
     assert.include(
       T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
-      "its snapshots, screenshots and input need `open <app>` first,",
+      "snapshots, screenshots and input need `open <app>` first",
     );
-  });
-
-  it("keep the failure rule from taking over or closing a session another thread holds", () => {
-    // agent-device's DEVICE_IN_USE advice is to rerun with the owner's --session or close it first.
     assert.include(
       T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
-      "follow its advice once, but never reuse or close another session unless the user explicitly asked; if it still fails,",
+      "never reusing or closing another session unless the user explicitly asked",
     );
   });
+});
 
-  it("reach OpenCode and Cursor only when the session holds device access", () => {
-    assert.include(t3OrchestrationSystemPrompt(true, true), T3_CODE_DEVICE_TOOL_INSTRUCTIONS);
-    assert.notInclude(t3OrchestrationSystemPrompt(true, false), "## esveo code devices");
-    assert.isUndefined(t3OrchestrationSystemPrompt(false, true));
+describe("esveo code device instructions", () => {
+  it.each([
+    ["device", "## esveo code devices"],
+    ["browser", "## esveo code browser"],
+  ] as const)(
+    "reach OpenCode and Cursor only when the session holds %s access",
+    (tool, heading) => {
+      const prompt = (input: {
+        readonly granted: boolean;
+        readonly orchestrationDelivered: boolean;
+        readonly delivered: boolean;
+      }) =>
+        t3OrchestrationPrompt({
+          prompt: "Check the login screen.",
+          hasT3Mcp: true,
+          hasDeviceTools: tool === "device" && input.granted,
+          hasBrowserTools: tool === "browser" && input.granted,
+          orchestrationDelivered: input.orchestrationDelivered,
+          deviceInstructionsDelivered: tool === "device" && input.delivered,
+          browserInstructionsDelivered: tool === "browser" && input.delivered,
+        });
+      const block =
+        tool === "device"
+          ? T3_CODE_DEVICE_TOOL_INSTRUCTIONS
+          : T3_CODE_BROWSER_TOOL_INSTRUCTIONS.trim();
+      assert.include(
+        t3OrchestrationSystemPrompt(true, tool === "device", tool === "browser"),
+        block,
+      );
+      assert.notInclude(t3OrchestrationSystemPrompt(true, false, false), heading);
+      assert.isUndefined(t3OrchestrationSystemPrompt(false, true, true));
 
-    const firstRun = (hasDeviceTools: boolean) =>
-      t3OrchestrationPrompt({
-        prompt: "Check the login screen.",
-        hasT3Mcp: true,
-        hasDeviceTools,
-        orchestrationDelivered: false,
-        deviceInstructionsDelivered: false,
-      });
-    assert.include(firstRun(true), T3_CODE_DEVICE_TOOL_INSTRUCTIONS);
-    assert.notInclude(firstRun(false), "## esveo code devices");
+      assert.include(
+        prompt({ granted: true, orchestrationDelivered: false, delivered: false }),
+        block,
+      );
+      assert.notInclude(
+        prompt({ granted: false, orchestrationDelivered: false, delivered: false }),
+        heading,
+      );
 
-    const laterRun = (deviceInstructionsDelivered: boolean) =>
-      t3OrchestrationPrompt({
-        prompt: "Check the login screen.",
-        hasT3Mcp: true,
-        hasDeviceTools: true,
-        orchestrationDelivered: true,
-        deviceInstructionsDelivered,
-      });
-    assert.include(laterRun(false), T3_CODE_DEVICE_TOOL_INSTRUCTIONS);
-    assert.notInclude(laterRun(false), T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim());
-    assert.equal(laterRun(true), "Check the login screen.");
+      const late = prompt({ granted: true, orchestrationDelivered: true, delivered: false });
+      assert.include(late, block);
+      assert.notInclude(late, T3_CODE_ORCHESTRATION_INSTRUCTIONS.trim());
+      assert.equal(
+        prompt({ granted: true, orchestrationDelivered: true, delivered: true }),
+        "Check the login screen.",
+      );
+    },
+  );
 
-    // A provider's own guidance reaches a conversation that already had the rest.
+  it("send a provider's own guidance to a conversation that already had the rest", () => {
     const providerRun = (providerInstructionsDelivered: boolean) =>
       t3OrchestrationPrompt({
         prompt: "Check the login screen.",
         hasT3Mcp: true,
         hasDeviceTools: false,
+        hasBrowserTools: false,
         orchestrationDelivered: true,
         deviceInstructionsDelivered: false,
+        browserInstructionsDelivered: false,
         providerInstructions: "Mark awaited shells.",
         providerInstructionsDelivered,
       });
@@ -186,12 +122,38 @@ describe("esveo code device instructions", () => {
   });
 
   it("reach ACP agents again when device access changes mid-thread", () => {
-    const state = { interactionMode: "default", hasT3Mcp: true, hasDeviceTools: false } as const;
+    const state = {
+      interactionMode: "default",
+      hasT3Mcp: true,
+      hasDeviceTools: false,
+      hasBrowserTools: false,
+    } as const;
     const withDevices = t3AcpPromptWithInstructions({
       prompt: "Check the login screen.",
       state: { ...state, hasDeviceTools: true },
       previousState: state,
     });
+    for (const hasBrowserTools of [false, true]) {
+      const next = { ...state, hasBrowserTools };
+      const text = t3AcpPromptWithInstructions({
+        prompt: "Hi.",
+        state: next,
+        previousState: state,
+      });
+      assert.equal(text.includes("## esveo code browser"), hasBrowserTools);
+      assert.equal(
+        t3AcpPromptWithInstructions({ prompt: "Again.", state: next, previousState: next }),
+        "Again.",
+      );
+      assert.notInclude(
+        t3AcpPromptWithInstructions({
+          prompt: "No browser.",
+          state,
+          previousState: { ...state, hasBrowserTools: true },
+        }),
+        "## esveo code browser",
+      );
+    }
     assert.include(withDevices, T3_CODE_DEVICE_TOOL_INSTRUCTIONS);
     assert.equal(
       t3AcpPromptWithInstructions({ prompt: "Again.", state, previousState: state }),

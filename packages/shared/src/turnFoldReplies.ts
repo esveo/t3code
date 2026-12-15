@@ -31,8 +31,9 @@ type AssistantReply = Extract<TurnFoldReplyEntry, { readonly kind: "assistant" }
 const RICH_STRUCTURE_RE = /(?:^#{1,6}\s+\S|^```|^\|.+\|\s*$)/m;
 const LIST_ITEM_RE = /^\s*(?:[-*+]|\d+\.)\s+\S/gm;
 
-const QUESTION_TOOL_RE = /(?:^|[._:/-])(?:askuserquestion|ask_question)$/i;
-const INTERACTIVE_PAUSE_TOOL_RE = /(?:^|[._:/-])(?:askuserquestion|ask_question|request_secret)$/i;
+const QUESTION_TOOL_RE = /(?:^|[\s._:/-])(?:askuserquestion|ask_question)$/i;
+const INTERACTIVE_PAUSE_TOOL_RE =
+  /(?:^|[\s._:/-])(?:askuserquestion|ask_question|request_secret)$/i;
 // Tools an agent calls to wait or tidy up after it has already answered.
 // Fork: suggest_next_steps too, so an answer written before the buttons call stays visible.
 const HOUSEKEEPING_TOOL_RE =

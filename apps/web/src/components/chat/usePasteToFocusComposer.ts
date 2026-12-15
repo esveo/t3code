@@ -5,6 +5,7 @@ import { isMacPlatform } from "../../lib/utils";
 import { isCommandPaletteOpen } from "../../commandPaletteBus";
 import { getTerminalFocusOwner } from "../../lib/terminalFocus";
 import { isInSideChatPane } from "../../lib/sideChatPane";
+import { useOwnerWindow } from "../../lib/ownerWindow";
 import type { ThreadId } from "@t3tools/contracts";
 import type { ComposerHandleRef } from "../../composerHandleContext";
 import { useIsActiveChatPane } from "../split/chatPane";
@@ -19,7 +20,8 @@ export function usePasteToFocusComposer(
   const pasteAsTextShortcutUntilRef = useRef(0);
   // Fork: split panes each mount this; only the active pane takes the paste.
   const isActivePane = useIsActiveChatPane();
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- attaches window keydown and paste capture listeners that route stray pastes into the active pane's composer
+  const view = useOwnerWindow();
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- attaches owner-window listeners that route stray pastes into the active pane's composer
   useEffect(() => {
     if (!activeThreadId || !isActivePane) return;
     const keyHandler = (event: KeyboardEvent) => {
@@ -31,8 +33,8 @@ export function usePasteToFocusComposer(
       }
     };
     const handler = (event: ClipboardEvent) => {
-      if (isCommandPaletteOpen() || isInSideChatPane(event.target)) return;
-      if (getTerminalFocusOwner() !== null) return;
+      if (isCommandPaletteOpen(view) || isInSideChatPane(event.target)) return;
+      if (getTerminalFocusOwner(view.document) !== null) return;
       if (composerRef.current?.isModelPickerOpen()) return;
       const text = pasteTextToFocusComposer(event);
       const clipboardData = event.clipboardData;
@@ -44,11 +46,11 @@ export function usePasteToFocusComposer(
         event.stopPropagation();
       }
     };
-    window.addEventListener("keydown", keyHandler, true);
-    window.addEventListener("paste", handler, true);
+    view.addEventListener("keydown", keyHandler, true);
+    view.addEventListener("paste", handler, true);
     return () => {
-      window.removeEventListener("keydown", keyHandler, true);
-      window.removeEventListener("paste", handler, true);
+      view.removeEventListener("keydown", keyHandler, true);
+      view.removeEventListener("paste", handler, true);
     };
-  }, [activeThreadId, composerRef, isActivePane]);
+  }, [activeThreadId, composerRef, isActivePane, view]);
 }

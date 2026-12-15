@@ -6,7 +6,8 @@ import type { EnvironmentId } from "@t3tools/contracts";
 
 import { withLegacyPairingError } from "../components/esveoPairing/legacyPairing";
 import { connectionAtomRuntime } from "../connection/runtime";
-import { m, type MessageResolver } from "../i18n/messages";
+import { useMessages } from "gt-react";
+import type { MessageResolver } from "../i18n/messages";
 import { useEnvironmentPresentation } from "./presentation";
 import { useEnvironmentQuery } from "./query";
 import { environmentSession } from "./session";
@@ -15,8 +16,10 @@ export const filesystemEnvironment = createFilesystemEnvironmentAtoms(connection
 
 export function useFilesystemReadAccess(
   environmentId: EnvironmentId | null,
-  resolve: MessageResolver = m,
+  providedResolve?: MessageResolver,
 ) {
+  const currentMessages = useMessages();
+  const resolve = providedResolve ?? currentMessages;
   const session = useEnvironmentQuery(
     environmentId === null ? null : environmentSession.sessionStateAtom(environmentId),
     resolve,

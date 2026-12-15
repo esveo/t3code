@@ -7,7 +7,7 @@ import {
 import { isDelegatedTaskOf } from "@t3tools/shared/threadOrchestration";
 import { msg } from "gt-react";
 
-import { m } from "~/i18n/messages";
+import type { MessageResolver } from "~/i18n/messages";
 
 /**
  * Fork: putting an existing thread under a coordinator. The server enforces
@@ -84,6 +84,7 @@ export function withThreadParentMenuItems<Id extends string>(
     readonly hasParent: boolean;
     readonly hasChildren: boolean;
   },
+  m: MessageResolver,
 ): ReadonlyArray<ContextMenuItem<Id | ThreadParentMenuId>> {
   const added: ContextMenuItem<ThreadParentMenuId>[] = [];
   if (!state.hasChildren) {
