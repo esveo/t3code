@@ -7920,13 +7920,7 @@
   "82aeb2358dc16045": ["Waiting on ", ["groups"]],
   "1bd9dfcadea4c554": ["Running ", ["groups"]],
   "5caab9cd43475707": ["Waiting on you · ", ["kind"]],
-  "ece450a743ee54dc": [
-    "Waiting on you · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "ece450a743ee54dc": ["Waiting on you · ", { "i": 1, "v": "v" }],
   "3e1325a7c4923f84": "Needs you",
   "94d9357656f20c22": ["Waiting on you · ", ["tasks"]],
   "d0a56145cb89b208": "Waiting on a subagent",
@@ -13411,14 +13405,7 @@
   "9f93cd2411723c4a": "Long-press a thread. Choose More → Add to group, or More → Group if already grouped. Forks and agent-started threads join automatically. Subagents stay separate.",
   "3842b7c563d94e76": "Long-press a thread. Under More (then Organize if shown), choose Add to group or Move to group. Forks and agent-started threads join automatically. Subagents stay separate.",
   "47cd1f3aafc890ef": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["shown"], " thread"],
-        "other": [["shown"], " threads"]
-      }
-    ]
+    ["count", "plural", { "one": [["shown"], " thread"], "other": [["shown"], " threads"] }]
   ],
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Shows the group's threads.",
@@ -14074,161 +14061,6 @@
         "inProgress": "Searching T3 tools",
         "other": "Searching T3 tools",
         "stopped": "Stopped searching T3 tools"
-      }
-    ]
-  ],
-  "fe7ed9a799b19956": ["Scan the code from ", ["command"], " or desktop Connections settings"],
-  "aa07e5e83f9b1045": "Or enter it",
-  "215302adde97fdc9": "Reach your machines from anywhere, no network setup.",
-  "1c1929d5704758d3": "Linked environments",
-  "c7bf5f50c9f01bd4": "Let agents on a machine work on your other machines, and theirs on it. Turn it on for each machine. While off, nothing new starts over a link; running tasks finish.",
-  "4c038f36c3acf7ca": ["Method on ", ["environment"]],
-  "8826d571202a4a94": "Preferred order",
-  "13ab80ef96f9c2ad": [["statusLabel"], " · Runs on its own"],
-  "c7fbdfe4a3bb4ac9": "User input needed",
-  "dbee4a379a014b98": "Fill in the pending answers",
-  "db457aeeb32629cc": "No agents in this turn.",
-  "7b93ae1a94cbf801": "Raw token cost",
-  "5adf08393a398d50": "* if billed at full API rate",
-  "f76787a89714a83e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Across ", ["sessions"], " session"],
-        "other": ["Across ", ["sessions"], " sessions"]
-      }
-    ]
-  ],
-  "fc558c93bfb05661": [["share"], " of cost · ", ["tokens"], " tokens"],
-  "537e46319d96bb6d": [["share"], " of tokens · ", ["cost"]],
-  "fa9f7f538b97854d": [["share"], " of tokens · no known rates"],
-  "c6cd87704b0dea55": ["no known rates · ", ["tokens"], " tokens"],
-  "357e12a1c75e47a0": ["Recording ", ["time"]],
-  "d45dc451f6f567a2": "Arrange",
-  "83d4b58f3b272668": "Voice recordings are limited to five minutes.",
-  "b39cfcc77695cca9": "Or enter it",
-  "c690eb4cecfe1ee0": "Show threads from every environment",
-  "95777969dc4e701b": "Show threads from every project",
-  "4a498d0b15b91d52": "User input needed",
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " question"
-          ]
-        },
-        "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " questions"
-        ]
-      },
-      "t": "p"
-    }
-  },
-  "a5ab121035166e53": "Fill in the pending answers",
-  "438a7cae358e3219": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · Runs on its own"
-  ],
-  "4c0433f2ec281a32": "No agents in this turn.",
-  "ec8d146a2c411dc1": ["Show model: ", ["provider"], ", ", ["model"]],
-  "b574088365d63a31": ["Hide model: ", ["provider"], ", ", ["model"]],
-  "eb063890f20c2cbb": "Catalog",
-  "a146ee1d9ef69ff7": "Manage hidden models",
-  "fd0e3dabf28f6c06": "Thread settings",
-  "172840d0f1bef435": "Close thread settings",
-  "686ff5c5493e3e5b": "Model filters",
-  "056a7d2d40da10d3": "Favorites only",
-  "c1899370994a56c8": "Provider",
-  "3810eda57e4cf9bb": "Show legacy models",
-  "44e006e05711cd76": "Option",
-  "e42976095384db57": [["label"], ", ", ["summary"]],
-  "15e5138588b1ae1d": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "left"
-  ],
-  "a9f93d88f46da966": [
-    ["share"],
-    " of cost · ",
-    ["tokens"],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "token",
-        "other": "tokens"
-      }
-    ]
-  ],
-  "cf2ff8847f78cd79": [
-    "no known rates · ",
-    ["tokens"],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "token",
-        "other": "tokens"
-      }
-    ]
-  ],
-  "f03e8cc5b9869a42": "Finish dictation",
-  "28e0e9951a3121ab": [["status"], ", dictating into ", ["destination"]],
-  "26fd3bee79115f93": "Shows dictation controls",
-  "c43ff42b3f7fabea": "Hides dictation controls",
-  "81c2282590e549f5": "{count, plural, one {Read terminals {count} time} other {Read terminals {count} times}}",
-  "79cd7c5c29ffa938": "{count, plural, one {Tried to read terminals {count} time} other {Tried to read terminals {count} times}}",
-  "8968a9d89b03e05d": "Thread list",
-  "f4b252e7c5e4136b": "Show project",
-  "ab84a229063fef12": "Project icon and name in front of each thread's details",
-  "c9f144dc405739fb": "Catch up missed runs",
-  "1ba77c3d38f23020": "Catch up missed runs",
-  "ae224eb13ba24a59": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Suggested next steps ", ["count"], " time"],
-        "other": ["Suggested next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "e7c57d9d3fefebb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to suggest next steps ", ["count"], " time"],
-        "other": ["Tried to suggest next steps ", ["count"], " times"]
       }
     ]
   ]

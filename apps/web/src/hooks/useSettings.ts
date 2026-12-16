@@ -430,13 +430,6 @@ export function useEnvironmentIdentificationMode(): EnvironmentIdentificationMod
   });
 }
 
-/** Legacy sidebar opt-ins still count, so those users land in the boring sidebar. */
-export function useBoringSidebarEnabled(): boolean {
-  return useClientSettings(
-    (settings) => settings.boringSidebarEnabled || settings.legacySidebarEnabled,
-  );
-}
-
 /** Fork: this layout-only setting may repaint once before settings hydrate. */
 export function useTwoLineThreadCards(): boolean {
   return useClientSettings((settings) => settings.twoLineThreadCards);

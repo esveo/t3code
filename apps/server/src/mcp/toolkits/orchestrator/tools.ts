@@ -244,7 +244,7 @@ const CreateThreadsTool = Tool.make("create_threads", {
 
 const ThreadListTool = Tool.make("t3_thread_list", {
   description:
-    "List threads newest first, in one project or with `allProjects`; fork `scope='all'` is equivalent. A thread caller needs Cross-project threads enabled for another project or all projects. Page with `cursor`.",
+    "List threads newest first, in one project or with `allProjects`. A thread caller needs Cross-project threads enabled for another project or all projects. Page with `cursor`.",
   parameters: OrchestratorMcpThreadListInput,
   success: OrchestratorMcpThreadListResult,
   failure: OrchestratorMcpFailure,

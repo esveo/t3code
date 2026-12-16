@@ -218,18 +218,6 @@ export function parseThreadLinkHref(href: string): string | null {
 export const FROM_COORDINATOR_TAG = "t3_from_coordinator";
 export const THREAD_UPDATE_TAG = "t3_thread_update";
 
-export function wrapFromCoordinator(input: {
-  readonly coordinatorThreadId: string;
-  readonly coordinatorTitle: string;
-  readonly text: string;
-}): string {
-  return [
-    `<${FROM_COORDINATOR_TAG} thread_id="${input.coordinatorThreadId}" title="${escapeAttribute(input.coordinatorTitle)}">`,
-    input.text.trim(),
-    `</${FROM_COORDINATOR_TAG}>`,
-  ].join("\n");
-}
-
 export function wrapThreadUpdate(input: {
   readonly threadId: string;
   readonly title: string;

@@ -2,6 +2,7 @@ import { resolveLocaleSelection } from "@t3tools/client-runtime/locales";
 import { initializeGT, m as gtM, setLocale, type M } from "gt-i18n";
 import { useSyncExternalStore } from "react";
 
+import { withForkTranslations } from "./forkTranslations";
 import gtConfig from "../../../mobile/gt.config.json" with { type: "json" };
 
 export type MessageResolver = M;
@@ -36,7 +37,7 @@ export function ensureGTInitialized(): Promise<void> {
     locales: [...SUPPORTED_LOCALES],
     loadTranslations: async (locale) => {
       const load = CATALOGS[locale];
-      return load ? (await load()).default : {};
+      return withForkTranslations(locale, load ? (await load()).default : {});
     },
   }).catch((error) => {
     gtInitPromise = undefined;

@@ -19,6 +19,26 @@
       }
     ]
   ],
+  "ae224eb13ba24a59": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Suggested next steps ", ["count"], " time"],
+        "other": ["Suggested next steps ", ["count"], " times"]
+      }
+    ]
+  ],
+  "e7c57d9d3fefebb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to suggest next steps ", ["count"], " time"],
+        "other": ["Tried to suggest next steps ", ["count"], " times"]
+      }
+    ]
+  ],
   "2f4723508800ed0d": "Open Git graph",
   "986ba31ac9d7ee15": "Git graph",
   "a47499ee846124bd": "Open agent stage",
@@ -98,6 +118,9 @@
   "339767d0fb195460": "Предлагать ответы автоматически",
   "0aa24e618745b5b5": ["Перейти к предыдущему сообщению: ", ["label"]],
   "b7979df785defd24": "Выполнить все, остановиться на первой ошибке",
+  "c4e99580bc685f58": "Clicking an issue or work item link opens it in the Issues panel. Turn off to open issue links like any other link, on GitHub, Azure DevOps, GitLab or Linear.",
+  "d4b23712b62219c2": "Reset open issues in esveo code to default",
+  "541cbae71d56d163": "Open issues in esveo code",
   "fb5c7ff5ea76e01a": "Added by esveo's fork. Click to list all of its settings.",
   "3b7ba6295aa96d0e": "Trail the provider icon behind the thread title instead of giving it a line of its own. The line it saves also carried the branch, pull request badge and diff counts.",
   "9ed088c86747303c": "Reset two-line thread cards to default",
@@ -121,19 +144,11 @@
   "b6cc5d191188eb94": "Всё, что форк esveo добавляет к T3 Code, сначала новое. Пометка upstream: основано на работе самого T3 Code.",
   "7abb02b436b99dcd": "upstream",
   "a28dff6e4d10f8e1": "Понятно",
-  "561a3ce3a0ff7bd6": "Send /compact to a large, idle Claude thread shortly before its 1-hour prompt cache expires, so the next message skips caching the whole conversation again. 5-minute caches are left alone.",
-  "bddbefbf9d093b91": "Reset idle auto-compact to default",
-  "5b9a9f7462a7fd64": "Auto-compact idle Claude threads",
-  "b34c2d3bdc5c5c69": [
-    "Between ",
-    ["_gt_1"],
-    " and ",
-    ["_gt_2"],
-    "; it has to fall inside the cache's hour."
-  ],
-  "4da6486eef4105ac": "Minutes idle before auto-compact",
-  "6d061c8cf9ff2a24": "Smaller threads are cheap to cache again and keep their full history.",
-  "287eefda1c9e76e4": "Minimum context tokens for auto-compact",
+  "00a269537268119c": "Suggested next steps",
+  "ec8baf4586ade357": "Hide suggested next steps",
+  "9c11bfe3001b8238": "When an agent proposes how to go on, its proposals appear as buttons above the composer. A click sends one as your reply. Running sessions pick up a change.",
+  "591026419ce240f9": "Reset next step buttons to default",
+  "b80aba95f6643a6c": "Next step buttons",
   "f9cd99fd95a3c7fe": "Git Graph: Open",
   "1d0cae9591660bd6": "Notes: Capture",
   "8d45fe5e8ebc4572": "Notes: Open",
@@ -152,6 +167,7 @@
   "77672fc762d84f4c": "sprites stations subagents thinking editing terminal right panel everything",
   "82acf3a33bd3ca21": "цитировать цитата выделение да нет комментарий ответ предложить быстрый",
   "be45eca8559d7475": "цитировать выделение предложить ответы haiku модель автоматически лампочка",
+  "a5cc545695e3c1a4": "issue work item links github azure devops gitlab linear browser external click panel",
   "1cd088d2536bea9e": "Easter eggs",
   "7a0eabb5cae9400e": "surprise fun rocket animation message send hidden",
   "3739a28169400886": "Voice calls",
@@ -164,14 +180,13 @@
   "8ee669a87a518483": "coordinator subthreads nested group expand sidebar orchestration children",
   "592396faa073f267": "Coordinator decisions",
   "c19a30cccd551f5d": "inbox questions answers decide approve coordinator open items",
+  "eb2ff7ce45900ccd": "suggestions proposals quick replies options buttons composer agent continue",
   "73bc805ef7869867": "Cross-project threads",
   "4b18ef2f576c6ae4": "agents coordinator other projects read message start threads repositories",
   "bdfe346f39174991": "Родительские треды отвечают на вопросы дочерних",
   "aea8537580b0e651": "координатор делегированный субагент дочерний вопрос одобрение ответ ждёт вас пользователь",
-  "df1bc2de0126039a": "compact context prompt cache idle claude tokens cost expire",
-  "25decc3349f668d0": "compact idle minutes prompt cache ttl",
-  "1d6c22608503d18a": "Minimum context for auto-compact",
-  "3bac4197c9cc3ff5": "compact context tokens threshold size",
+  "6e38e49b478f4900": "Агенты читают терминалы",
+  "c502631f866e9834": "терминал вывод лог dev-сервер читать список инструменты mcp токены",
   "f0a29c8bac5a3b0b": "Capture a screen region",
   "d2942777123e163c": "region area selection screenshot command displays",
   "2b8979c13462811a": "Ждёт вас",
@@ -186,6 +201,8 @@
   "f6a06989f68e0810": "Loading the parent thread",
   "4a5457bbbf820054": ["Субагент ", ["_gt_1"], ": ", ["_gt_2"]],
   "09620dbbcb2fdaad": "· Runs on its own",
+  "8f6ac33f3a5a01ba": "Позволяет агентам видеть терминалы треда и читать их недавний вывод, например лог dev-сервера. Если выключено, каждый тред экономит токены, которые стоят эти инструменты. Запущенные сессии подхватывают изменение.",
+  "7de53be08c15c8a8": "Сбросить «Агенты читают терминалы»",
   "903b04ee5a49daa6": "Coordinators put the questions they need you to decide into an Inbox tab beside the chat, instead of numbering them in their messages. Running sessions pick up a change.",
   "3103555185188710": "Reset coordinator decisions to default",
   "eacde4acff772a6e": "Let agents read, message and start threads in other projects of this environment. Running sessions pick up a change.",

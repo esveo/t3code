@@ -153,7 +153,7 @@ import { NextStepButtonsSettingRow } from "../nextSteps/NextStepButtonsSettingRo
 import { CrossProjectThreadsSettingRow } from "../threadOrchestration/CrossProjectThreadsSettingRow";
 import { ParentsAnswerChildQuestionsSettingRow } from "../threadOrchestration/ParentsAnswerChildQuestionsSettingRow";
 import { UsagePaceWorkdaysSettingRow } from "../usagePaceWorkdays/UsagePaceWorkdaysSettingRow";
-import { IdleAutoCompactSettingRows } from "../idleAutoCompact/IdleAutoCompactSettingRows";
+import { TerminalToolsSettingRow } from "../terminalTools/TerminalToolsSettingRow";
 import { SidebarChildThreadsSettingRow } from "../threadOrchestration/SidebarChildThreadsSetting";
 import { AgentStageSettingRow } from "../agentStage/AgentStageSetting";
 import { EasterEggsSettingRow } from "../easterEggs/EasterEggsSettingRow";
@@ -2216,7 +2216,7 @@ export function ThreadsSettingsPanel() {
         <NextStepButtonsSettingRow />
         <CrossProjectThreadsSettingRow />
         <ParentsAnswerChildQuestionsSettingRow />
-        <IdleAutoCompactSettingRows />
+        <TerminalToolsSettingRow />
       </SettingsSection>
 
       {hasServerTargets ? (

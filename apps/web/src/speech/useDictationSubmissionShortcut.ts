@@ -2,11 +2,7 @@ import { useEffect, useRef } from "react";
 
 import { isElementOfAnyWindow, useOwnerWindow } from "../lib/ownerWindow";
 import { isCommandPaletteOpen } from "../commandPaletteBus";
-import {
-  eventPathContainsSelector,
-  shouldRedirectInputToComposer,
-  TYPE_TO_FOCUS_INTERACTIVE_SELECTOR,
-} from "../components/chat/composerFocusRedirect";
+import { shouldRedirectInputToComposer } from "../components/chat/composerFocusRedirect";
 
 /** The focused editor handles its own keys, including Enter in a mention menu. */
 export function useDictationSubmissionShortcut(input: {
@@ -26,7 +22,6 @@ export function useDictationSubmissionShortcut(input: {
       if (event.defaultPrevented || isCommandPaletteOpen()) return;
       const target = event.target;
       if (!isElementOfAnyWindow(target)) return;
-      if (eventPathContainsSelector(event, TYPE_TO_FOCUS_INTERACTIVE_SELECTOR)) return;
       if (
         target !== view.document.body &&
         target !== view.document.documentElement &&

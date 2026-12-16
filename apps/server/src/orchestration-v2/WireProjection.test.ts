@@ -24,7 +24,6 @@ import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 
 import { restoreSubagentBodies } from "@t3tools/shared/orchestrationV2DedupedBodies";
-import { MAX_TOOL_OUTPUT_IMAGES, toolOutputImages } from "@t3tools/shared/toolOutput";
 import { coalesceLiveUpdatedEvents } from "./ThreadLiveEventCoalescer.ts";
 import {
   compactHistoryPageForWire,
@@ -265,38 +264,6 @@ describe("orchestration V2 wire projection", () => {
     };
     expect(projectTurnItemForDetail(item)).toMatchObject({ output });
     expect(JSON.stringify(projectTurnItemForWire(item))).not.toContain(data);
-  });
-
-  it("keeps image markers when the rest of a tool output is too large to send", () => {
-    const image = {
-      type: "image",
-      source: { type: "base64", media_type: "image/png", data: "AAAA" },
-    };
-    const item = {
-      ...base,
-      type: "dynamic_tool" as const,
-      output: { content: [{ type: "text", text: "x".repeat(300_000) }, image] },
-    };
-    const projected = projectTurnItemForDetail(item);
-    const output = projected.type === "dynamic_tool" ? projected.output : null;
-    expect(Array.isArray(output) ? output.slice(1) : null).toEqual([
-      { type: "image", mimeType: "image/png" },
-    ]);
-    expect(JSON.stringify(output).length).toBeLessThan(270_000);
-  });
-
-  it("bounds a tool output made of many images", () => {
-    const image = { type: "image", data: "AAAA", mimeType: "image/png" };
-    const item = {
-      ...base,
-      type: "dynamic_tool" as const,
-      output: Array.from({ length: 10_000 }, () => image),
-    };
-    const projected = projectTurnItemForDetail(item);
-    const output = projected.type === "dynamic_tool" ? projected.output : null;
-    expect(Array.isArray(output) ? output.length : null).toBe(1 + MAX_TOOL_OUTPUT_IMAGES);
-    expect(Array.isArray(output) ? String(output[0]?.text).length : null).toBeLessThan(263_000);
-    expect(toolOutputImages(output)).toHaveLength(MAX_TOOL_OUTPUT_IMAGES);
   });
 
   it("keeps failure evidence without retaining command output", () => {

@@ -478,13 +478,6 @@ export const OrchestratorMcpThreadListInput = Schema.Struct({
   includeSubagents: Schema.optional(Schema.Boolean),
   cursor: Schema.optional(NonNegativeInt),
   limit: Schema.optional(clampedPositiveInt(100)),
-  // Fork: every project's threads.
-  scope: Schema.optional(
-    Schema.Literals(["project", "all"]).annotate({
-      description:
-        "project (default): one project. all: every project of this environment; needs Cross-project threads turned on.",
-    }),
-  ),
 });
 export type OrchestratorMcpThreadListInput = typeof OrchestratorMcpThreadListInput.Type;
 

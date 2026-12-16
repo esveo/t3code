@@ -16,10 +16,8 @@ const nextPaneId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${+
 
 /**
  * Starting a new thread navigates the route pane, which in a split would drop
- * the thread it was showing. Called with that thread once the new thread's
- * navigation landed: it keeps the thread in a pane of its own and gives the
- * new one an appended pane. Outside a split nothing happens — a new thread
- * still just replaces the single view.
+ * the thread it was showing. Called once the navigation landed, it keeps that
+ * thread in a pane of its own; outside a split nothing happens.
  */
 export function keepRouteThreadInSplit(thread: ScopedThreadRef | null): void {
   if (!thread) return;
@@ -106,12 +104,6 @@ export function openThreadInPane(leafId: string, thread: ScopedThreadRef): boole
   setLayout(setLeafThread(layout, leafId, thread));
   setActiveLeaf(leafId);
   return true;
-}
-
-/** Whether a pane of the split already shows this thread. */
-export function hasThreadPane(thread: ScopedThreadRef): boolean {
-  const { layout } = useSplitThreadStore.getState();
-  return layout.kind !== "leaf" && findThreadLeaf(layout, thread) !== null;
 }
 
 /**

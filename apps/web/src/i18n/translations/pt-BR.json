@@ -8416,11 +8416,7 @@
           [
             "term",
             "select",
-            {
-              "cr": "solicitação de alteração",
-              "mr": "merge request",
-              "other": "pull request"
-            }
+            { "cr": "solicitação de alteração", "mr": "merge request", "other": "pull request" }
           ]
         ],
         "other": [
@@ -8429,11 +8425,7 @@
           [
             "term",
             "select",
-            {
-              "cr": "solicitações de alteração",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
+            { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }
           ]
         ]
       }
@@ -13638,17 +13630,7 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " quer mesclar em ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quer mesclar em ", { "i": 2, "v": "v" }],
   "0c29d9cc83d6b7a4": "Não foi possível salvar o acesso dos mantenedores",
   "0132728080519974": [
     "Falha ao copiar o link ",
@@ -15300,14 +15282,7 @@
   "90084d8fffa782d8": "Vinculado por você",
   "d7ed527e069220cf": "Criado a partir desta thread",
   "8f6d43742110dd63": "Vinculado pelo agente",
-  "a3d03da7c8b9912e": [
-    "vinculado",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "a3d03da7c8b9912e": ["vinculado", " ", { "i": 1, "v": "v" }],
   "3b86a20ad2f01d95": "Encontrado na pilha",
   "edd5611a96a67013": "Dispensado",
   "3d6039f3e56f6448": "Aguardando o estado do host",
@@ -15340,24 +15315,10 @@
   "5f029a6440de2840": "Itens vinculados indisponíveis",
   "f4c3f09d10b451b3": "O ambiente da thread não está disponível.",
   "d2645d42c8609ac7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " vinculado"],
-        "other": [["count"], " vinculados"]
-      }
-    ]
+    ["count", "plural", { "one": [["count"], " vinculado"], "other": [["count"], " vinculados"] }]
   ],
   "5b244ccb8a5d771e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " aberto"],
-        "other": [["count"], " abertos"]
-      }
-    ]
+    ["count", "plural", { "one": [["count"], " aberto"], "other": [["count"], " abertos"] }]
   ],
   "106c1bf3308a8c33": "Acompanhando: o agente é ativado quando as verificações terminam, alguém comenta ou o branch entra em conflito",
   "15a560968264b0ed": "Abrir",
@@ -16046,16 +16007,7 @@
   "e05df18a60c4310e": "Política compartilhada",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
   "77fdf9a4e5c0285d": "Atualiza o status dos branches remotos em segundo plano.",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "segundo",
-        "other": "segundos"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
   "ec045fc4902f8611": "Intervalo de saúde dos provedores",
   "bae66b38e31db722": "Atualiza a disponibilidade, as versões e o estado de autenticação dos provedores. As atualizações do catálogo de modelos seguem as verificações de atualização dos provedores.",
   "4105164e21ea3baf": "Monitor de energia do host",
@@ -23637,139 +23589,5 @@
         "stopped": "Parou de pesquisar ferramentas do T3"
       }
     ]
-  ],
-  "d45dc451f6f567a2": "Organizar",
-  "83d4b58f3b272668": "As gravações de voz são limitadas a cinco minutos.",
-  "39314babd17a059d": "Copiar link do PR",
-  "55d9530a0a1374e0": ["Configurações · ", ["section"]],
-  "57f6a7a84e965183": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " solicitação aguardando"],
-        "other": [["count"], " solicitações aguardando"]
-      }
-    ],
-    " há mais de ",
-    ["thresholdSeconds"],
-    "s."
-  ],
-  "f9bc0acb1ca61d7a": "Ocultar solicitações",
-  "6e31427d97fded16": "Mostrar solicitações",
-  "c53fad41bd81565b": "Algumas solicitações estão lentas",
-  "66a2c5194e53910c": [
-    "Iniciado ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "56f37ff8ca568059": "pilha",
-  "6831e9a46cbd8939": "cadeia",
-  "c3f232dde5df8094": "Mostrar todos os projetos",
-  "67e4f470a455ad23": ["Filtrar por ", ["project"]],
-  "1f8bf7d711574275": "Thread",
-  "1729510a38d64340": "Transcrição ao vivo",
-  "3a81dfd73de98e14": "Cancelar entrada de voz",
-  "7a69052b947a709b": "Concluir entrada de voz",
-  "9c65d76ca030950f": "Aguardando aprovação",
-  "49c4ec00e1d9271b": "Anexe um pull request a esta thread pela URL ou pelo número, no repositório desta thread.",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Solicitação de alteração aprovada",
-        "mr": "Merge request aprovado",
-        "other": "Pull request aprovado"
-      }
-    ]
-  ],
-  "7079fde621bea037": [
-    [
-      "openCount",
-      "plural",
-      {
-        "one": [["openCount"], " aberto"],
-        "other": [["openCount"], " abertos"]
-      }
-    ],
-    " · ",
-    [
-      "linkCount",
-      "plural",
-      {
-        "one": [["linkCount"], " vinculado"],
-        "other": [["linkCount"], " vinculados"]
-      }
-    ]
-  ],
-  "733f2678bd120c7e": "As threads arquivadas aparecerão aqui.",
-  "d0f1c09ce8cffc05": [
-    "Arquivada ",
-    {
-      "i": 1,
-      "v": "rt"
-    },
-    " · Criada ",
-    {
-      "i": 2,
-      "v": "rt"
-    }
-  ],
-  "8da0cf9e4d783da6": "Copiar só o código",
-  "a28418c4fb8f07c2": "segundos",
-  "e0d3d1518b158237": "Pull request: copiar link ou thread",
-  "bff0033ea41eb38e": [
-    "Permite que os agentes daqui trabalhem nas suas outras máquinas, e os delas aqui. Ative em cada máquina e depois vincule-as em",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Conexões"
-    },
-    ". Enquanto desativado, nada novo começa por um vínculo; as tarefas em execução terminam."
-  ],
-  "1b183aaa62d2de13": "Comandos executados no checkout deste projeto ou no worktree dele, com atalhos opcionais.",
-  "3b893da0373ab50e": "Adicionar ação",
-  "462923364881e9ec": "Abrir os painéis de pull requests e alterações proativamente",
-  "ac6e0ccffc526b89": "Abre primeiro os pull requests vinculados. Caso contrário, abre Alterações para edições em pelo menos 3 arquivos ou 50 linhas.",
-  "4f9386d0bebc066a": ["Mais opções de ", ["server"]],
-  "b8754f7527d78d38": "Os agentes deixam de recebê-lo do T3 Code, e o T3 Code sai da conta nele.",
-  "842f60f1e7756e7f": "Pré-visualização ao vivo",
-  "a7e74fc6f2e96237": "Mostra as palavras no seu rascunho enquanto você fala, antes de a gravação terminar.",
-  "ee06631d954671d1": "Transcreve durante a gravação. Desative para transcrever depois de parar, o que pode ajudar quando a transcrição ao vivo fica para trás.",
-  "84f46bbfb6d142e3": "Entrada",
-  "5100b41c18d510a4": "beta vincular outra máquina vps par agentes trabalham lá delegar",
-  "7e4e0b984dd8e00d": "beta tab autocompletar prever próxima mensagem claude codex texto fantasma",
-  "3e887183b5762f70": "proativo abrir automaticamente diff pull request pr painel direito agente conclusão",
-  "48fd5559566d388a": "Dispensar aviso",
-  "87f5d0c61b335f38": "Veja o uso no ChatGPT com sua conta conectada.",
-  "ae224eb13ba24a59": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Suggested next steps ", ["count"], " time"],
-        "other": ["Suggested next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "e7c57d9d3fefebb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to suggest next steps ", ["count"], " time"],
-        "other": ["Tried to suggest next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "00a269537268119c": "Suggested next steps",
-  "ec8baf4586ade357": "Hide suggested next steps",
-  "9c11bfe3001b8238": "When an agent proposes how to go on, its proposals appear as buttons above the composer. A click sends one as your reply. Running sessions pick up a change.",
-  "591026419ce240f9": "Reset next step buttons to default",
-  "b80aba95f6643a6c": "Next step buttons",
-  "eb2ff7ce45900ccd": "suggestions proposals quick replies options buttons composer agent continue"
+  ]
 }

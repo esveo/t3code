@@ -1,12 +1,6 @@
 import { ReadAloudPreference } from "./readAloud.ts";
 import { EasDeviceHostConfigs, SimlockDeviceHostConfigs, SshDeviceHostConfigs } from "./device.ts";
 import {
-  DEFAULT_IDLE_AUTO_COMPACT_AFTER_MINUTES,
-  DEFAULT_IDLE_AUTO_COMPACT_CONTEXT_TOKENS,
-  IdleAutoCompactAfterMinutes,
-  IdleAutoCompactMinContextTokens,
-} from "./idleAutoCompact.ts"; // Fork
-import {
   DEFAULT_VOICE_CALL_VOICE,
   VoiceCallLanguage,
   VoiceCallPersona,
@@ -610,9 +604,6 @@ export const ClientSettingsSchema = Schema.Struct({
   threadDetailsItems: Schema.Record(Schema.String, Schema.Boolean).pipe(
     Schema.withDecodingDefault(Effect.succeed({})),
   ),
-  // Opt-in for the removed legacy sidebar. Still read so those users land in
-  // the boring sidebar; the boring sidebar toggle clears it.
-  legacySidebarEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   // Thread details card section ids, top first. Sections missing here take their default place,
   // so new sections appear and unknown ids survive a downgrade. Empty means the default order.
   threadDetailsOrder: Schema.Array(Schema.String).pipe(
@@ -1648,14 +1639,8 @@ export const ServerSettings = Schema.Struct({
   parentsAnswerChildQuestions: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(true)),
   ),
-  /** Fork: Claude threads idle near the end of their 1h prompt cache get `/compact`. */
-  enableIdleAutoCompact: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
-  idleAutoCompactAfterMinutes: IdleAutoCompactAfterMinutes.pipe(
-    Schema.withDecodingDefault(Effect.succeed(DEFAULT_IDLE_AUTO_COMPACT_AFTER_MINUTES)),
-  ),
-  idleAutoCompactMinContextTokens: IdleAutoCompactMinContextTokens.pipe(
-    Schema.withDecodingDefault(Effect.succeed(DEFAULT_IDLE_AUTO_COMPACT_CONTEXT_TOKENS)),
-  ),
+  /** Fork: agents get `list_terminals` and `read_terminal`. Off keeps them out of every tool list. */
+  terminalToolsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   /** Fork: weekdays (0 Sunday to 6 Saturday), and optionally hours, the usage pace of day-long limit windows counts. */
   usagePaceWorkdays: UsagePaceWorkdays.pipe(
     Schema.withDecodingDefault(Effect.succeed([0, 1, 2, 3, 4, 5, 6])),
@@ -1673,10 +1658,7 @@ export const ServerSettings = Schema.Struct({
   voiceCallFollowUpBehavior: Schema.Literals(["queue", "steer"]).pipe(
     Schema.withDecodingDefault(Effect.succeed("steer")),
   ),
-  /**
-   * Kept separate from agent access so enabling the user's Device panel does
-   * not also grant providers control of simulators and emulators.
-   */
+  /** Enabling the Device panel must not grant providers device control. */
   enableDeviceSupport: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   deviceOnboardingCompleted: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   githubStarPromptDismissed: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
@@ -2432,10 +2414,7 @@ export const ServerSettingsPatch = Schema.Struct({
   nextStepButtonsEnabled: Schema.optionalKey(Schema.Boolean), // Fork
   enableCrossProjectThreads: Schema.optionalKey(Schema.Boolean), // Fork
   parentsAnswerChildQuestions: Schema.optionalKey(Schema.Boolean), // Fork
-  // Fork: idle auto-compact.
-  enableIdleAutoCompact: Schema.optionalKey(Schema.Boolean),
-  idleAutoCompactAfterMinutes: Schema.optionalKey(IdleAutoCompactAfterMinutes),
-  idleAutoCompactMinContextTokens: Schema.optionalKey(IdleAutoCompactMinContextTokens),
+  terminalToolsEnabled: Schema.optionalKey(Schema.Boolean), // Fork
   usagePaceWorkdays: Schema.optionalKey(UsagePaceWorkdays), // Fork
   usagePaceWorkHours: Schema.optionalKey(UsagePaceWorkHours), // Fork
   // Fork: voice call.

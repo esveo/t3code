@@ -148,7 +148,6 @@ import * as AgentAwarenessRelay from "./relay/AgentAwarenessRelay.ts";
 // Fork: thread orchestration and the decisions a coordinator asks for.
 import * as CoordinatorUpdates from "./threadOrchestration/CoordinatorUpdates.ts";
 import * as DelegatedWorkspace from "./threadOrchestration/DelegatedWorkspace.ts";
-import * as SubagentSettlement from "./threadOrchestration/SubagentSettlement.ts";
 import * as InheritedPullRequestRepair from "./threadOrchestration/InheritedPullRequestRepair.ts";
 import * as DelegatedAttachments from "./mcp/toolkits/threads/attachments.ts";
 import * as ThreadCoordinators from "./threadOrchestration/ThreadCoordinators.ts";
@@ -847,13 +846,11 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   ReplayMarkers.layer,
   // Fork: which coordinator each thread reports to, the updates it gets about
   // them, delegate_task into another workspace and with files, and the decisions a
-  // coordinator asks the user for (Inbox panel, MCP tools). Subagents settle
-  // with their parent thread.
+  // coordinator asks the user for (Inbox panel, MCP tools).
   Layer.mergeAll(CoordinatorUpdates.startedLayer, DelegatedAttachments.layer).pipe(
     Layer.provideMerge(ThreadCoordinators.layer),
   ),
   DelegatedWorkspace.layer,
-  SubagentSettlement.layer,
   InheritedPullRequestRepair.layer,
   ThreadDecisions.layer,
   // Fork: notes and todos of the Notes tab.

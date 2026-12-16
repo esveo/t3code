@@ -1,11 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { describe, expect, it } from "vite-plus/test";
 
-import {
-  scheduledTaskThreadOptions,
-  withScheduledTaskProject,
-  withScheduledTaskThread,
-} from "./scheduledTaskLocation.logic";
+import { scheduledTaskThreadOptions, withScheduledTaskThread } from "./scheduledTaskLocation.logic";
 
 const bound = { projectId: "project-a", threadId: "thread-1", spawnAsSubthread: true };
 
@@ -34,15 +30,6 @@ describe("scheduled task location", () => {
       spawnAsSubthread: false,
     });
     expect(withScheduledTaskThread(bound, "thread-2").spawnAsSubthread).toBe(true);
-  });
-
-  it("changing the project drops a thread of the old one", () => {
-    expect(withScheduledTaskProject(bound, "project-b")).toEqual({
-      projectId: "project-b",
-      threadId: "",
-      spawnAsSubthread: false,
-    });
-    expect(withScheduledTaskProject(bound, "project-a")).toBe(bound);
   });
 
   it("offers live top-level threads matching the search, newest first", () => {

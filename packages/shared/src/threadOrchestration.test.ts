@@ -15,7 +15,6 @@ import {
   resolveChildThreadState,
   threadLinkHref,
   waitingDescendantsByThread,
-  wrapFromCoordinator,
   wrapThreadUpdate,
 } from "./threadOrchestration.ts";
 
@@ -127,11 +126,8 @@ describe("coordinatorThreadIdOf", () => {
 
 describe("tagged thread messages", () => {
   it("round-trips a coordinator's message and a thread update", () => {
-    const task = wrapFromCoordinator({
-      coordinatorThreadId: "t-1",
-      coordinatorTitle: 'Release "2.0"',
-      text: "Trace the checkout retries.",
-    });
+    const task =
+      '<t3_from_coordinator thread_id="t-1" title="Release &quot;2.0&quot;">\nTrace the checkout retries.\n</t3_from_coordinator>';
     expect(parseTaggedThreadMessage(task)).toEqual({
       tag: "t3_from_coordinator",
       threadId: "t-1",

@@ -96,6 +96,10 @@ write changes with that merge in mind, not just with the current diff in mind.
 - When an upstream file has to change, make the edit as small and as local as
   possible: one import plus one call site beats an inline block, and a wrapper
   around upstream's code beats a rewrite of it.
+- Translations of fork texts live in `apps/web/src/i18n/fork` and
+  `apps/mobile/src/i18n/fork`. Update them with `vp run i18n:generate:fork` from
+  the repo root, not with `i18n:generate` in the web or mobile app: that writes
+  them into upstream's catalogs, which must stay identical to upstream's.
 - Do not reformat, rename, or tidy upstream code along the way. Unrelated churn
   in an upstream file is pure merge cost.
 - Keep the fork's parts recognizable, so a conflict is quick to resolve: group

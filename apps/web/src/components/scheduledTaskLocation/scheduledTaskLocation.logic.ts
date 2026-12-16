@@ -20,12 +20,6 @@ export function withScheduledTaskThread<D extends LocationDraft>(draft: D, threa
   };
 }
 
-/** A thread belongs to one project, so switching projects drops the binding. */
-export function withScheduledTaskProject<D extends LocationDraft>(draft: D, projectId: string): D {
-  if (projectId === draft.projectId) return draft;
-  return withScheduledTaskThread({ ...draft, projectId }, "");
-}
-
 /** Most picker rows worth rendering; typing narrows the rest. */
 export const THREAD_PICKER_LIMIT = 50;
 

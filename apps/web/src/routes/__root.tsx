@@ -37,7 +37,6 @@ import { SnapShotCoordinator } from "../components/desktop/SnapShotCoordinator";
 import { DesktopAppActivationCoordinator } from "../components/desktop/DesktopAppActivationCoordinator";
 import { DesktopWebLinkCoordinator } from "../components/desktop/DesktopWebLinkCoordinator";
 import { RunningThreadKeepAlive } from "../components/desktop/RunningThreadKeepAlive";
-import { isPopoutPathname, isPopoutWindow } from "../components/split/threadPopout";
 import { ReopenClosedViewShortcut } from "../components/ReopenClosedViewShortcut";
 import { isShellLessPage } from "../components/sidebar/mainAppLocation";
 import { ProjectCloneToastCoordinator } from "../components/ProjectCloneToastCoordinator";
@@ -118,16 +117,11 @@ export const Route = createRootRoute({
       // Idempotent, so every navigation can ask for it.
       void configureClientTracing();
     }
-    // A popout window shows one thread and nothing else. Startup redirects
-    // belong to the main window: taking one here would leave the popout on a
-    // settings page, and its snapshot IPC is rejected from a second window.
     if (
       authGateState.status === "authenticated" &&
       getDesktopSnapShotBridge() &&
       shouldResumeSnapShotSetupOnStartup() &&
-      location.pathname !== "/settings/snap-shot" &&
-      !isPopoutPathname(location.pathname) &&
-      !isPopoutWindow()
+      location.pathname !== "/settings/snap-shot"
     ) {
       throw redirect({ to: "/settings/snap-shot", replace: true });
     }
@@ -197,21 +191,6 @@ function RootRouteBranch() {
   );
 
   if (isShellLessPage(pathname)) return <Outlet />;
-
-  // A popped-out thread owns its window: no sidebar, no command palette, and
-  // no EventRouter, whose bootstrap navigation would pull the window off the
-  // thread it was opened for. Everything the chat itself needs stays.
-  if (isPopoutPathname(pathname) || isPopoutWindow()) {
-    return (
-      <ToastProvider>
-        <AnchoredToastProvider>
-          <ConfirmDialogHost />
-          <CustomSnoozeDialogHost />
-          <Outlet />
-        </AnchoredToastProvider>
-      </ToastProvider>
-    );
-  }
 
   // Handle links before onboarding redirects lose them.
   if (hostedPromptLinkLanding !== null) {

@@ -973,10 +973,7 @@ export interface ProviderAdapterSessionRuntime {
   readonly interruptTurn: (
     input: ProviderAdapterInterruptInput,
   ) => Effect.Effect<void, ProviderAdapterError>;
-  /**
-   * Stops one native child through its owning runtime; the owner keeps running.
-   * Fork: also behind the provider subagent's own Stop (providerSubagentControl).
-   */
+  /** Fork: also behind the provider subagent's own Stop (providerSubagentControl). */
   readonly stopSubagent?: (input: {
     readonly providerThread: OrchestrationV2ProviderThread;
     /** The subagent's native task id (`nativeTaskRef.nativeId`). */

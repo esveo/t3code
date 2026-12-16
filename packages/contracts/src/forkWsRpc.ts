@@ -1,9 +1,8 @@
 import * as RpcGroup from "effect/rpc/RpcGroup";
 
-import { AGENT_TIME_WS_METHODS, WsAgentTimeSummaryRpc } from "./agentTime.ts";
-import { CITATION_REPLIES_WS_METHODS, WsCitationRepliesSuggestRpc } from "./citationReplies.ts";
+import { WsAgentTimeSummaryRpc } from "./agentTime.ts";
+import { WsCitationRepliesSuggestRpc } from "./citationReplies.ts";
 import {
-  ESVEO_NOTION_WS_METHODS,
   WsEsveoNotionConnectRpc,
   WsEsveoNotionDisconnectRpc,
   WsEsveoNotionFileUrlRpc,
@@ -11,30 +10,19 @@ import {
   WsEsveoNotionPageRpc,
   WsEsveoNotionStatusRpc,
 } from "./esveoNotion.ts";
+import { WsForkInstructionsReadRpc, WsForkInstructionsWriteRpc } from "./forkInstructions.ts";
+import { WsForkNotesActRpc, WsForkNotesSubscribeRpc } from "./forkNotes.ts";
 import {
-  FORK_INSTRUCTIONS_WS_METHODS,
-  WsForkInstructionsReadRpc,
-  WsForkInstructionsWriteRpc,
-} from "./forkInstructions.ts";
-import { FORK_NOTES_WS_METHODS, WsForkNotesActRpc, WsForkNotesSubscribeRpc } from "./forkNotes.ts";
-import {
-  PROVIDER_SUBAGENT_CONTROL_WS_METHODS,
   WsProviderSubagentStopRpc,
   WsProviderSubagentTargetRpc,
 } from "./providerSubagentControl.ts";
 import {
-  THREAD_COORDINATORS_WS_METHODS,
   WsThreadCoordinatorsSetRpc,
   WsThreadCoordinatorsSubscribeRpc,
 } from "./threadCoordinators.ts";
+import { WsThreadDecisionsActRpc, WsThreadDecisionsSubscribeRpc } from "./threadDecisions.ts";
+import { WsThreadImagesListRpc } from "./threadImages.ts";
 import {
-  THREAD_DECISIONS_WS_METHODS,
-  WsThreadDecisionsActRpc,
-  WsThreadDecisionsSubscribeRpc,
-} from "./threadDecisions.ts";
-import { THREAD_IMAGES_WS_METHODS, WsThreadImagesListRpc } from "./threadImages.ts";
-import {
-  VOICE_CALL_WS_METHODS,
   WsVoiceCallConnectRpc,
   WsVoiceCallHangUpRpc,
   WsVoiceCallPauseRpc,
@@ -87,33 +75,3 @@ export const ForkWsRpcGroup = RpcGroup.make(
   // Suggested quick replies beside Cite.
   WsCitationRepliesSuggestRpc,
 );
-
-/** The methods of `ForkWsRpcGroup`, for leaving them out of upstream's handler map. */
-export const FORK_WS_RPC_TAGS = [
-  THREAD_DECISIONS_WS_METHODS.subscribe,
-  THREAD_DECISIONS_WS_METHODS.act,
-  FORK_NOTES_WS_METHODS.subscribe,
-  FORK_NOTES_WS_METHODS.act,
-  FORK_INSTRUCTIONS_WS_METHODS.read,
-  FORK_INSTRUCTIONS_WS_METHODS.write,
-  THREAD_COORDINATORS_WS_METHODS.subscribe,
-  THREAD_COORDINATORS_WS_METHODS.set,
-  VOICE_CALL_WS_METHODS.subscribe,
-  VOICE_CALL_WS_METHODS.connect,
-  VOICE_CALL_WS_METHODS.setTarget,
-  VOICE_CALL_WS_METHODS.pause,
-  VOICE_CALL_WS_METHODS.hangUp,
-  VOICE_CALL_WS_METHODS.usage,
-  VOICE_CALL_WS_METHODS.threadSpans,
-  PROVIDER_SUBAGENT_CONTROL_WS_METHODS.target,
-  PROVIDER_SUBAGENT_CONTROL_WS_METHODS.stop,
-  AGENT_TIME_WS_METHODS.summary,
-  THREAD_IMAGES_WS_METHODS.list,
-  ESVEO_NOTION_WS_METHODS.status,
-  ESVEO_NOTION_WS_METHODS.connect,
-  ESVEO_NOTION_WS_METHODS.disconnect,
-  ESVEO_NOTION_WS_METHODS.page,
-  ESVEO_NOTION_WS_METHODS.pageRefs,
-  ESVEO_NOTION_WS_METHODS.fileUrl,
-  CITATION_REPLIES_WS_METHODS.suggest,
-] as const;

@@ -683,7 +683,7 @@ function taskStatusForRun(
   }
 }
 
-export function delegatedTaskRun(
+function delegatedTaskRun(
   childProjection: Pick<OrchestrationV2ThreadProjection, "runs" | "contextTransfers">,
   task: OrchestrationV2Subagent,
 ): OrchestrationV2Run | undefined {
@@ -703,7 +703,7 @@ export function delegatedTaskRun(
     : childProjection.runs.find((run) => run.id === spawnTransfer.targetRunId);
 }
 
-export function hasPendingChildRuns(
+function hasPendingChildRuns(
   childProjection: Pick<OrchestrationV2ThreadProjection, "runs">,
   delegatedRun: OrchestrationV2Run | undefined,
 ): boolean {
@@ -3987,21 +3987,18 @@ const make = Effect.gen(function* () {
     ),
     listThreads: Effect.fn("OrchestratorMcpService.listThreads")(function* (scope, input) {
       const { parent } = yield* loadCaller(scope, []);
-      const allProjects = input.allProjects === true || input.scope === "all";
-      const projectId = allProjects
+      const projectId = input.allProjects
         ? null
         : yield* resolveProjectTarget(
             parent,
             input.projectId,
             "Pass projectId, or allProjects: true for every project. This MCP client is not running inside a T3 thread.",
           );
-      if (
-        input.scope === "all" ||
-        (parent !== undefined && projectId !== null && projectId !== parent.thread.projectId)
-      ) {
+      // Fork: a thread caller lists another project, or all of them, only with Cross-project threads on.
+      if (parent !== undefined && projectId !== parent.thread.projectId) {
         yield* requireCrossProjectThreads("Only the calling project's threads can be listed.");
       }
-      if (!allProjects && input.projectId !== undefined) {
+      if (!input.allProjects && input.projectId !== undefined) {
         yield* requireProject(input.projectId);
       }
       const listFailure = (error: unknown) =>

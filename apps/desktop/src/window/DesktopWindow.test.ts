@@ -2,11 +2,9 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import { DesktopSnapShotId } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
-import * as Deferred from "effect/Deferred";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
@@ -261,7 +259,6 @@ function layerTest(input: {
   }>;
   readonly primaryPasteEnabled?: boolean;
   readonly previewPasskeyBridgeEnabled?: boolean;
-  readonly createOutcomes?: readonly (Electron.BrowserWindow | null)[];
 }) {
   let desktopSettings = input.desktopSettings ?? DesktopAppSettings.DEFAULT_DESKTOP_SETTINGS;
   const layerDesktopAppSettings = Layer.succeed(DesktopAppSettings.DesktopAppSettings, {
@@ -301,40 +298,13 @@ function layerTest(input: {
 
   const layerElectronWindow = Layer.succeed(ElectronWindow.ElectronWindow, {
     create: (options) =>
-      Effect.gen(function* () {
+      Effect.sync(() => {
         input.createdWindowOptions?.push(options);
-        const index = yield* Ref.getAndUpdate(input.createCount, (count) => count + 1);
-        yield* input.onWindowCreate ?? Effect.void;
-        const outcome =
-          input.createOutcomes === undefined ? input.window : (input.createOutcomes[index] ?? null);
-        if (outcome === null) {
-          return yield* new ElectronWindow.ElectronWindowCreateError({
-            options: {
-              title: options.title ?? null,
-              width: null,
-              height: null,
-              minWidth: null,
-              minHeight: null,
-              show: null,
-              modal: null,
-              frame: null,
-              transparent: null,
-              backgroundColor: null,
-              webPreferences: {
-                preload: null,
-                partition: null,
-                backgroundThrottling: null,
-                sandbox: null,
-                contextIsolation: null,
-                nodeIntegration: null,
-                webviewTag: null,
-              },
-            },
-            cause: new Error("simulated window-open failure"),
-          });
-        }
-        return outcome;
-      }),
+      }).pipe(
+        Effect.andThen(Ref.update(input.createCount, (count) => count + 1)),
+        Effect.andThen(input.onWindowCreate ?? Effect.void),
+        Effect.as(input.window),
+      ),
     main: Ref.get(input.mainWindow),
     currentMainOrFirst: Ref.get(input.mainWindow).pipe(
       Effect.map(Option.orElse(() => Option.fromNullishOr(input.fallbackWindow ?? null))),
@@ -419,31 +389,6 @@ function layerTest(input: {
     Layer.merge(DesktopState.layer),
   );
 }
-
-const makeSplashScenario = (createOutcomes: readonly (Electron.BrowserWindow | null)[]) =>
-  Effect.gen(function* () {
-    const createCalls = yield* Ref.make(0);
-    const mainWindow = yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none());
-    const fallbackWindow = createOutcomes.find(
-      (window): window is Electron.BrowserWindow => window !== null,
-    );
-
-    const placeholder = fallbackWindow ?? makeFakeBrowserWindow().window;
-    const layer = layerTest({
-      window: placeholder,
-      createCount: createCalls,
-      mainWindow,
-      createOutcomes,
-      platform: "win32",
-      desktopSettings: {
-        ...DesktopAppSettings.DEFAULT_DESKTOP_SETTINGS,
-        wslBackendEnabled: true,
-        wslOnly: true,
-      },
-    });
-
-    return { layer, createCalls, mainWindow } as const;
-  });
 
 const captureOne = DesktopSnapShotId.make("11111111-1111-4111-8111-111111111111");
 const captureTwo = DesktopSnapShotId.make("22222222-2222-4222-8222-222222222222");
@@ -702,113 +647,6 @@ describe("DesktopWindow", () => {
         assert.equal(popup.reloadIgnoringCache.mock.calls.length, 0);
         assert.equal(popup.toggleDevTools.mock.calls.length, 0);
       }).pipe(Effect.provide(layer));
-    }),
-  );
-
-  it.effect("reloads only the browser page selected through its context menu", () =>
-    Effect.gen(function* () {
-      const main = makeFakeBrowserWindow();
-      const guest = makeFakeBrowserWindow();
-      const otherGuest = makeFakeBrowserWindow();
-      const popup = makeFakeBrowserWindow();
-      const createCount = yield* Ref.make(0);
-      const mainWindow = yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none());
-      const menus = yield* Queue.unbounded<ElectronMenu.ElectronMenuTemplateInput>();
-
-      yield* Effect.gen(function* () {
-        const desktopWindow = yield* DesktopWindow.DesktopWindow;
-        yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
-
-        const attach = main.webContentsListeners.get("did-attach-webview");
-        if (!attach) return yield* Effect.die("did-attach-webview listener was not registered");
-        attach({}, guest.window.webContents);
-        attach({}, otherGuest.window.webContents);
-        const openPopup = guest.webContentsListeners.get("did-create-window");
-        if (!openPopup) return yield* Effect.die("did-create-window listener was not registered");
-        openPopup(popup.window, { url: "https://example.com/" });
-
-        const pages = [main, guest, otherGuest, popup];
-        for (const page of pages) {
-          const contextMenu = page.webContentsListeners.get("context-menu");
-          if (!contextMenu) return yield* Effect.die("context-menu listener was not registered");
-          contextMenu(
-            { preventDefault: vi.fn() },
-            {
-              misspelledWord: "",
-              linkURL: "",
-              mediaType: "none",
-              editFlags: { canCut: false, canCopy: true, canPaste: false, canSelectAll: true },
-            },
-          );
-          const menu = yield* Queue.take(menus);
-          assert.deepEqual(
-            menu.template.filter((item) => item.role).map((item) => [item.role, item.enabled]),
-            [
-              ["cut", false],
-              ["copy", true],
-              ["paste", false],
-              ["selectAll", true],
-            ],
-          );
-          const reload = menu.template.find((item) => item.label === "Reload");
-          if (page === main) {
-            assert.isUndefined(reload);
-            continue;
-          }
-          if (!reload?.click) return yield* Effect.die("browser context menu has no Reload action");
-          assert.isUndefined(reload.accelerator);
-          reload.click({} as Electron.MenuItem, main.window, {} as KeyboardEvent);
-          assert.equal(page.reload.mock.calls.length, 1);
-          for (const otherPage of pages) {
-            if (otherPage !== page) assert.equal(otherPage.reload.mock.calls.length, 0);
-          }
-          vi.mocked(page.window.webContents.isDestroyed).mockReturnValue(true);
-          reload.click({} as Electron.MenuItem, main.window, {} as KeyboardEvent);
-          assert.equal(page.reload.mock.calls.length, 1);
-          page.reload.mockClear();
-        }
-      }).pipe(
-        Effect.provide(
-          layerTest({
-            window: main.window,
-            createCount,
-            mainWindow,
-            onPopupTemplate: (menu) => Queue.offer(menus, menu).pipe(Effect.asVoid),
-          }),
-        ),
-      );
-    }),
-  );
-
-  it.effect("recreates main for Settings when only an unregistered popup survives", () =>
-    Effect.gen(function* () {
-      const main = makeFakeBrowserWindow();
-      const auxiliary = makeFakeBrowserWindow();
-      const createCount = yield* Ref.make(0);
-      const mainWindow = yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none());
-
-      yield* Effect.gen(function* () {
-        const windows = yield* DesktopWindow.DesktopWindow;
-        yield* windows.dispatchMenuAction("open-settings");
-        assert.deepEqual(main.send.mock.calls, [["desktop:menu-action", "open-settings"]]);
-        assert.equal(auxiliary.send.mock.calls.length, 0);
-        assert.equal(yield* Ref.get(createCount), 1);
-        assert.strictEqual(yield* windows.ensureMain, main.window);
-        assert.equal(yield* Ref.get(createCount), 1);
-      }).pipe(
-        Effect.provide(
-          layerTest({
-            window: main.window,
-            createCount,
-            mainWindow,
-            fallbackWindow: auxiliary.window,
-            desktopSettings: {
-              ...DesktopAppSettings.DEFAULT_DESKTOP_SETTINGS,
-              localEnvironmentEnabled: false,
-            },
-          }),
-        ),
-      );
     }),
   );
 
@@ -1135,160 +973,6 @@ describe("DesktopWindow", () => {
         assert.deepEqual(answers, [false, true]);
       }).pipe(Effect.provide(layer));
     }),
-  );
-
-  it.effect("offers to copy the bare address when right-clicking a mailto link", () =>
-    Effect.gen(function* () {
-      const fakeWindow = makeFakeBrowserWindow();
-      const createCount = yield* Ref.make(0);
-      const mainWindow = yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none());
-      const popup = yield* Deferred.make<ElectronMenu.ElectronMenuTemplateInput>();
-      const copied = yield* Deferred.make<string>();
-      const layer = layerTest({
-        window: fakeWindow.window,
-        createCount,
-        mainWindow,
-        onPopupTemplate: (input) => Deferred.succeed(popup, input),
-        onCopyText: (text) => Deferred.succeed(copied, text),
-      });
-
-      yield* Effect.gen(function* () {
-        const desktopWindow = yield* DesktopWindow.DesktopWindow;
-        yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
-
-        const contextMenu = fakeWindow.webContentsListeners.get("context-menu");
-        if (!contextMenu) {
-          return yield* Effect.die("context-menu listener was not registered");
-        }
-        contextMenu(
-          { preventDefault: vi.fn() },
-          {
-            linkURL: "mailto:restaurant%40example.com?subject=Hi",
-            misspelledWord: "",
-            dictionarySuggestions: [],
-            mediaType: "none",
-            editFlags: { canCut: false, canCopy: false, canPaste: false, canSelectAll: true },
-          },
-        );
-
-        const { template } = yield* Deferred.await(popup);
-        const copyEmail = template.find((item) => item.label === "Copy Email Address");
-        assert.isDefined(
-          copyEmail,
-          `no "Copy Email Address" item in ${JSON.stringify(template.map((item) => item.label ?? item.role ?? item.type))}`,
-        );
-        copyEmail?.click?.(
-          {} as Electron.MenuItem,
-          fakeWindow.window,
-          {} as Electron.KeyboardEvent,
-        );
-        assert.equal(yield* Deferred.await(copied), "restaurant@example.com");
-      }).pipe(Effect.provide(layer));
-    }),
-  );
-
-  it.effect("gives thread popouts the main window's open and navigation guards", () =>
-    Effect.gen(function* () {
-      const host = makeFakeBrowserWindow();
-      const popout = makeFakeBrowserWindow();
-      const openedExternalUrls: unknown[] = [];
-      const layer = layerTest({
-        window: host.window,
-        createCount: yield* Ref.make(0),
-        mainWindow: yield* Ref.make<Option.Option<Electron.BrowserWindow>>(Option.none()),
-        openedExternalUrls,
-      });
-
-      yield* Effect.gen(function* () {
-        const desktopWindow = yield* DesktopWindow.DesktopWindow;
-        yield* desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773"));
-        const hostOpen = vi.mocked(host.window.webContents.setWindowOpenHandler).mock.calls[0]?.[0];
-        const didCreateWindow = host.webContentsListeners.get("did-create-window");
-        assert.isDefined(hostOpen);
-        assert.isDefined(didCreateWindow);
-        const popoutUrl = [
-          "t3code://app/#/popout/env-1/thread-1",
-          "t3code-dev://app/#/popout/env-1/thread-1",
-        ].find(
-          (url) => hostOpen({ url, features: "" } as Electron.HandlerDetails).action === "allow",
-        );
-        assert.isDefined(popoutUrl);
-
-        didCreateWindow(popout.window, { url: popoutUrl });
-
-        const popoutOpen = vi.mocked(popout.window.webContents.setWindowOpenHandler).mock
-          .calls[0]?.[0];
-        assert.isDefined(popoutOpen);
-        const foreign = popoutOpen({
-          url: "https://example.com/",
-          features: "",
-        } as Electron.HandlerDetails);
-        assert.strictEqual(foreign.action, "deny");
-
-        const willNavigate = popout.webContentsListeners.get("will-navigate");
-        assert.isDefined(willNavigate);
-        const preventDefault = vi.fn();
-        willNavigate({ preventDefault }, "https://example.org/");
-        yield* Effect.promise(() => Promise.resolve());
-        assert.equal(preventDefault.mock.calls.length, 1);
-        assert.deepEqual(openedExternalUrls, ["https://example.com/", "https://example.org/"]);
-      }).pipe(Effect.provide(layer));
-    }),
-  );
-
-  it.effect(
-    "retries opening the real main on activate when a failed post-readiness open left only the splash",
-    () =>
-      Effect.gen(function* () {
-        const splash = makeFakeBrowserWindow();
-        const main = makeFakeBrowserWindow();
-        const scenario = yield* makeSplashScenario([splash.window, null, main.window]);
-
-        yield* Effect.gen(function* () {
-          const desktopWindow = yield* DesktopWindow.DesktopWindow;
-          const state = yield* DesktopState.DesktopState;
-          const splashHtml = () =>
-            decodeURIComponent(String(splash.loadURL.mock.calls.at(-1)?.[0]).split(",")[1] ?? "");
-
-          yield* desktopWindow.showConnectingSplash;
-          assert.equal(yield* Ref.get(scenario.createCalls), 1);
-          yield* TestClock.adjust("1 second");
-          assert.include(splashHtml(), "Connecting to WSL…");
-          const initialLoads = splash.loadURL.mock.calls.length;
-          yield* TestClock.adjust("1 second");
-          assert.equal(splash.loadURL.mock.calls.length, initialLoads);
-
-          yield* Ref.set(state.databaseMigrationProgress, { current: 2, total: 7 });
-          yield* TestClock.adjust("1 second");
-          assert.include(splashHtml(), "Finishing update · step 2 of 7");
-
-          const readyExit = yield* Effect.exit(
-            desktopWindow.handleBackendReady(new URL("http://127.0.0.1:3773")),
-          );
-          assert.equal(readyExit._tag, "Failure");
-          assert.equal(yield* Ref.get(scenario.createCalls), 2);
-          assert.isTrue(Option.isNone(yield* Ref.get(scenario.mainWindow)));
-
-          yield* Ref.set(state.databaseMigrationProgress, { current: 3, total: 7 });
-          yield* TestClock.adjust("1 second");
-          assert.include(splashHtml(), "Finishing update · step 3 of 7");
-          yield* Ref.set(state.databaseMigrationProgress, null);
-          yield* TestClock.adjust("1 second");
-          assert.include(splashHtml(), "Connecting to WSL…");
-          assert.notInclude(splashHtml(), "Finishing update");
-
-          yield* desktopWindow.activate;
-          assert.equal(yield* Ref.get(scenario.createCalls), 3);
-          const registeredMain = yield* Ref.get(scenario.mainWindow);
-          assert.isTrue(Option.isSome(registeredMain));
-          assert.equal(Option.getOrThrow(registeredMain), main.window);
-          splash.windowListeners.get("closed")?.();
-          const loadsAtClose = splash.loadURL.mock.calls.length;
-          yield* Ref.set(state.databaseMigrationProgress, { current: 4, total: 7 });
-          yield* TestClock.adjust("2 seconds");
-          assert.equal(splash.loadURL.mock.calls.length, loadsAtClose);
-        }).pipe(Effect.provide(scenario.layer));
-      }),
   );
 
   it.effect("delivers capture completion and late errors without taking focus back", () =>

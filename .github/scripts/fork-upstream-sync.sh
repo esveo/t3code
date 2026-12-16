@@ -178,6 +178,15 @@ cmd_guards() {
     done)
   if [ -n "$dropped" ]; then fail "fork files deleted: $(echo $dropped)"; else ok "no fork files deleted"; fi
 
+  # Fork strings live in apps/{web,mobile}/src/i18n/fork, so upstream's catalogs stay its own.
+  local catalogs
+  catalogs=$(changed "$TARGET" HEAD -- apps/web/src/i18n/translations apps/mobile/src/i18n/translations)
+  if [ -n "$catalogs" ]; then
+    fail "catalogs differ from upstream's (take upstream's, then \`vp run i18n:generate:fork\`): $(echo $catalogs)"
+  else
+    ok "translation catalogs are upstream's"
+  fi
+
   skips() {
     git grep -a -c -E '(^|[^A-Za-z0-9_])(it|test|describe)\.(skip|only|todo)\(' "$1" 2>/dev/null |
       awk -F: '{ s += $NF } END { print s + 0 }'

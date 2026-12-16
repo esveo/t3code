@@ -104,10 +104,6 @@ import {
   resolvePreviewAnnotationImage,
   userMessageFileLabel,
 } from "./TimelineUserMessageRow.logic";
-import {
-  IdleAutoCompactTimelineRow,
-  isIdleAutoCompactMessage,
-} from "../idleAutoCompact/IdleAutoCompactTimelineRow";
 import { TaggedThreadMessage } from "../threadOrchestration/TaggedThreadMessage";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
@@ -341,7 +337,6 @@ export function UserMessageRow({ row }: { row: Extract<TimelineRow, { kind: "mes
   const item = row.projectedItem?.item;
   const modelSwitch = item?.type === "user_message" ? item.modelSwitch : undefined;
   const note = useModelSwitchNote(ctx.activeThreadEnvironmentId, modelSwitch);
-  if (isIdleAutoCompactMessage(row.message)) return <IdleAutoCompactTimelineRow />; // Fork
   const specialRow =
     ctx.workflowOpening?.messageId === row.message.id ? (
       <WorkflowOpeningBlock
