@@ -376,9 +376,6 @@ const make = Effect.fn("AgentTime.make")(function* (dbPath: string) {
   return AgentTime.of({ summary });
 });
 
-/** Agent time read from the database file at `dbPath`. */
-export const layerFromDbPath = (dbPath: string) => Layer.effect(AgentTime, make(dbPath));
-
 export const layer = Layer.effect(
   AgentTime,
   Effect.gen(function* () {

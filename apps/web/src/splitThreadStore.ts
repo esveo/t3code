@@ -100,17 +100,6 @@ function clearThreadDragOverlay(): void {
 }
 
 /**
- * Sidebar hook: dnd-kit finished or cancelled the drag. Only the overlay goes,
- * and deferred at that, because the sensor reports the finish before
- * `onDragEnd` runs. The pending drop outlives it on purpose: dropping it here
- * raced `onDragEnd`, and a release over a pane sometimes did nothing. It is
- * replaced when the next drag starts and dropped when Escape cancels one.
- */
-export function endSidebarThreadDrag(): void {
-  setTimeout(clearThreadDragOverlay, 0);
-}
-
-/**
  * Sidebar hook: dnd-kit ended the drag. When it was released over a chat pane,
  * performs that drop and returns true so the sidebar skips its reorder.
  */

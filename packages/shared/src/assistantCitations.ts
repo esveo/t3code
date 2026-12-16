@@ -147,7 +147,6 @@ export function assistantCitationsToPlainText(prompt: string): string {
 }
 
 /**
- * Provider adapters receive readable quote data; the persisted message keeps its clickable links.
  * Comments are the user's own words, so they stay in plain text beside the prompt instead of inside
  * the English JSON frame, which would otherwise outweigh a short comment when the model picks its
  * reply language.

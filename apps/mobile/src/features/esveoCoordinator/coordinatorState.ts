@@ -1,9 +1,7 @@
 /**
- * Fork: which coordinator each thread reports to, and a coordinator's
- * decisions, as the web app reads them (apps/web threadOrchestration and
- * threadInbox). A delegated child belongs to the thread that started it; the
- * server's coordinator links (adopted, launched-under and migrated threads)
- * override that. See `coordinatorThreadIdOf`.
+ * Fork: which coordinator each thread reports to and its decisions, as the web
+ * app reads them. A delegated child belongs to the thread that started it; the
+ * server's coordinator links override that. See `coordinatorThreadIdOf`.
  */
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -91,28 +89,6 @@ export function useCoordinatorOf(
       coordinatorThreadIdOf(thread.source, overrides.get(thread.environmentId) ?? NO_OVERRIDES),
     [overrides],
   );
-}
-
-const threadKey = (environmentId: EnvironmentId, threadId: ThreadId) =>
-  `${environmentId}:${threadId}`;
-
-/**
- * The list without the threads of listed coordinators: those are reached from
- * their coordinator's Threads tab. A child whose coordinator is archived or
- * gone stays listed, so no thread becomes unreachable.
- */
-export function useListedThreadShells(
-  threads: ReadonlyArray<EnvironmentThreadShell>,
-): ReadonlyArray<EnvironmentThreadShell> {
-  const coordinatorOf = useCoordinatorOf(threads);
-  return useMemo(() => {
-    const listed = new Set(threads.map((thread) => threadKey(thread.environmentId, thread.id)));
-    const visible = threads.filter((thread) => {
-      const coordinatorId = coordinatorOf(thread);
-      return coordinatorId === null || !listed.has(threadKey(thread.environmentId, coordinatorId));
-    });
-    return visible.length === threads.length ? threads : visible;
-  }, [coordinatorOf, threads]);
 }
 
 /** The threads that report to this coordinator, archived ones left out. */
