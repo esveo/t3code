@@ -8322,11 +8322,7 @@
           [
             "term",
             "select",
-            {
-              "cr": "ändringsbegäran",
-              "mr": "merge request",
-              "other": "pull request"
-            }
+            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
           ]
         ],
         "other": [
@@ -8335,11 +8331,7 @@
           [
             "term",
             "select",
-            {
-              "cr": "ändringsbegäranden",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
+            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
           ]
         ]
       }
@@ -13536,17 +13528,7 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " vill merga in i ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15197,14 +15179,7 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": [
-    "länkad",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15236,24 +15211,10 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " länkad"],
-        "other": [["count"], " länkade"]
-      }
-    ]
+    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
   ],
   "5b244ccb8a5d771e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " öppen"],
-        "other": [["count"], " öppna"]
-      }
-    ]
+    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15931,16 +15892,7 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "sekund",
-        "other": "sekunder"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -23465,140 +23417,5 @@
         "stopped": "Slutade söka bland T3-verktyg"
       }
     ]
-  ],
-  "d45dc451f6f567a2": "Ordna",
-  "83d4b58f3b272668": "Röstinspelningar är begränsade till fem minuter.",
-  "39314babd17a059d": "Kopiera PR-länk",
-  "55d9530a0a1374e0": ["Inställningar · ", ["section"]],
-  "57f6a7a84e965183": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " begäran"],
-        "other": [["count"], " begäranden"]
-      }
-    ],
-    " har väntat längre än ",
-    ["thresholdSeconds"],
-    " s."
-  ],
-  "f9bc0acb1ca61d7a": "Dölj begäranden",
-  "6e31427d97fded16": "Visa begäranden",
-  "c53fad41bd81565b": "Vissa begäranden är långsamma",
-  "66a2c5194e53910c": [
-    "Startade ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "56f37ff8ca568059": "stack",
-  "6831e9a46cbd8939": "kedja",
-  "c3f232dde5df8094": "Visa alla projekt",
-  "67e4f470a455ad23": ["Filtrera efter ", ["project"]],
-  "1f8bf7d711574275": "Tråd",
-  "1729510a38d64340": "Live-transkribering",
-  "3a81dfd73de98e14": "Avbryt röstinmatning",
-  "7a69052b947a709b": "Avsluta röstinmatning",
-  "9c65d76ca030950f": "Väntar på godkännande",
-  "49c4ec00e1d9271b": "Koppla en pull request till den här tråden med dess URL, eller med dess nummer för trådens repo.",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Ändringsbegäran",
-        "mr": "Merge request",
-        "other": "Pull request"
-      }
-    ],
-    " godkänd"
-  ],
-  "7079fde621bea037": [
-    [
-      "openCount",
-      "plural",
-      {
-        "one": [["openCount"], " öppen"],
-        "other": [["openCount"], " öppna"]
-      }
-    ],
-    " · ",
-    [
-      "linkCount",
-      "plural",
-      {
-        "one": [["linkCount"], " länkad"],
-        "other": [["linkCount"], " länkade"]
-      }
-    ]
-  ],
-  "733f2678bd120c7e": "Arkiverade trådar visas här.",
-  "d0f1c09ce8cffc05": [
-    "Arkiverad ",
-    {
-      "i": 1,
-      "v": "rt"
-    },
-    " · Skapad ",
-    {
-      "i": 2,
-      "v": "rt"
-    }
-  ],
-  "8da0cf9e4d783da6": "Kopiera bara koden",
-  "a28418c4fb8f07c2": "sekunder",
-  "e0d3d1518b158237": "Pull request: kopiera länk eller tråd",
-  "bff0033ea41eb38e": [
-    "Låt agenter här arbeta på dina andra datorer, och deras här. Aktivera det på varje dator och länka dem sedan under",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Anslutningar"
-    },
-    ". När det är av startar inget nytt via en länk; pågående uppgifter slutförs."
-  ],
-  "1b183aaa62d2de13": "Kommandon som körs i projektets utcheckning eller dess worktree, med valfria kortkommandon.",
-  "3b893da0373ab50e": "Lägg till åtgärd",
-  "462923364881e9ec": "Öppna panelerna för pull requests och ändringar proaktivt",
-  "ac6e0ccffc526b89": "Öppna länkade pull requests först. Annars öppnas Ändringar för redigeringar av minst 3 filer eller 50 rader.",
-  "4f9386d0bebc066a": ["Mer för ", ["server"]],
-  "b8754f7527d78d38": "Agenterna slutar få den från T3 Code, och T3 Code loggar ut från den.",
-  "842f60f1e7756e7f": "Direktförhandsvisning",
-  "a7e74fc6f2e96237": "Visar ord i ditt utkast medan du pratar, innan inspelningen är klar.",
-  "ee06631d954671d1": "Transkribera under inspelningen. Stäng av för att transkribera efter att du stoppat, vilket kan hjälpa när direkttranskriberingen ligger efter.",
-  "84f46bbfb6d142e3": "Inmatning",
-  "5100b41c18d510a4": "beta länka en annan dator vps peer agenter arbetar där delegera",
-  "7e4e0b984dd8e00d": "beta tabb autokomplettering förutsäg nästa meddelande claude codex spöktext",
-  "3e887183b5762f70": "proaktiv öppna automatiskt diff pull request pr högerpanel agent slutförd",
-  "48fd5559566d388a": "Avfärda meddelandet",
-  "87f5d0c61b335f38": "Visa användning i ChatGPT med ditt anslutna konto.",
-  "ae224eb13ba24a59": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Suggested next steps ", ["count"], " time"],
-        "other": ["Suggested next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "e7c57d9d3fefebb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to suggest next steps ", ["count"], " time"],
-        "other": ["Tried to suggest next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "00a269537268119c": "Suggested next steps",
-  "ec8baf4586ade357": "Hide suggested next steps",
-  "9c11bfe3001b8238": "When an agent proposes how to go on, its proposals appear as buttons above the composer. A click sends one as your reply. Running sessions pick up a change.",
-  "591026419ce240f9": "Reset next step buttons to default",
-  "b80aba95f6643a6c": "Next step buttons",
-  "eb2ff7ce45900ccd": "suggestions proposals quick replies options buttons composer agent continue"
+  ]
 }

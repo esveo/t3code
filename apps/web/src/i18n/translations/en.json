@@ -8245,11 +8245,7 @@
           [
             "term",
             "select",
-            {
-              "cr": "change request",
-              "mr": "merge request",
-              "other": "pull request"
-            }
+            { "cr": "change request", "mr": "merge request", "other": "pull request" }
           ]
         ],
         "other": [
@@ -8258,11 +8254,7 @@
           [
             "term",
             "select",
-            {
-              "cr": "change requests",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
+            { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }
           ]
         ]
       }
@@ -13389,17 +13381,7 @@
   "ec4bf0bce12d6b9c": "Linking...",
   "3e42814d5a07cf27": "Link",
   "2fa87a620c5db1e0": "Link pull request",
-  "d623762e04508b76": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " wants to merge into ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "d623762e04508b76": [{ "i": 1, "v": "v" }, " wants to merge into ", { "i": 2, "v": "v" }],
   "0c29d9cc83d6b7a4": "Could not save maintainer access",
   "0132728080519974": [
     "Failed to copy ",
@@ -15072,14 +15054,7 @@
   "90084d8fffa782d8": "Linked by you",
   "d7ed527e069220cf": "Created from this thread",
   "8f6d43742110dd63": "Linked by the agent",
-  "a3d03da7c8b9912e": [
-    "linked",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "a3d03da7c8b9912e": ["linked", " ", { "i": 1, "v": "v" }],
   "3b86a20ad2f01d95": "Found in the stack",
   "edd5611a96a67013": "Dismissed",
   "3d6039f3e56f6448": "Waiting for host state",
@@ -15111,24 +15086,10 @@
   "5f029a6440de2840": "Linked items unavailable",
   "f4c3f09d10b451b3": "The thread's environment is not available.",
   "d2645d42c8609ac7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " linked"],
-        "other": [["count"], " linked"]
-      }
-    ]
+    ["count", "plural", { "one": [["count"], " linked"], "other": [["count"], " linked"] }]
   ],
   "5b244ccb8a5d771e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " open"],
-        "other": [["count"], " open"]
-      }
-    ]
+    ["count", "plural", { "one": [["count"], " open"], "other": [["count"], " open"] }]
   ],
   "106c1bf3308a8c33": "Watching: the agent wakes when checks finish, someone comments, or the branch conflicts",
   "15a560968264b0ed": "Open",
@@ -15815,16 +15776,7 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "second",
-        "other": "seconds"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -23324,140 +23276,5 @@
         "stopped": "Stopped searching T3 tools"
       }
     ]
-  ],
-  "d45dc451f6f567a2": "Arrange",
-  "83d4b58f3b272668": "Voice recordings are limited to five minutes.",
-  "39314babd17a059d": "Copy PR link",
-  "55d9530a0a1374e0": ["Settings · ", ["section"]],
-  "57f6a7a84e965183": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " request"],
-        "other": [["count"], " requests"]
-      }
-    ],
-    " waiting longer than ",
-    ["thresholdSeconds"],
-    "s."
-  ],
-  "f9bc0acb1ca61d7a": "Hide requests",
-  "6e31427d97fded16": "Show requests",
-  "c53fad41bd81565b": "Some requests are slow",
-  "66a2c5194e53910c": [
-    "Started ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "56f37ff8ca568059": "stack",
-  "6831e9a46cbd8939": "chain",
-  "c3f232dde5df8094": "Show all projects",
-  "67e4f470a455ad23": ["Filter by ", ["project"]],
-  "1f8bf7d711574275": "Thread",
-  "1729510a38d64340": "Live transcription",
-  "3a81dfd73de98e14": "Cancel voice input",
-  "7a69052b947a709b": "Finish voice input",
-  "9c65d76ca030950f": "Waiting for approval",
-  "49c4ec00e1d9271b": "Attach a pull request to this thread by its URL, or by its number for this thread's repository.",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Change request",
-        "mr": "Merge request",
-        "other": "Pull request"
-      }
-    ],
-    " approved"
-  ],
-  "7079fde621bea037": [
-    [
-      "openCount",
-      "plural",
-      {
-        "one": [["openCount"], " open"],
-        "other": [["openCount"], " open"]
-      }
-    ],
-    " · ",
-    [
-      "linkCount",
-      "plural",
-      {
-        "one": [["linkCount"], " linked"],
-        "other": [["linkCount"], " linked"]
-      }
-    ]
-  ],
-  "733f2678bd120c7e": "Archived threads will appear here.",
-  "d0f1c09ce8cffc05": [
-    "Archived ",
-    {
-      "i": 1,
-      "v": "rt"
-    },
-    " · Created ",
-    {
-      "i": 2,
-      "v": "rt"
-    }
-  ],
-  "8da0cf9e4d783da6": "Copy code only",
-  "a28418c4fb8f07c2": "seconds",
-  "e0d3d1518b158237": "Pull Request: Copy Link or Thread",
-  "bff0033ea41eb38e": [
-    "Let agents here work on your other machines, and theirs here. Turn it on for each machine, then link them in",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Connections"
-    },
-    ". While off, nothing new starts over a link; running tasks finish."
-  ],
-  "1b183aaa62d2de13": "Commands that run in this project's checkout or its worktree, with optional shortcuts.",
-  "3b893da0373ab50e": "Add action",
-  "462923364881e9ec": "Open pull requests and changes panels proactively",
-  "ac6e0ccffc526b89": "Open linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
-  "4f9386d0bebc066a": ["More for ", ["server"]],
-  "b8754f7527d78d38": "Agents stop getting it from T3 Code, and T3 Code signs out of it.",
-  "842f60f1e7756e7f": "Live preview",
-  "a7e74fc6f2e96237": "Shows words in your draft as you speak, before the recording finishes.",
-  "ee06631d954671d1": "Transcribe while recording. Turn off to transcribe after stopping, which may help when live transcription falls behind.",
-  "84f46bbfb6d142e3": "Input",
-  "5100b41c18d510a4": "beta link another machine vps peer agents work there delegate",
-  "7e4e0b984dd8e00d": "beta tab autocomplete predict next message claude codex ghost text",
-  "3e887183b5762f70": "proactive automatically open diff pull request pr right panel agent completion",
-  "48fd5559566d388a": "Dismiss notice",
-  "87f5d0c61b335f38": "View usage in ChatGPT with your connected account.",
-  "ae224eb13ba24a59": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Suggested next steps ", ["count"], " time"],
-        "other": ["Suggested next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "e7c57d9d3fefebb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to suggest next steps ", ["count"], " time"],
-        "other": ["Tried to suggest next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "00a269537268119c": "Suggested next steps",
-  "ec8baf4586ade357": "Hide suggested next steps",
-  "9c11bfe3001b8238": "When an agent proposes how to go on, its proposals appear as buttons above the composer. A click sends one as your reply. Running sessions pick up a change.",
-  "591026419ce240f9": "Reset next step buttons to default",
-  "b80aba95f6643a6c": "Next step buttons",
-  "eb2ff7ce45900ccd": "suggestions proposals quick replies options buttons composer agent continue"
+  ]
 }

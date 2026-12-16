@@ -7557,13 +7557,7 @@
   "82aeb2358dc16045": [["groups"], " 대기 중"],
   "1bd9dfcadea4c554": [["groups"], " 실행 중"],
   "5caab9cd43475707": ["사용자 작업 대기 중 · ", ["kind"]],
-  "ece450a743ee54dc": [
-    "사용자 작업 대기 중 · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "ece450a743ee54dc": ["사용자 작업 대기 중 · ", { "i": 1, "v": "v" }],
   "3e1325a7c4923f84": "조치 필요",
   "94d9357656f20c22": ["사용자 작업 대기 중 · ", ["tasks"]],
   "d0a56145cb89b208": "서브에이전트 대기 중",
@@ -12817,13 +12811,7 @@
   "e94e473de6830d10": "그룹",
   "a65290b28738cfdc": "그룹을 업데이트할 수 없음",
   "fd27cb192580730f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["스레드 ", ["count"], "개를 업데이트할 수 없음"]
-      }
-    ]
+    ["count", "plural", { "other": ["스레드 ", ["count"], "개를 업데이트할 수 없음"] }]
   ],
   "c2cb29128044e0d2": "새 그룹",
   "2cec26b48868bb17": "만들기",
@@ -12831,15 +12819,7 @@
   "3399ff8d8652ca56": "스레드는 현재 목록에 그대로 남습니다.",
   "9f93cd2411723c4a": "스레드를 길게 누르세요. ‘더 보기’ → ‘그룹에 추가’를, 이미 그룹에 있으면 ‘더 보기’ → ‘그룹’을 선택하세요. 포크와 에이전트가 시작한 스레드는 자동으로 추가됩니다. 서브에이전트는 별도로 유지됩니다.",
   "3842b7c563d94e76": "스레드를 길게 누르고 ‘더 보기’에서 ‘그룹에 추가’ 또는 ‘그룹으로 이동’을 선택하세요. ‘분류’가 있으면 그 안에 있습니다. 포크와 에이전트가 시작한 스레드는 자동으로 추가됩니다. 서브에이전트는 별도로 유지됩니다.",
-  "47cd1f3aafc890ef": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["스레드 ", ["shown"], "개"]
-      }
-    ]
-  ],
+  "47cd1f3aafc890ef": [["count", "plural", { "other": ["스레드 ", ["shown"], "개"] }]],
   "5ca008b1629ffacb": ["풀 리퀘스트: ", ["count"]],
   "3e9a8eef15d24479": "그룹의 스레드를 표시합니다.",
   "5de57696f3ecc2e5": "그룹의 스레드를 숨깁니다.",
@@ -13403,24 +13383,8 @@
   "025dcc42eb22e58a": "마지막 메시지에서 스레드 열기",
   "3b2d9ef9d4799c03": "스레드 열기",
   "a4b4399b75cd2179": "끝으로 이동하는 대신 마지막으로 보낸 메시지를 맨 위에, 답변을 그 아래에 표시합니다.",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 피드백 ", ["count"], "건을 작성함"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 피드백 ", ["count"], "건 작성 시도"]
-      }
-    ]
-  ],
+  "d181b3bad4079daa": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건을 작성함"] }]],
+  "e7c9da1231bedb7a": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건 작성 시도"] }]],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -13435,24 +13399,8 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 도구 ", ["count"], "회 검색함"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 도구 검색 ", ["count"], "회 시도"]
-      }
-    ]
-  ],
+  "7691b8f075264bbf": [["count", "plural", { "other": ["T3 도구 ", ["count"], "회 검색함"] }]],
+  "8da6d26f2524bdc3": [["count", "plural", { "other": ["T3 도구 검색 ", ["count"], "회 시도"] }]],
   "0bbbf11cb77ddc50": [
     [
       "status",
@@ -13464,125 +13412,6 @@
         "inProgress": "T3 도구 검색 중",
         "other": "T3 도구 검색 중",
         "stopped": "T3 도구 검색 중지됨"
-      }
-    ]
-  ],
-  "fe7ed9a799b19956": [["command"], " 또는 데스크톱 연결 설정의 코드를 스캔하세요"],
-  "aa07e5e83f9b1045": "또는 직접 입력",
-  "215302adde97fdc9": "네트워크 설정 없이 어디서든 머신에 접속하세요.",
-  "1c1929d5704758d3": "연결된 환경",
-  "c7bf5f50c9f01bd4": "한 머신의 에이전트가 다른 머신에서, 다른 머신의 에이전트가 이 머신에서 작업하도록 허용합니다. 머신마다 켜세요. 꺼져 있으면 링크를 통해 새 작업이 시작되지 않으며, 실행 중인 작업은 끝까지 진행됩니다.",
-  "4c038f36c3acf7ca": [["environment"], "의 방식"],
-  "8826d571202a4a94": "선호 순서",
-  "13ab80ef96f9c2ad": [["statusLabel"], " · 독립 실행"],
-  "c7fbdfe4a3bb4ac9": "사용자 입력 필요",
-  "dbee4a379a014b98": "대기 중인 답변을 입력하세요",
-  "db457aeeb32629cc": "이 턴에 에이전트가 없습니다.",
-  "7b93ae1a94cbf801": "원시 토큰 비용",
-  "5adf08393a398d50": "* 전체 API 요율로 청구되는 경우",
-  "f76787a89714a83e": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["세션 ", ["sessions"], "개 전체"]
-      }
-    ]
-  ],
-  "fc558c93bfb05661": ["비용의 ", ["share"], " · ", ["tokens"], " 토큰"],
-  "537e46319d96bb6d": ["토큰의 ", ["share"], " · ", ["cost"]],
-  "fa9f7f538b97854d": ["토큰의 ", ["share"], " · 알려진 요율 없음"],
-  "c6cd87704b0dea55": ["알려진 요금 없음 · ", ["tokens"], " 토큰"],
-  "357e12a1c75e47a0": ["녹음 중 ", ["time"]],
-  "d45dc451f6f567a2": "정렬",
-  "83d4b58f3b272668": "음성 녹음은 5분으로 제한됩니다.",
-  "b39cfcc77695cca9": "또는 직접 입력",
-  "c690eb4cecfe1ee0": "모든 환경의 스레드 표시",
-  "95777969dc4e701b": "모든 프로젝트의 스레드 표시",
-  "4a498d0b15b91d52": "사용자 입력 필요",
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "other": [
-          "질문 ",
-          {
-            "i": 2,
-            "v": "v"
-          },
-          "개"
-        ]
-      },
-      "t": "p"
-    }
-  },
-  "a5ab121035166e53": "대기 중인 답변을 입력하세요",
-  "438a7cae358e3219": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · 독립적으로 실행"
-  ],
-  "4c0433f2ec281a32": "이 턴에 에이전트가 없습니다.",
-  "ec8d146a2c411dc1": ["모델 표시: ", ["provider"], ", ", ["model"]],
-  "b574088365d63a31": ["모델 숨기기: ", ["provider"], ", ", ["model"]],
-  "eb063890f20c2cbb": "카탈로그",
-  "a146ee1d9ef69ff7": "숨긴 모델 관리",
-  "fd0e3dabf28f6c06": "스레드 설정",
-  "172840d0f1bef435": "스레드 설정 닫기",
-  "686ff5c5493e3e5b": "모델 필터",
-  "056a7d2d40da10d3": "즐겨찾기만",
-  "c1899370994a56c8": "제공자",
-  "3810eda57e4cf9bb": "레거시 모델 표시",
-  "44e006e05711cd76": "옵션",
-  "e42976095384db57": [["label"], ", ", ["summary"]],
-  "15e5138588b1ae1d": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "남음"
-  ],
-  "a9f93d88f46da966": ["비용의 ", ["share"], " · 토큰 ", ["tokens"], "개"],
-  "cf2ff8847f78cd79": ["알려진 요율 없음 · 토큰 ", ["tokens"], "개"],
-  "f03e8cc5b9869a42": "받아쓰기 완료",
-  "28e0e9951a3121ab": [["status"], ", ", ["destination"], "에 받아쓰는 중"],
-  "26fd3bee79115f93": "받아쓰기 컨트롤을 표시합니다",
-  "c43ff42b3f7fabea": "받아쓰기 컨트롤을 숨깁니다",
-  "81c2282590e549f5": "{count, plural, one {Read terminals {count} time} other {Read terminals {count} times}}",
-  "79cd7c5c29ffa938": "{count, plural, one {Tried to read terminals {count} time} other {Tried to read terminals {count} times}}",
-  "8968a9d89b03e05d": "Thread list",
-  "f4b252e7c5e4136b": "Show project",
-  "ab84a229063fef12": "Project icon and name in front of each thread's details",
-  "c9f144dc405739fb": "Catch up missed runs",
-  "1ba77c3d38f23020": "Catch up missed runs",
-  "ae224eb13ba24a59": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Suggested next steps ", ["count"], " time"],
-        "other": ["Suggested next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "e7c57d9d3fefebb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to suggest next steps ", ["count"], " time"],
-        "other": ["Tried to suggest next steps ", ["count"], " times"]
       }
     ]
   ]
