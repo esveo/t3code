@@ -1,12 +1,6 @@
 import { ReadAloudPreference } from "./readAloud.ts";
 import { EasDeviceHostConfigs, SimlockDeviceHostConfigs, SshDeviceHostConfigs } from "./device.ts";
 import {
-  DEFAULT_IDLE_AUTO_COMPACT_AFTER_MINUTES,
-  DEFAULT_IDLE_AUTO_COMPACT_CONTEXT_TOKENS,
-  IdleAutoCompactAfterMinutes,
-  IdleAutoCompactMinContextTokens,
-} from "./idleAutoCompact.ts"; // Fork
-import {
   DEFAULT_VOICE_CALL_VOICE,
   VoiceCallLanguage,
   VoiceCallPersona,
@@ -1648,14 +1642,6 @@ export const ServerSettings = Schema.Struct({
   parentsAnswerChildQuestions: Schema.Boolean.pipe(
     Schema.withDecodingDefault(Effect.succeed(true)),
   ),
-  /** Fork: Claude threads idle near the end of their 1h prompt cache get `/compact`. */
-  enableIdleAutoCompact: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
-  idleAutoCompactAfterMinutes: IdleAutoCompactAfterMinutes.pipe(
-    Schema.withDecodingDefault(Effect.succeed(DEFAULT_IDLE_AUTO_COMPACT_AFTER_MINUTES)),
-  ),
-  idleAutoCompactMinContextTokens: IdleAutoCompactMinContextTokens.pipe(
-    Schema.withDecodingDefault(Effect.succeed(DEFAULT_IDLE_AUTO_COMPACT_CONTEXT_TOKENS)),
-  ),
   /** Fork: weekdays (0 Sunday to 6 Saturday), and optionally hours, the usage pace of day-long limit windows counts. */
   usagePaceWorkdays: UsagePaceWorkdays.pipe(
     Schema.withDecodingDefault(Effect.succeed([0, 1, 2, 3, 4, 5, 6])),
@@ -2432,10 +2418,6 @@ export const ServerSettingsPatch = Schema.Struct({
   nextStepButtonsEnabled: Schema.optionalKey(Schema.Boolean), // Fork
   enableCrossProjectThreads: Schema.optionalKey(Schema.Boolean), // Fork
   parentsAnswerChildQuestions: Schema.optionalKey(Schema.Boolean), // Fork
-  // Fork: idle auto-compact.
-  enableIdleAutoCompact: Schema.optionalKey(Schema.Boolean),
-  idleAutoCompactAfterMinutes: Schema.optionalKey(IdleAutoCompactAfterMinutes),
-  idleAutoCompactMinContextTokens: Schema.optionalKey(IdleAutoCompactMinContextTokens),
   usagePaceWorkdays: Schema.optionalKey(UsagePaceWorkdays), // Fork
   usagePaceWorkHours: Schema.optionalKey(UsagePaceWorkHours), // Fork
   // Fork: voice call.

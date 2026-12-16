@@ -65,6 +65,7 @@ import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
 import * as ManagedPolicy from "./policy/ManagedPolicy.ts";
 import { secretProviderDefinitions } from "./secrets/secretProviderDefinitions.ts";
 import { watchDirectoryReplacements } from "./watchDirectoryReplacements.ts";
+import { carryOverForkIdleAutoCompact } from "./forkIdleAutoCompactCarryOver.ts"; // Fork
 import {
   readSecretFieldValues,
   sourceControlHostSecretName,
@@ -624,7 +625,11 @@ function decodeSettingsFile(
   const decoded = Exit.isFailure(parsed)
     ? parsed
     : decodePersistedServerSettingsExit(
-        managed.withDefaults(readInstanceBinaryPaths(readMcpServerSnippets(parsed.value))),
+        managed.withDefaults(
+          readInstanceBinaryPaths(
+            readMcpServerSnippets(carryOverForkIdleAutoCompact(parsed.value)),
+          ),
+        ),
       );
   const legacy = decodeLegacyProviderSettingsJsonExit(raw);
   const failure = Exit.isFailure(decoded)

@@ -1147,28 +1147,6 @@ export const SETTINGS_SEARCH_ITEMS = [
       msg("coordinator delegated subagent child question approval answer waiting for you user"),
     ],
   },
-  // Fork: idle auto-compact.
-  {
-    id: "idle-auto-compact",
-    title: msg("Auto-compact idle Claude threads"),
-    to: "/settings/threads",
-    fork: true,
-    searchTerms: [msg("compact context prompt cache idle claude tokens cost expire")],
-  },
-  {
-    id: "idle-auto-compact-after",
-    title: msg("Minutes idle before auto-compact"),
-    to: "/settings/threads",
-    fork: true,
-    searchTerms: [msg("compact idle minutes prompt cache ttl")],
-  },
-  {
-    id: "idle-auto-compact-threshold",
-    title: msg("Minimum context for auto-compact"),
-    to: "/settings/threads",
-    fork: true,
-    searchTerms: [msg("compact context tokens threshold size")],
-  },
   {
     id: "continue-threads-after-server-update",
     title: msg("Continue threads after restarts"),
