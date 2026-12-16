@@ -66,26 +66,3 @@ export const threadProjectId = Effect.fn("forkThreadReach.threadProjectId")(func
   );
   return shell.projectId;
 });
-
-/**
- * The threads t3_thread_list pages through: the calling project's by default,
- * another project's with `projectId`, every project's with scope "all" (both
- * only with cross-project threads on). Same order as `listProjectThreads`.
- */
-export const listThreadsInScope = Effect.fn("forkThreadReach.listThreadsInScope")(function* (
-  threads: Pick<ThreadManagementServiceShape, "listProjectThreads">,
-  input: {
-    readonly scope: "project" | "all" | undefined;
-    readonly projectId: ProjectId;
-    readonly callerProjectId: ProjectId;
-    readonly includeSubagents: boolean;
-  },
-) {
-  if (input.scope === "all" || input.projectId !== input.callerProjectId) {
-    yield* requireCrossProjectThreads("Only the calling project's threads can be listed.");
-  }
-  return yield* threads.listProjectThreads({
-    ...(input.scope === "all" ? {} : { projectId: input.projectId }),
-    includeSubagents: input.includeSubagents,
-  });
-});

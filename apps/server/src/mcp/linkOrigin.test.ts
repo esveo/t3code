@@ -448,7 +448,7 @@ it.layer(makeTestLayer())("work a link starts", (it) => {
       const groupOf = (threadId: ThreadId) =>
         projections.getThreadShell(threadId).pipe(Effect.map((shell) => shell?.group ?? null));
       const listed = (scope: McpInvocationContext.McpInvocationScope) =>
-        call(scope, "t3_thread_list", { allProjects: true }).pipe(
+        call(scope, "t3_thread_list", {}).pipe(
           Effect.map((result) =>
             (
               result.structuredContent as {

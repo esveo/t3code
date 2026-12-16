@@ -1140,7 +1140,7 @@ describe("OrchestratorMcpService provider resolution", () => {
         Layer.provide(
           Layer.mock(ThreadLaunchService.ThreadLaunchService)({
             isNonGitProject: () => Effect.succeed(true),
-            childWorktreeRepositories: () => Effect.succeed(undefined),
+            childWorktreeRepositories: () => Effect.undefined,
           }),
         ),
         Layer.provide(
@@ -2575,7 +2575,7 @@ describe("fork: OrchestratorMcpService across projects", () => {
           own.threads.map((thread) => thread.threadId),
           [callerId],
         );
-        const wider = yield* service.listThreads(scope, { scope: "all" }).pipe(Effect.flip);
+        const wider = yield* service.listThreads(scope, { allProjects: true }).pipe(Effect.flip);
         assert.include(wider.message, "Cross-project threads");
         const other = yield* service
           .listThreads(scope, { projectId: otherProject })
@@ -2597,27 +2597,29 @@ describe("fork: OrchestratorMcpService across projects", () => {
     ),
   );
 
-  it.effect("lists the calling project by default and widens with projectId or scope when on", () =>
-    withService(true, (service) =>
-      Effect.gen(function* () {
-        const ids = (result: { threads: ReadonlyArray<{ threadId: ThreadId }> }) =>
-          result.threads.map((thread) => thread.threadId);
-        const own = yield* service.listThreads(scope, {});
-        assert.equal(own.projectId, callerProject);
-        assert.deepEqual(ids(own), [callerId]);
-        const other = yield* service.listThreads(scope, { projectId: otherProject });
-        assert.equal(other.projectId, otherProject);
-        assert.deepEqual(ids(other), [otherId]);
-        const all = yield* service.listThreads(scope, { scope: "all" });
-        assert.deepEqual(
-          all.threads.map((thread) => [thread.threadId, thread.projectId]).toSorted(),
-          [
-            [callerId, callerProject],
-            [otherId, otherProject],
-          ].toSorted(),
-        );
-      }),
-    ),
+  it.effect(
+    "lists the calling project by default and widens with projectId or allProjects when on",
+    () =>
+      withService(true, (service) =>
+        Effect.gen(function* () {
+          const ids = (result: { threads: ReadonlyArray<{ threadId: ThreadId }> }) =>
+            result.threads.map((thread) => thread.threadId);
+          const own = yield* service.listThreads(scope, {});
+          assert.equal(own.projectId, callerProject);
+          assert.deepEqual(ids(own), [callerId]);
+          const other = yield* service.listThreads(scope, { projectId: otherProject });
+          assert.equal(other.projectId, otherProject);
+          assert.deepEqual(ids(other), [otherId]);
+          const all = yield* service.listThreads(scope, { allProjects: true });
+          assert.deepEqual(
+            all.threads.map((thread) => [thread.threadId, thread.projectId]).toSorted(),
+            [
+              [callerId, callerProject],
+              [otherId, otherProject],
+            ].toSorted(),
+          );
+        }),
+      ),
   );
 });
 
