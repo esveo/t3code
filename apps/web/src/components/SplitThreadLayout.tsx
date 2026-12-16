@@ -1,6 +1,7 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
+import { useMessages } from "gt-react";
 import { GripVerticalIcon, SquareArrowOutUpRightIcon, XIcon } from "lucide-react";
 import {
   useCallback,
@@ -18,6 +19,9 @@ import { SidebarInset } from "./ui/sidebar";
 import { Button } from "./ui/button";
 import { cn } from "~/lib/utils";
 import { useThreadShell } from "../state/entities";
+import { useClientSettings } from "../hooks/useSettings";
+import { popOutThread } from "../threadPopoutActions";
+import { threadPopoutsSupported, useThreadPopout } from "../threadPopoutStore";
 import { useEnvironmentThread } from "../state/threads";
 import { useEnvironmentQuery } from "../state/query";
 import { environmentShell } from "../state/shell";
@@ -50,7 +54,7 @@ import {
   type SplitLeaf,
 } from "./split/splitLayout.logic";
 import { ChatPaneContext } from "./split/chatPane";
-import { isPopoutWindow, openThreadPopout } from "./split/threadPopout";
+import { PoppedOutThreadState } from "./ThreadPopoutHost";
 import { ThreadRouteView } from "./ThreadRouteView";
 import { BackgroundThreadContext } from "./chat/backgroundThread";
 
@@ -200,16 +204,6 @@ export function SplitThreadLayout({
     [navigateToThread, setLayout],
   );
 
-  // A pane leaves the grid for a window of its own. The pane only closes once
-  // the window is really open, so a blocked popup leaves the layout untouched.
-  const popOutPane = useCallback(
-    (leafId: string, threadRef: ScopedThreadRef) => {
-      if (!openThreadPopout(threadRef)) return;
-      closePane(leafId);
-    },
-    [closePane],
-  );
-
   const drop = useCallback(
     (source: SplitDragSource, { leafId, zone }: DropTarget) => {
       const current = useSplitThreadStore.getState().layout;
@@ -291,21 +285,6 @@ export function SplitThreadLayout({
     [setLayout],
   );
 
-  // A popout window is one thread's window: it never grows a grid, whatever
-  // the shared layout says, and whatever it navigates to.
-  if (isPopoutWindow()) {
-    return (
-      <BackgroundThreadContext value={background}>
-        <SidebarInset
-          className="h-svh min-h-0 overflow-hidden overscroll-y-none md:h-dvh"
-          inert={background}
-        >
-          <ThreadRouteView target={target} background={background} bare />
-        </SidebarInset>
-      </BackgroundThreadContext>
-    );
-  }
-
   return (
     <BackgroundThreadContext value={background}>
       <SidebarInset
@@ -328,7 +307,6 @@ export function SplitThreadLayout({
                   leaf={leaf}
                   routeThreadRef={routeThreadRef}
                   onClose={() => closePane(leaf.id)}
-                  onPopOut={(threadRef) => popOutPane(leaf.id, threadRef)}
                   onDragStart={(title) => setDrag({ kind: "leaf", leafId: leaf.id, title })}
                 />
               ) : null}
@@ -404,18 +382,21 @@ function PaneHeader({
   leaf,
   routeThreadRef,
   onClose,
-  onPopOut,
   onDragStart,
 }: {
   leaf: SplitLeaf;
   routeThreadRef: ScopedThreadRef | null;
   onClose: () => void;
-  onPopOut: (threadRef: ScopedThreadRef) => void;
   onDragStart: (title: string) => void;
 }) {
   const threadRef = leaf.thread === "route" ? routeThreadRef : leaf.thread;
   const shell = useThreadShell(threadRef);
   const title = shell?.title ?? "New thread";
+  const m = useMessages();
+  // Upstream's pop-out is a Labs feature; a popped-out pane offers its way back in its body.
+  const popoutEnabled = useClientSettings((settings) => settings.threadPopoutWindowsEnabled);
+  const poppedOut = useThreadPopout(threadRef) !== undefined;
+  const canPopOut = threadPopoutsSupported && popoutEnabled && !poppedOut;
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || (event.target as Element).closest("button")) return;
@@ -446,13 +427,13 @@ function PaneHeader({
     >
       <GripVerticalIcon className="size-3.5 shrink-0 opacity-60" />
       <span className="min-w-0 flex-1 truncate">{title}</span>
-      {threadRef ? (
+      {threadRef && canPopOut ? (
         <Button
           aria-label="Open pane in a new window"
           size="icon-xs"
           variant="ghost"
           className="shrink-0"
-          onClick={() => onPopOut(threadRef)}
+          onClick={() => popOutThread(threadRef, m)}
         >
           <SquareArrowOutUpRightIcon />
         </Button>
@@ -493,11 +474,14 @@ function PaneThreadView({
     draftThreadExists: false,
   });
 
+  const poppedOut = useThreadPopout(threadRef) !== undefined;
+
   const handleMissing = useEffectEvent(onMissing);
   useEffect(() => {
     if (renderState === "missing") handleMissing();
   }, [renderState]);
 
+  if (poppedOut) return <PoppedOutThreadState threadRef={threadRef} />;
   if (renderState === "ready" || (renderState === "loading" && threadShell !== null)) {
     return (
       <ChatView

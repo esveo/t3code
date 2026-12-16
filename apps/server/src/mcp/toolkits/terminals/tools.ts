@@ -10,8 +10,12 @@ import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";
 
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
+import { areTerminalToolsOn } from "../../McpOrchestrationTools.ts";
 import { OrchestratorV2 } from "../../../orchestration-v2/Orchestrator.ts";
 import * as TerminalManager from "../../../terminal/Manager.ts";
+
+// Off by default: the two tools cost every thread tokens, and few use them.
+const whileTerminalToolsOn = McpInvocationContext.hiddenFromOutsideClientsWhen(areTerminalToolsOn);
 
 const dependencies = [
   McpInvocationContext.McpInvocationContext,
@@ -143,7 +147,7 @@ const ListTerminalsTool = Tool.make("list_terminals", {
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, true)
   .annotate(Tool.OpenWorld, false)
-  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+  .annotate(McpSchema.EnabledWhen, whileTerminalToolsOn);
 
 const ReadTerminalTool = Tool.make("read_terminal", {
   description:
@@ -158,6 +162,6 @@ const ReadTerminalTool = Tool.make("read_terminal", {
   .annotate(Tool.Destructive, false)
   .annotate(Tool.Idempotent, true)
   .annotate(Tool.OpenWorld, false)
-  .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
+  .annotate(McpSchema.EnabledWhen, whileTerminalToolsOn);
 
 export const TerminalsToolkit = Toolkit.make(ListTerminalsTool, ReadTerminalTool);

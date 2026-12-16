@@ -1147,27 +1147,13 @@ export const SETTINGS_SEARCH_ITEMS = [
       msg("coordinator delegated subagent child question approval answer waiting for you user"),
     ],
   },
-  // Fork: idle auto-compact.
+  // Fork: the agents' terminal reading tools.
   {
-    id: "idle-auto-compact",
-    title: msg("Auto-compact idle Claude threads"),
+    id: "terminal-tools",
+    title: msg("Agents read terminals"),
     to: "/settings/threads",
     fork: true,
-    searchTerms: [msg("compact context prompt cache idle claude tokens cost expire")],
-  },
-  {
-    id: "idle-auto-compact-after",
-    title: msg("Minutes idle before auto-compact"),
-    to: "/settings/threads",
-    fork: true,
-    searchTerms: [msg("compact idle minutes prompt cache ttl")],
-  },
-  {
-    id: "idle-auto-compact-threshold",
-    title: msg("Minimum context for auto-compact"),
-    to: "/settings/threads",
-    fork: true,
-    searchTerms: [msg("compact context tokens threshold size")],
+    searchTerms: [msg("terminal output log dev server read list tools mcp tokens")],
   },
   {
     id: "continue-threads-after-server-update",

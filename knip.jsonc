@@ -77,7 +77,6 @@
         "src/mcp/toolkits/terminals/tools.ts": ["exports"],
         "src/mcp/toolkits/threads/**": ["exports"],
         "src/orchestration-v2/Adapters/ClaudeUndeliveredPrompts.ts": ["exports"],
-        "src/orchestration-v2/IdleAutoCompactWorker.ts": ["exports"],
         "src/threadDecisions/**": ["exports"],
         "src/threadOrchestration/**": ["exports"],
         "src/voiceCall/**": ["exports"],

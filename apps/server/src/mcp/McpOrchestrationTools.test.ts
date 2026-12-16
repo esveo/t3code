@@ -24,7 +24,10 @@ import * as McpToolAccess from "./McpToolAccess.ts";
 import * as McpToolAccessTestkit from "./McpToolAccess.testkit.ts";
 import { ThreadsToolkit } from "./toolkits/threads/tools.ts";
 import { VoiceCallToolkit } from "./toolkits/voiceCall/tools.ts";
+import { TerminalsToolkit } from "./toolkits/terminals/tools.ts";
 import { VoiceCallService } from "../voiceCall/VoiceCallService.ts";
+import { OrchestratorV2 } from "../orchestration-v2/Orchestrator.ts";
+import * as TerminalManager from "../terminal/Manager.ts";
 
 /** Test settings that announce every update, as the real service does. */
 const SettingsLive = Layer.effect(
@@ -67,11 +70,22 @@ const VoiceCallToolkitStubLive = McpHttpServer.toolkitRegistration(
   }),
 );
 
+const TerminalsToolkitStubLive = McpHttpServer.toolkitRegistration(
+  TerminalsToolkit,
+  McpToolAccess.toLayer(TerminalsToolkit, {
+    list_terminals: McpToolAccess.reads(() => Effect.succeed({ threadId: "t", terminals: [] })),
+    read_terminal: McpToolAccess.reads(() => Effect.die("unused")),
+  }),
+);
+
 const TestLayer = McpHttpServer.layerMcpTransport(
-  Layer.mergeAll(ThreadsToolkitStubLive, VoiceCallToolkitStubLive),
+  Layer.mergeAll(ThreadsToolkitStubLive, VoiceCallToolkitStubLive, TerminalsToolkitStubLive),
 ).pipe(
   Layer.provide(McpToolAccessTestkit.liveThreadsLayer),
-  Layer.provide(Layer.mock(VoiceCallService)({})),
+  // The stub handlers never reach these.
+  Layer.provide(Layer.succeed(VoiceCallService, {} as never)),
+  Layer.provide(Layer.succeed(OrchestratorV2, {} as never)),
+  Layer.provide(Layer.succeed(TerminalManager.TerminalManager, {} as never)),
   Layer.provide(
     Layer.succeed(ServerEnvironment.ServerEnvironment, {
       getEnvironmentId: Effect.succeed(EnvironmentId.make("environment-1")),
@@ -214,6 +228,26 @@ it.effect("offers the decision tools only while their switch is on, live", () =>
       expect(yield* nextEvent).toBe(listChanged);
       expect(yield* listTools).not.toContain("voice_say");
       expect(yield* callVoiceSay).toMatchObject({
+        error: { message: expect.stringMatching(/not found/) },
+      });
+
+      // Terminal tools off (the default): neither listed nor callable.
+      const terminalTools = ["list_terminals", "read_terminal"];
+      const callListTerminals = rpc("tools/call", { name: "list_terminals", arguments: {} });
+      expect((yield* listTools).filter((name) => terminalTools.includes(name))).toEqual([]);
+      expect(yield* callListTerminals).toMatchObject({
+        error: { message: expect.stringMatching(/not found/) },
+      });
+
+      yield* settings.updateSettings({ terminalToolsEnabled: true });
+      expect(yield* nextEvent).toBe(listChanged);
+      expect(yield* listTools).toEqual(expect.arrayContaining(terminalTools));
+      expect(yield* callListTerminals).toMatchObject({ result: { isError: false } });
+
+      yield* settings.updateSettings({ terminalToolsEnabled: false });
+      expect(yield* nextEvent).toBe(listChanged);
+      expect((yield* listTools).filter((name) => terminalTools.includes(name))).toEqual([]);
+      expect(yield* callListTerminals).toMatchObject({
         error: { message: expect.stringMatching(/not found/) },
       });
       expect(yield* Queue.size(events)).toBe(0);

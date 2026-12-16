@@ -53,7 +53,6 @@ import { m } from "../i18n/messages.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import { makeAltMenuTap } from "./AltMenuTap.ts";
 import { makeQuitShortcutHandler } from "./QuitHold.ts";
-import { isThreadPopoutUrl, resolvePopoutWindowOptions } from "./popoutWindow.ts";
 import { readForkNormalBounds } from "./forkWindowDisplay.ts";
 import { copyContextMenuImage } from "./ContextMenuImage.ts";
 import { installMainWindowRemoteRequestHeaderPolicy } from "./RemoteRequestHeaders.ts";
@@ -451,24 +450,17 @@ export const make = Effect.gen(function* () {
     }
   });
 
-  // Electron's first-window fallback can select the unregistered connecting
-  // splash or a thread popout; exclude both so main creation retries.
-  const popoutWindows = new Set<Electron.BrowserWindow>();
-
-  const withoutSecondaryWindow = (window: Option.Option<Electron.BrowserWindow>) =>
+  // Electron's first-window fallback can select the unregistered connecting splash; exclude it so main creation retries.
+  const withoutSplash = (window: Option.Option<Electron.BrowserWindow>) =>
     Ref.get(splashWindowRef).pipe(
       Effect.map((splash) =>
-        Option.isSome(window) &&
-        ((Option.isSome(splash) && window.value === splash.value) ||
-          popoutWindows.has(window.value))
+        Option.isSome(splash) && Option.isSome(window) && window.value === splash.value
           ? Option.none<Electron.BrowserWindow>()
           : window,
       ),
     );
 
-  const currentMainWindow = electronWindow.currentMainOrFirst.pipe(
-    Effect.flatMap(withoutSecondaryWindow),
-  );
+  const currentMainWindow = electronWindow.currentMainOrFirst.pipe(Effect.flatMap(withoutSplash));
 
   const zoomWindow = Effect.fn("desktop.window.zoomWindow")(function* (
     window: Electron.BrowserWindow,
@@ -669,11 +661,7 @@ export const make = Effect.gen(function* () {
     window.webContents.on("dom-ready", () => {
       void trackHostComposition(window.webContents).catch(() => {});
     });
-    const guardWebviewAttach = (
-      event: Electron.Event,
-      webPreferences: Electron.WebPreferences,
-      params: Record<string, string>,
-    ) => {
+    window.webContents.on("will-attach-webview", (event, webPreferences, params) => {
       if (
         typeof params.partition !== "string" ||
         !previewManager.isBrowserPartition(params.partition)
@@ -703,8 +691,7 @@ export const make = Effect.gen(function* () {
           PRIMARY_PASTE_DISABLED_ARGUMENT,
         ];
       }
-    };
-    window.webContents.on("will-attach-webview", guardWebviewAttach);
+    });
 
     const contextMenuContents = new WeakSet<Electron.WebContents>();
     const installContextMenu = (
@@ -821,16 +808,8 @@ export const make = Effect.gen(function* () {
           }),
         );
       });
-      contents.on("did-create-window", (popup, details) => {
+      contents.on("did-create-window", (popup) => {
         installContextMenu(popup, popup.webContents, isBrowserContents);
-        if (!isThreadPopoutUrl({ applicationUrl, targetUrl: details.url })) return;
-        popoutWindows.add(popup);
-        popup.on("closed", () => popoutWindows.delete(popup));
-        // A popout carries the desktop bridge preload, so it gets the main
-        // window's guards: no foreign page may load into it or open from it.
-        popup.webContents.setWindowOpenHandler(handleWindowOpen);
-        popup.webContents.on("will-navigate", guardNavigation);
-        popup.webContents.on("will-attach-webview", guardWebviewAttach);
       });
     };
     installContextMenu(window, window.webContents);
@@ -847,41 +826,26 @@ export const make = Effect.gen(function* () {
       }
       return { action: "deny" } as const;
     };
-    const handleWindowOpen = ({
-      url,
-      features,
-      frameName,
-    }: Electron.HandlerDetails): Electron.WindowOpenHandlerResponse => {
-      if (isThreadPopoutUrl({ applicationUrl, targetUrl: url })) {
-        return {
-          action: "allow",
-          overrideBrowserWindowOptions: resolvePopoutWindowOptions({
-            features,
-            backgroundColor: getInitialWindowBackgroundColor(shouldUseDarkColors),
-            preloadPath: environment.preloadPath,
-            title: environment.displayName,
-          }),
-        };
+    window.webContents.setWindowOpenHandler((details) => {
+      if (details.url !== "about:blank" || !allowedThreadPopoutNames.delete(details.frameName)) {
+        return openWebLink(details);
       }
-      if (url === "about:blank" && allowedThreadPopoutNames.delete(frameName)) {
-        const { workAreaSize } = Electron.screen.getDisplayMatching(window.getBounds());
-        return {
-          action: "allow",
-          overrideBrowserWindowOptions: {
-            width: Math.min(THREAD_POPOUT_SIZE.width, workAreaSize.width),
-            height: Math.min(THREAD_POPOUT_SIZE.height, workAreaSize.height),
-            minWidth: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.width,
-            minHeight: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.height,
-            autoHideMenuBar: true,
-            backgroundColor: window.getBackgroundColor(),
-            ...iconOption,
-            // The chat draws its own header, like the main window.
-            ...getWindowTitleBarOptions(shouldUseDarkColors, environment.platform),
-          },
-        };
-      }
-      return openWebLink({ url });
-    };
+      const { workAreaSize } = Electron.screen.getDisplayMatching(window.getBounds());
+      return {
+        action: "allow",
+        overrideBrowserWindowOptions: {
+          width: Math.min(THREAD_POPOUT_SIZE.width, workAreaSize.width),
+          height: Math.min(THREAD_POPOUT_SIZE.height, workAreaSize.height),
+          minWidth: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.width,
+          minHeight: DesktopAppSettings.MIN_MAIN_WINDOW_SIZE.height,
+          autoHideMenuBar: true,
+          backgroundColor: window.getBackgroundColor(),
+          ...iconOption,
+          // The chat draws its own header, like the main window.
+          ...getWindowTitleBarOptions(shouldUseDarkColors, environment.platform),
+        },
+      };
+    });
     // Chromium asks this before handing a navigation to an OS protocol handler, and grants it
     // when nothing answers. External links are opened through ElectronShell only.
     window.webContents.session.setPermissionRequestHandler((_contents, permission, callback) =>
@@ -897,7 +861,7 @@ export const make = Effect.gen(function* () {
       );
       if (spellCheckerLanguages) session.setSpellCheckerLanguages(spellCheckerLanguages);
     }
-    const guardNavigation = (event: Electron.Event, url: string) => {
+    window.webContents.on("will-navigate", (event, url) => {
       if (
         isSameOriginRendererNavigation({
           applicationUrl,
@@ -911,9 +875,7 @@ export const make = Effect.gen(function* () {
       if (Option.isSome(ElectronShell.parseSafeExternalUrl(url))) {
         void runPromise(electronShell.openExternal(url));
       }
-    };
-    window.webContents.setWindowOpenHandler(handleWindowOpen);
-    window.webContents.on("will-navigate", guardNavigation);
+    });
 
     const quitShortcutHandler = makeQuitShortcutHandler({
       platform: environment.platform,
@@ -938,14 +900,7 @@ export const make = Effect.gen(function* () {
         void runPromise(electronApp.quit);
       },
     });
-    window.webContents.on("did-create-window", (popout, details) => {
-      if (isThreadPopoutUrl({ applicationUrl, targetUrl: details.url })) {
-        popout.webContents.setWindowOpenHandler(handleWindowOpen);
-        popout.webContents.on("will-navigate", guardNavigation);
-        popout.webContents.on("will-attach-webview", guardWebviewAttach);
-        return;
-      }
-      const { frameName } = details;
+    window.webContents.on("did-create-window", (popout, { frameName }) => {
       threadPopouts.set(frameName, popout);
       // The app runs in this window's page. A covered or minimized page stops its frames,
       // timers and resize observers, which would freeze every pop-out it draws.
