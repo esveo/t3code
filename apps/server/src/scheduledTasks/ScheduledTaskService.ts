@@ -82,7 +82,6 @@ import {
   launchScheduledSubthread,
   resolveSpawnAsSubthread,
   spawnsAsSubthread,
-  validateThreadBinding,
 } from "./forkSubthreadRun.ts";
 import { ThreadCoordinators } from "../threadOrchestration/ThreadCoordinators.ts";
 import {
@@ -560,8 +559,6 @@ export const layer = Layer.effect(
     const scheduler = yield* Scheduler.Scheduler;
     const readWebhookOrigin = yield* ScheduledTaskWebhookOrigin;
     const forkCoordinators = yield* Effect.serviceOption(ThreadCoordinators);
-    // Webhook deliveries for one task dispatch in arrival order rather than
-    // being dropped while an earlier delivery is still dispatching.
     const managedPolicy = yield* ManagedPolicy.ManagedPolicy;
     const processRunner = yield* Effect.serviceOption(ProcessRunner.ProcessRunner);
     // Scratch, and a plain folder holding no repository, cannot hold a worktree; a plain
@@ -2015,6 +2012,30 @@ export const layer = Layer.effect(
         }),
       );
 
+    const requireDestinationThread = Effect.fn("ScheduledTaskService.requireDestinationThread")(
+      function* (threadId: ThreadId, projectId: ProjectId, taskId: ScheduledTaskId) {
+        const thread = yield* threadManagement
+          .getThreadShell(threadId)
+          .pipe(
+            Effect.mapError((cause) =>
+              taskError("Could not read the destination thread.", { taskId, cause }),
+            ),
+          );
+        if (thread === null || thread.deletedAt !== null) {
+          return yield* taskError("That thread no longer exists.", { taskId });
+        }
+        if (thread.archivedAt !== null) {
+          return yield* taskError(
+            "That thread is archived. Unarchive it or pick another destination.",
+            { taskId },
+          );
+        }
+        if (thread.projectId !== projectId) {
+          return yield* taskError("That thread belongs to a different project.", { taskId });
+        }
+      },
+    );
+
     const upsert: ScheduledTaskService["Service"]["upsert"] = Effect.fn(
       "ScheduledTaskService.upsert",
     )(function* (input) {
@@ -2056,11 +2077,7 @@ export const layer = Layer.effect(
       const threadId = threadMode === "new_thread" || movedOffThread ? null : keptThreadId;
       // An unchanged destination is not rechecked, so a task on an archived thread stays editable.
       if (threadId !== null && threadId !== existingTask?.threadId) {
-        yield* validateThreadBinding(
-          threadManagement,
-          { id, projectId: input.projectId, threadId },
-          existingTask,
-        );
+        yield* requireDestinationThread(threadId, input.projectId, id);
       }
       // Refused on save rather than at run time; a disabled task can still be saved, so one
       // stored above the ceiling can be turned off before its mode is lowered. A task bound to a

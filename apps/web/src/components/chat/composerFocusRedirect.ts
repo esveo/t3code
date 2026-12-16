@@ -9,7 +9,7 @@ export const TYPE_TO_FOCUS_EDITABLE_SELECTOR = [
   '[contenteditable="plaintext-only"]',
   '[role="textbox"]',
 ].join(",");
-export const TYPE_TO_FOCUS_INTERACTIVE_SELECTOR = [
+const TYPE_TO_FOCUS_INTERACTIVE_SELECTOR = [
   "button",
   "a[href]",
   "summary",
@@ -115,12 +115,6 @@ export function shouldTypeToFocusComposer(event: KeyboardEvent): boolean {
   if (event.key.length !== 1) return false;
   if (!shouldRedirectInputToComposer(event)) return false;
   if (isSurfaceLauncherKey(event)) return false;
-  if (
-    isKeyClaimedInPath(event) ||
-    eventPathContainsSelector(event, TYPE_TO_FOCUS_INTERACTIVE_SELECTOR)
-  ) {
-    return false;
-  }
   if (isPendingUserInputOptionKey(event)) return false;
   if (isKeyClaimedInPath(event)) return false;
 

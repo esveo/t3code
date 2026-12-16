@@ -35,57 +35,6 @@ export function resolveSpawnAsSubthread(
   return input.spawnAsSubthread ?? existing?.spawnAsSubthread ?? false;
 }
 
-/**
- * Refuses binding a task to a thread outside its project. Only a new or
- * changed binding is checked, so a task whose thread was deleted later can
- * still be edited (its runs fail and say why).
- */
-export const validateThreadBinding = Effect.fn("forkSubthreadRun.validateThreadBinding")(function* (
-  threadManagement: Pick<
-    ThreadManagementService.ThreadManagementService["Service"],
-    "getThreadShell"
-  >,
-  input: {
-    readonly id: ScheduledTask["id"];
-    readonly projectId: ScheduledTask["projectId"];
-    readonly threadId: string | null;
-  },
-  existing: Pick<ScheduledTask, "projectId" | "threadId"> | null,
-) {
-  if (input.threadId === null) return;
-  if (existing?.threadId === input.threadId && existing.projectId === input.projectId) return;
-  const shell = yield* threadManagement.getThreadShell(ThreadId.make(input.threadId)).pipe(
-    Effect.mapError(
-      (cause) =>
-        new ScheduledTaskError({
-          message: "Could not read the destination thread.",
-          taskId: input.id,
-          cause,
-        }),
-    ),
-  );
-  if (shell?.archivedAt !== null && shell?.archivedAt !== undefined) {
-    return yield* new ScheduledTaskError({
-      message: "That thread is archived. Unarchive it or pick another destination.",
-      taskId: input.id,
-    });
-  }
-  if (shell !== null && shell.deletedAt !== null) {
-    return yield* new ScheduledTaskError({
-      message: `Thread '${input.threadId}' does not exist.`,
-      taskId: input.id,
-    });
-  }
-  if (shell?.projectId === input.projectId) return;
-  return yield* new ScheduledTaskError({
-    message:
-      shell === null
-        ? `Thread '${input.threadId}' does not exist.`
-        : `'${shell.title}' belongs to another project.`,
-    taskId: input.id,
-  });
-});
-
 interface ScheduledSubthreadTypes {
   services: {
     readonly threadLaunch: ThreadLaunchService.ThreadLaunchService["Service"];

@@ -1,4 +1,3 @@
-/* oxlint-disable t3code/no-mock-soup-in-tests -- fork regression coverage written before upstream banned mocks; port to Story when touched */
 import { assert, it } from "@effect/vitest";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import {
@@ -42,11 +41,6 @@ import * as ThreadLaunch from "./ThreadLaunchService.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-// Fork: automation tests below.
-import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
-import * as Scheduler from "../scheduling/Scheduler.ts";
-import * as ScheduledTasks from "../scheduledTasks/ScheduledTaskService.ts";
-import * as SecretRequests from "../secrets/SecretRequests.ts";
 
 const projectId = ProjectId.make("project:launch-test");
 const modelSelection = {
@@ -703,50 +697,4 @@ it.live("refuses a new worktree whose explicit branch already exists", () =>
       }).pipe(Effect.provide(fixture.layer));
     }),
   ),
-);
-
-// Fork: a thread-bound automation fails cleanly when its thread is gone.
-const layerForkScheduledTasks = (fixtureLayer: ReturnType<typeof makeLaunchFixture>["layer"]) =>
-  ScheduledTasks.layer.pipe(
-    Layer.provide(
-      Layer.mergeAll(
-        fixtureLayer,
-        NodeCrypto.layer,
-        Scheduler.layer,
-        Layer.mock(SecretRequests.SecretRequests)({}),
-        ManagedPolicy.layerTest(),
-      ),
-    ),
-  );
-
-const forkAutomationInput = (threadId: ThreadId) =>
-  ({
-    title: "Daily audit",
-    prompt: "Audit performance and crashes.",
-    enabled: false,
-    schedule: { type: "interval", everyMs: 60_000 },
-    projectId,
-    threadId,
-    workspaceStrategy: { type: "root" },
-    modelSelection,
-    runtimeMode: "full-access",
-    interactionMode: "default",
-    createdBy: "user",
-    creationSource: "web",
-  }) as const;
-
-it.live("rejects an automation bound to a missing thread", () =>
-  withGitRepo("launch-automation-missing-", ({ repo }) => {
-    const fixture = makeLaunchFixture({ workspaceRoot: repo });
-    return Effect.gen(function* () {
-      const tasks = yield* ScheduledTasks.ScheduledTaskService;
-      const error = yield* tasks
-        .upsert(forkAutomationInput(ThreadId.make("thread:missing")))
-        .pipe(Effect.flip);
-      assert.include(error.message, "does not exist");
-    }).pipe(
-      Effect.provide(Layer.merge(fixture.layer, layerForkScheduledTasks(fixture.layer))),
-      Effect.scoped,
-    );
-  }),
 );

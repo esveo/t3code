@@ -6,7 +6,6 @@ import {
   ProjectId,
   type Project,
   type ProjectCreatePayload,
-  type ProjectSettingsOverrides,
   type ProjectTrackedFolder,
   type ProjectUpdatePayload,
   type ProjectSnapshot,
@@ -14,7 +13,6 @@ import {
 } from "@t3tools/contracts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
-import { resolveProjectScripts } from "@t3tools/shared/projectScripts";
 import * as Clock from "effect/Clock";
 import { isWslSharePath, normalizeProjectPathForComparison } from "@t3tools/shared/path";
 import * as Context from "effect/Context";
@@ -27,7 +25,6 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import type * as Types from "effect/Types";
 import * as Semaphore from "effect/Semaphore";
 
 import { withCommandMetrics } from "../observability/Metrics.ts";
@@ -134,7 +131,6 @@ export class ProjectOperationError extends Schema.TaggedError<ProjectOperationEr
       "list-threads",
       "delete-thread",
       "dispatch-project-command",
-      "update-settings",
     ]),
     projectId: Schema.optional(ProjectId),
     workspaceRoot: Schema.optional(Schema.String),
@@ -236,7 +232,6 @@ export const make = Effect.gen(function* () {
   const toProject = (
     row: ProjectStore.ProjectRow,
     enrichment: ProjectEnrichmentService.ProjectEnrichment | null,
-    settings: Parameters<typeof resolveProjectScripts>[0],
   ): Project => ({
     id: row.projectId,
     title: row.title,
@@ -247,7 +242,7 @@ export const make = Effect.gen(function* () {
     defaultThreadEnvMode: row.defaultThreadEnvMode,
     autoPull: row.autoPull,
     projectIcon: row.projectIcon,
-    scripts: resolveProjectScripts(settings, { id: row.projectId, scripts: row.scripts }),
+    scripts: row.scripts,
     trackedFolders: row.trackedFolders,
     pinnedAt: row.pinnedAt,
     archivedAt: row.archivedAt,
@@ -305,12 +300,8 @@ export const make = Effect.gen(function* () {
       row.deletedAt === null
         ? yield* projectEnrichment.getAvailable(row.workspaceRoot)
         : yield* projectEnrichment.peek(row.workspaceRoot);
-    return toProject(row, enrichment, yield* readSettings);
+    return toProject(row, enrichment);
   });
-
-  const readSettings = serverSettings.getSettings.pipe(
-    Effect.mapError((cause) => new ProjectOperationError({ operation: "read-project", cause })),
-  );
 
   const readRow = (projectId: ProjectId, options?: { readonly includeDeleted?: boolean }) =>
     projects
@@ -604,45 +595,50 @@ export const make = Effect.gen(function* () {
     return Option.isNone(row) ? Option.none() : Option.some(yield* hydrate(row.value));
   });
 
-  // Clients read these from the project's settings override; the row's copies apply only before settings fold.
-  const writeSettingsOverrides = Effect.fn("ProjectService.writeSettingsOverrides")(function* (
+  // Once project settings are folded, project defaults resolve from Settings only, where the app's editor saves them.
+  const saveProjectSettings = (
     projectId: ProjectId,
     input: Pick<
-      ProjectUpdatePayload,
+      ProjectUpdateInput,
       "scripts" | "defaultModelSelection" | "defaultThreadEnvMode" | "autoPull"
     >,
-  ) {
-    if (
-      input.scripts === undefined &&
-      input.defaultModelSelection === undefined &&
-      input.defaultThreadEnvMode === undefined &&
-      input.autoPull === undefined
-    ) {
-      return;
-    }
-    const settings = yield* readSettings;
-    const entry: Types.Mutable<ProjectSettingsOverrides> = {
-      ...settings.projectSettingsOverrides[projectId],
-    };
-    if (input.scripts !== undefined) entry.defaultProjectScripts = input.scripts;
-    if (input.autoPull !== undefined) entry.defaultAutoPull = input.autoPull;
-    // A null project field meant "use the environment default", which is no override.
-    if (input.defaultModelSelection === null) delete entry.defaultModelSelection;
-    else if (input.defaultModelSelection !== undefined) {
-      entry.defaultModelSelection = input.defaultModelSelection;
-    }
-    if (input.defaultThreadEnvMode === null) delete entry.defaultThreadEnvMode;
-    else if (input.defaultThreadEnvMode !== undefined) {
-      entry.defaultThreadEnvMode = input.defaultThreadEnvMode;
-    }
-    yield* serverSettings
-      .updateSettings({ projectSettingsOverrides: { [projectId]: entry } })
-      .pipe(
-        Effect.mapError(
-          (cause) => new ProjectOperationError({ operation: "update-settings", projectId, cause }),
-        ),
-      );
-  });
+  ) =>
+    input.scripts === undefined &&
+    input.defaultModelSelection === undefined &&
+    input.defaultThreadEnvMode === undefined &&
+    input.autoPull === undefined
+      ? Effect.void
+      : serverSettings.getSettings.pipe(
+          // A patch replaces the project's whole entry, so its other overrides are carried over.
+          Effect.flatMap(({ projectSettingsOverrides }) => {
+            const entry = {
+              ...projectSettingsOverrides[projectId],
+              ...(input.scripts === undefined ? {} : { defaultProjectScripts: input.scripts }),
+              ...(input.defaultModelSelection == null
+                ? {}
+                : { defaultModelSelection: input.defaultModelSelection }),
+              ...(input.defaultThreadEnvMode == null
+                ? {}
+                : { defaultThreadEnvMode: input.defaultThreadEnvMode }),
+              ...(input.autoPull === undefined ? {} : { defaultAutoPull: input.autoPull }),
+            };
+            // A cleared project default inherits the machine's setting again.
+            if (input.defaultModelSelection === null) delete entry.defaultModelSelection;
+            if (input.defaultThreadEnvMode === null) delete entry.defaultThreadEnvMode;
+            return serverSettings.updateSettings({
+              projectSettingsOverrides: { [projectId]: entry },
+            });
+          }),
+          Effect.asVoid,
+          Effect.mapError(
+            (cause) =>
+              new ProjectOperationError({
+                operation: "dispatch-project-command",
+                projectId,
+                cause,
+              }),
+          ),
+        );
 
   const create: ProjectService["Service"]["create"] = Effect.fn("ProjectService.create")(
     function* (input) {
@@ -672,7 +668,7 @@ export const make = Effect.gen(function* () {
           trackedFolders,
         },
         undefined,
-        writeSettingsOverrides(input.projectId, {
+        saveProjectSettings(input.projectId, {
           scripts: input.scripts,
           defaultModelSelection: input.defaultModelSelection,
         }),
@@ -782,7 +778,7 @@ export const make = Effect.gen(function* () {
           );
           return { ...command, trackedFolders };
         }),
-        writeSettingsOverrides(input.projectId, input),
+        saveProjectSettings(input.projectId, input),
       );
       if (workspaceRoot !== previousRoot || input.faviconPath !== undefined) {
         yield* projectEnrichment.invalidate([previousRoot, workspaceRoot]);
@@ -1022,14 +1018,13 @@ export const make = Effect.gen(function* () {
   const listPage: ProjectService["Service"]["listPage"] = Effect.fn("ProjectService.listPage")(
     function* ({ cursor, limit }) {
       const rows = (yield* listRows).filter((project) => project.deletedAt === null);
-      const settings = yield* readSettings;
       const projects = yield* Effect.forEach(
         rows.slice(cursor, cursor + limit),
         (row) =>
           // A catalog lookup needs repository identities. Refreshing every project's folders
           // here competes with turn startup for the same filesystem workers.
           projectEnrichment.getAvailable(row.workspaceRoot).pipe(
-            Effect.map((enrichment) => toProject(row, enrichment, settings)),
+            Effect.map((enrichment) => toProject(row, enrichment)),
             Effect.filterOrElse(
               (project) => project.repositoryIdentity !== null,
               (project) =>
