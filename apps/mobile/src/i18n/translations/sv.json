@@ -8004,13 +8004,7 @@
   "82aeb2358dc16045": ["Väntar på ", ["groups"]],
   "1bd9dfcadea4c554": ["Kör ", ["groups"]],
   "5caab9cd43475707": ["Väntar på dig · ", ["kind"]],
-  "ece450a743ee54dc": [
-    "Väntar på dig · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "ece450a743ee54dc": ["Väntar på dig · ", { "i": 1, "v": "v" }],
   "3e1325a7c4923f84": "Behöver dig",
   "94d9357656f20c22": ["Väntar på dig · ", ["tasks"]],
   "d0a56145cb89b208": "Väntar på en subagent",
@@ -13509,14 +13503,7 @@
   "9f93cd2411723c4a": "Tryck länge på en tråd. Välj ”Mer” → ”Lägg till i grupp” eller ”Mer” → ”Grupp” om tråden redan ingår i en grupp. Förgreningar och trådar som agenten startar läggs till automatiskt. Subagenter hålls åtskilda.",
   "3842b7c563d94e76": "Tryck länge på en tråd. Öppna ”Mer” och sedan ”Organisera” om det visas. Välj ”Lägg till i grupp” eller ”Flytta till grupp”. Förgreningar och trådar som agenten startar läggs till automatiskt. Subagenter hålls åtskilda.",
   "47cd1f3aafc890ef": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["shown"], " tråd"],
-        "other": [["shown"], " trådar"]
-      }
-    ]
+    ["count", "plural", { "one": [["shown"], " tråd"], "other": [["shown"], " trådar"] }]
   ],
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Visar gruppens trådar.",
@@ -14164,140 +14151,6 @@
         "inProgress": "Söker bland T3-verktyg",
         "other": "Söker bland T3-verktyg",
         "stopped": "Slutade söka bland T3-verktyg"
-      }
-    ]
-  ],
-  "fe7ed9a799b19956": [
-    "Skanna koden från ",
-    ["command"],
-    " eller inställningen Anslutningar på skrivbordet"
-  ],
-  "aa07e5e83f9b1045": "Eller ange den",
-  "215302adde97fdc9": "Nå dina datorer var som helst, utan nätverkskonfiguration.",
-  "1c1929d5704758d3": "Länkade miljöer",
-  "c7bf5f50c9f01bd4": "Låt agenter på en dator arbeta på dina andra datorer, och deras på den. Aktivera det på varje dator. När det är av startar inget nytt via en länk; pågående uppgifter slutförs.",
-  "4c038f36c3acf7ca": ["Metod på ", ["environment"]],
-  "8826d571202a4a94": "Föredragen ordning",
-  "13ab80ef96f9c2ad": [["statusLabel"], " · Körs självständigt"],
-  "c7fbdfe4a3bb4ac9": "Användarindata krävs",
-  "dbee4a379a014b98": "Fyll i de väntande svaren",
-  "db457aeeb32629cc": "Inga agenter i den här omgången.",
-  "7b93ae1a94cbf801": "Rå tokenkostnad",
-  "5adf08393a398d50": "* om det debiterades till fullt API-pris",
-  "f76787a89714a83e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Över ", ["sessions"], " session"],
-        "other": ["Över ", ["sessions"], " sessioner"]
-      }
-    ]
-  ],
-  "fc558c93bfb05661": [["share"], " av kostnaden · ", ["tokens"], " tokens"],
-  "537e46319d96bb6d": [["share"], " av token · ", ["cost"]],
-  "fa9f7f538b97854d": [["share"], " av token · inga kända priser"],
-  "c6cd87704b0dea55": ["inga kända priser · ", ["tokens"], " tokens"],
-  "357e12a1c75e47a0": ["Spelar in ", ["time"]],
-  "d45dc451f6f567a2": "Ordna",
-  "83d4b58f3b272668": "Röstinspelningar är begränsade till fem minuter.",
-  "b39cfcc77695cca9": "Eller ange den",
-  "c690eb4cecfe1ee0": "Visa trådar från alla miljöer",
-  "95777969dc4e701b": "Visa trådar från alla projekt",
-  "4a498d0b15b91d52": "Användarindata krävs",
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " fråga"
-          ]
-        },
-        "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " frågor"
-        ]
-      },
-      "t": "p"
-    }
-  },
-  "a5ab121035166e53": "Fyll i de väntande svaren",
-  "438a7cae358e3219": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · Körs på egen hand"
-  ],
-  "4c0433f2ec281a32": "Inga agenter i den här omgången.",
-  "ec8d146a2c411dc1": ["Visa modell: ", ["provider"], ", ", ["model"]],
-  "b574088365d63a31": ["Dölj modell: ", ["provider"], ", ", ["model"]],
-  "eb063890f20c2cbb": "Katalog",
-  "a146ee1d9ef69ff7": "Hantera dolda modeller",
-  "fd0e3dabf28f6c06": "Trådinställningar",
-  "172840d0f1bef435": "Stäng trådinställningar",
-  "686ff5c5493e3e5b": "Modellfilter",
-  "056a7d2d40da10d3": "Endast favoriter",
-  "c1899370994a56c8": "Leverantör",
-  "3810eda57e4cf9bb": "Visa äldre modeller",
-  "44e006e05711cd76": "Alternativ",
-  "e42976095384db57": [["label"], ", ", ["summary"]],
-  "15e5138588b1ae1d": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        " %"
-      ]
-    },
-    " ",
-    "kvar"
-  ],
-  "a9f93d88f46da966": [["share"], " av kostnaden · ", ["tokens"], " token"],
-  "cf2ff8847f78cd79": ["inga kända priser · ", ["tokens"], " token"],
-  "f03e8cc5b9869a42": "Avsluta diktering",
-  "28e0e9951a3121ab": [["status"], ", dikterar till ", ["destination"]],
-  "26fd3bee79115f93": "Visar dikteringskontroller",
-  "c43ff42b3f7fabea": "Döljer dikteringskontroller",
-  "81c2282590e549f5": "{count, plural, one {Read terminals {count} time} other {Read terminals {count} times}}",
-  "79cd7c5c29ffa938": "{count, plural, one {Tried to read terminals {count} time} other {Tried to read terminals {count} times}}",
-  "8968a9d89b03e05d": "Thread list",
-  "f4b252e7c5e4136b": "Show project",
-  "ab84a229063fef12": "Project icon and name in front of each thread's details",
-  "c9f144dc405739fb": "Catch up missed runs",
-  "1ba77c3d38f23020": "Catch up missed runs",
-  "ae224eb13ba24a59": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Suggested next steps ", ["count"], " time"],
-        "other": ["Suggested next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "e7c57d9d3fefebb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to suggest next steps ", ["count"], " time"],
-        "other": ["Tried to suggest next steps ", ["count"], " times"]
       }
     ]
   ]

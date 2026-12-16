@@ -9280,11 +9280,7 @@
           [
             "term",
             "select",
-            {
-              "cr": "change requesty",
-              "mr": "merge requesty",
-              "other": "pull requesty"
-            }
+            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
           ]
         ],
         "many": [
@@ -9293,11 +9289,7 @@
           [
             "term",
             "select",
-            {
-              "cr": "change requestów",
-              "mr": "merge requestów",
-              "other": "pull requestów"
-            }
+            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
           ]
         ],
         "one": [
@@ -9306,11 +9298,7 @@
           [
             "term",
             "select",
-            {
-              "cr": "change request",
-              "mr": "merge request",
-              "other": "pull request"
-            }
+            { "cr": "change request", "mr": "merge request", "other": "pull request" }
           ]
         ],
         "other": [
@@ -9319,11 +9307,7 @@
           [
             "term",
             "select",
-            {
-              "cr": "change requesta",
-              "mr": "merge requesta",
-              "other": "pull requesta"
-            }
+            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
           ]
         ]
       }
@@ -14750,17 +14734,7 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " chce scalić do ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16606,14 +16580,7 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": [
-    "powiązano",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17388,12 +17355,7 @@
     [
       "count",
       "plural",
-      {
-        "few": "sekundy",
-        "many": "sekund",
-        "one": "sekunda",
-        "other": "sekundy"
-      }
+      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -25307,143 +25269,5 @@
         "stopped": "Zatrzymano przeszukiwanie narzędzi T3"
       }
     ]
-  ],
-  "d45dc451f6f567a2": "Uporządkuj",
-  "83d4b58f3b272668": "Nagrania głosowe są ograniczone do pięciu minut.",
-  "39314babd17a059d": "Skopiuj link do PR",
-  "55d9530a0a1374e0": ["Ustawienia · ", ["section"]],
-  "57f6a7a84e965183": [
-    [
-      "count",
-      "plural",
-      {
-        "few": [["count"], " żądania czekają dłużej niż ", ["thresholdSeconds"], " s."],
-        "many": [["count"], " żądań czeka dłużej niż ", ["thresholdSeconds"], " s."],
-        "one": [["count"], " żądanie czeka dłużej niż ", ["thresholdSeconds"], " s."],
-        "other": [["count"], " żądań czeka dłużej niż ", ["thresholdSeconds"], " s."]
-      }
-    ]
-  ],
-  "f9bc0acb1ca61d7a": "Ukryj żądania",
-  "6e31427d97fded16": "Pokaż żądania",
-  "c53fad41bd81565b": "Niektóre żądania są wolne",
-  "66a2c5194e53910c": [
-    "Rozpoczęto ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "56f37ff8ca568059": "stos",
-  "6831e9a46cbd8939": "łańcuch",
-  "c3f232dde5df8094": "Pokaż wszystkie projekty",
-  "67e4f470a455ad23": ["Filtruj według ", ["project"]],
-  "1f8bf7d711574275": "Wątek",
-  "1729510a38d64340": "Transkrypcja na żywo",
-  "3a81dfd73de98e14": "Anuluj wprowadzanie głosowe",
-  "7a69052b947a709b": "Zakończ wprowadzanie głosowe",
-  "9c65d76ca030950f": "Oczekiwanie na zatwierdzenie",
-  "49c4ec00e1d9271b": "Dołącz pull request do tego wątku przez jego adres URL lub numer w repozytorium tego wątku.",
-  "30f9faf608c0b074": [
-    [
-      "term",
-      "select",
-      {
-        "cr": "Change request",
-        "mr": "Merge request",
-        "other": "Pull request"
-      }
-    ],
-    " zatwierdzony"
-  ],
-  "7079fde621bea037": [
-    [
-      "openCount",
-      "plural",
-      {
-        "few": [["openCount"], " otwarte"],
-        "many": [["openCount"], " otwartych"],
-        "one": [["openCount"], " otwarte"],
-        "other": [["openCount"], " otwartych"]
-      }
-    ],
-    " · ",
-    [
-      "linkCount",
-      "plural",
-      {
-        "few": [["linkCount"], " powiązane"],
-        "many": [["linkCount"], " powiązanych"],
-        "one": [["linkCount"], " powiązane"],
-        "other": [["linkCount"], " powiązanych"]
-      }
-    ]
-  ],
-  "733f2678bd120c7e": "Zarchiwizowane wątki pojawią się tutaj.",
-  "d0f1c09ce8cffc05": [
-    "Zarchiwizowano ",
-    {
-      "i": 1,
-      "v": "rt"
-    },
-    " · Utworzono ",
-    {
-      "i": 2,
-      "v": "rt"
-    }
-  ],
-  "8da0cf9e4d783da6": "Kopiuj tylko kod",
-  "a28418c4fb8f07c2": "sekundy",
-  "e0d3d1518b158237": "Pull request: Kopiuj link lub wątek",
-  "bff0033ea41eb38e": [
-    "Pozwól agentom tutaj pracować na Twoich innych komputerach i odwrotnie. Włącz to osobno na każdym komputerze, po czym powiąż je w",
-    " ",
-    {
-      "t": "Link",
-      "i": 1,
-      "c": "Połączenia"
-    },
-    ". Dopóki jest wyłączone, przez powiązanie nic nowego się nie uruchamia; działające zadania kończą się."
-  ],
-  "1b183aaa62d2de13": "Polecenia uruchamiane w checkoucie tego projektu lub jego worktree, z opcjonalnymi skrótami.",
-  "3b893da0373ab50e": "Dodaj akcję",
-  "462923364881e9ec": "Proaktywnie otwieraj panele pull requestów i zmian",
-  "ac6e0ccffc526b89": "Najpierw otwieraj powiązane pull requesty. Poza tym otwieraj Zmiany dla edycji w co najmniej 3 plikach lub 50 wierszach.",
-  "4f9386d0bebc066a": ["Więcej dla ", ["server"]],
-  "b8754f7527d78d38": "Agenci przestają go dostawać od T3 Code, a T3 Code się z niego wylogowuje.",
-  "842f60f1e7756e7f": "Podgląd na żywo",
-  "a7e74fc6f2e96237": "Pokazuje słowa w Twoim szkicu w trakcie mówienia, zanim nagranie się skończy.",
-  "ee06631d954671d1": "Transkrybuje w trakcie nagrywania. Wyłącz, aby transkrybować po zatrzymaniu, co może pomóc, gdy transkrypcja na żywo nie nadąża.",
-  "84f46bbfb6d142e3": "Wejście",
-  "5100b41c18d510a4": "beta link inna maszyna vps peer agenci praca tam deleguj",
-  "7e4e0b984dd8e00d": "beta tab autouzupełnianie przewiduj następną wiadomość claude codex tekst widmo",
-  "3e887183b5762f70": "proaktywnie automatycznie otwórz diff pull request pr prawy panel agent zakończenie",
-  "48fd5559566d388a": "Odrzuć powiadomienie",
-  "87f5d0c61b335f38": "Zobacz użycie w ChatGPT na swoim połączonym koncie.",
-  "ae224eb13ba24a59": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Suggested next steps ", ["count"], " time"],
-        "other": ["Suggested next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "e7c57d9d3fefebb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to suggest next steps ", ["count"], " time"],
-        "other": ["Tried to suggest next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "00a269537268119c": "Suggested next steps",
-  "ec8baf4586ade357": "Hide suggested next steps",
-  "9c11bfe3001b8238": "When an agent proposes how to go on, its proposals appear as buttons above the composer. A click sends one as your reply. Running sessions pick up a change.",
-  "591026419ce240f9": "Reset next step buttons to default",
-  "b80aba95f6643a6c": "Next step buttons",
-  "eb2ff7ce45900ccd": "suggestions proposals quick replies options buttons composer agent continue"
+  ]
 }

@@ -8118,13 +8118,7 @@
   "82aeb2358dc16045": ["En attente de ", ["groups"]],
   "1bd9dfcadea4c554": ["Exécution de ", ["groups"]],
   "5caab9cd43475707": ["En attente de toi · ", ["kind"]],
-  "ece450a743ee54dc": [
-    "En attente de toi · ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "ece450a743ee54dc": ["En attente de toi · ", { "i": 1, "v": "v" }],
   "3e1325a7c4923f84": "Attend ton action",
   "94d9357656f20c22": ["En attente de toi · ", ["tasks"]],
   "d0a56145cb89b208": "En attente d’un sous-agent",
@@ -13677,14 +13671,7 @@
   "9f93cd2411723c4a": "Appuyez longuement sur un fil. Choisissez « Plus » → « Ajouter au groupe » ou, s’il est déjà groupé, « Plus » → « Groupe ». Les forks et les fils lancés par l’agent rejoignent automatiquement le groupe. Les sous-agents restent à part.",
   "3842b7c563d94e76": "Appuyez longuement sur un fil. Dans « Plus » puis « Organiser » si présent, choisissez « Ajouter au groupe » ou « Déplacer vers le groupe ». Les forks et les fils lancés par l’agent rejoignent automatiquement le groupe. Les sous-agents restent à part.",
   "47cd1f3aafc890ef": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["shown"], " fil"],
-        "other": [["shown"], " fils"]
-      }
-    ]
+    ["count", "plural", { "one": [["shown"], " fil"], "other": [["shown"], " fils"] }]
   ],
   "5ca008b1629ffacb": ["Pull requests : ", ["count"]],
   "3e9a8eef15d24479": "Affiche les fils du groupe.",
@@ -14352,165 +14339,6 @@
         "inProgress": "Recherche d’outils T3",
         "other": "Recherche d’outils T3",
         "stopped": "Arrêt de la recherche d’outils T3"
-      }
-    ]
-  ],
-  "fe7ed9a799b19956": [
-    "Scannez le code de ",
-    ["command"],
-    " ou des paramètres Connexions du bureau"
-  ],
-  "aa07e5e83f9b1045": "Ou saisissez-le",
-  "215302adde97fdc9": "Accédez à vos machines de partout, sans configuration réseau.",
-  "1c1929d5704758d3": "Environnements associés",
-  "c7bf5f50c9f01bd4": "Permet aux agents d’une machine de travailler sur vos autres machines, et aux leurs de travailler sur celle-ci. Activez l’option sur chaque machine. Tant qu’elle est désactivée, rien de nouveau ne démarre via une association ; les tâches en cours se terminent.",
-  "4c038f36c3acf7ca": ["Méthode sur ", ["environment"]],
-  "8826d571202a4a94": "Ordre de préférence",
-  "13ab80ef96f9c2ad": [["statusLabel"], " · S’exécute de manière autonome"],
-  "c7fbdfe4a3bb4ac9": "Réponse requise",
-  "dbee4a379a014b98": "Complétez les réponses en attente",
-  "db457aeeb32629cc": "Aucun agent dans ce tour.",
-  "7b93ae1a94cbf801": "Coût brut des tokens",
-  "5adf08393a398d50": "* si facturé au tarif API complet",
-  "f76787a89714a83e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Sur ", ["sessions"], " session"],
-        "other": ["Sur ", ["sessions"], " sessions"]
-      }
-    ]
-  ],
-  "fc558c93bfb05661": [["share"], " du coût · ", ["tokens"], " jetons"],
-  "537e46319d96bb6d": [["share"], " des tokens · ", ["cost"]],
-  "fa9f7f538b97854d": [["share"], " des tokens · aucun tarif connu"],
-  "c6cd87704b0dea55": ["aucun tarif connu · ", ["tokens"], " jetons"],
-  "357e12a1c75e47a0": ["Enregistrement ", ["time"]],
-  "d45dc451f6f567a2": "Organiser",
-  "83d4b58f3b272668": "Les enregistrements vocaux sont limités à cinq minutes.",
-  "b39cfcc77695cca9": "Ou saisissez-le",
-  "c690eb4cecfe1ee0": "Afficher les fils de tous les environnements",
-  "95777969dc4e701b": "Afficher les fils de tous les projets",
-  "4a498d0b15b91d52": "Réponse requise",
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " question"
-          ]
-        },
-        "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " questions"
-        ]
-      },
-      "t": "p"
-    }
-  },
-  "a5ab121035166e53": "Complétez les réponses en attente",
-  "438a7cae358e3219": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · Travaille seul"
-  ],
-  "4c0433f2ec281a32": "Aucun agent dans ce tour.",
-  "ec8d146a2c411dc1": ["Afficher le modèle : ", ["provider"], ", ", ["model"]],
-  "b574088365d63a31": ["Masquer le modèle : ", ["provider"], ", ", ["model"]],
-  "eb063890f20c2cbb": "Catalogue",
-  "a146ee1d9ef69ff7": "Gérer les modèles masqués",
-  "fd0e3dabf28f6c06": "Paramètres du fil",
-  "172840d0f1bef435": "Fermer les paramètres du fil",
-  "686ff5c5493e3e5b": "Filtres de modèles",
-  "056a7d2d40da10d3": "Favoris uniquement",
-  "c1899370994a56c8": "Fournisseur",
-  "3810eda57e4cf9bb": "Afficher les anciens modèles",
-  "44e006e05711cd76": "Option",
-  "e42976095384db57": [["label"], ", ", ["summary"]],
-  "15e5138588b1ae1d": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        " %"
-      ]
-    },
-    " ",
-    "restants"
-  ],
-  "a9f93d88f46da966": [
-    ["share"],
-    " du coût · ",
-    ["tokens"],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "token",
-        "other": "tokens"
-      }
-    ]
-  ],
-  "cf2ff8847f78cd79": [
-    "aucun tarif connu · ",
-    ["tokens"],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "token",
-        "other": "tokens"
-      }
-    ]
-  ],
-  "f03e8cc5b9869a42": "Terminer la dictée",
-  "28e0e9951a3121ab": [["status"], ", dictée dans ", ["destination"]],
-  "26fd3bee79115f93": "Affiche les contrôles de dictée",
-  "c43ff42b3f7fabea": "Masque les contrôles de dictée",
-  "81c2282590e549f5": "{count, plural, one {Read terminals {count} time} other {Read terminals {count} times}}",
-  "79cd7c5c29ffa938": "{count, plural, one {Tried to read terminals {count} time} other {Tried to read terminals {count} times}}",
-  "8968a9d89b03e05d": "Thread list",
-  "f4b252e7c5e4136b": "Show project",
-  "ab84a229063fef12": "Project icon and name in front of each thread's details",
-  "c9f144dc405739fb": "Catch up missed runs",
-  "1ba77c3d38f23020": "Catch up missed runs",
-  "ae224eb13ba24a59": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Suggested next steps ", ["count"], " time"],
-        "other": ["Suggested next steps ", ["count"], " times"]
-      }
-    ]
-  ],
-  "e7c57d9d3fefebb0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to suggest next steps ", ["count"], " time"],
-        "other": ["Tried to suggest next steps ", ["count"], " times"]
       }
     ]
   ]

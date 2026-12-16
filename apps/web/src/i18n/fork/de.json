@@ -19,6 +19,26 @@
       }
     ]
   ],
+  "ae224eb13ba24a59": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Nächste Schritte ", ["count"], "-mal vorgeschlagen"],
+        "other": ["Nächste Schritte ", ["count"], "-mal vorgeschlagen"]
+      }
+    ]
+  ],
+  "e7c57d9d3fefebb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, nächste Schritte vorzuschlagen (", ["count"], "-mal)"],
+        "other": ["Versucht, nächste Schritte vorzuschlagen (", ["count"], "-mal)"]
+      }
+    ]
+  ],
   "2f4723508800ed0d": "Open Git graph",
   "986ba31ac9d7ee15": "Git-Graph",
   "a47499ee846124bd": "Open agent stage",
@@ -98,6 +118,9 @@
   "339767d0fb195460": "Antworten automatisch vorschlagen",
   "0aa24e618745b5b5": ["Zur früheren Nachricht springen: ", ["label"]],
   "b7979df785defd24": "Alle ausführen, beim ersten Fehler stoppen",
+  "c4e99580bc685f58": "Clicking an issue or work item link opens it in the Issues panel. Turn off to open issue links like any other link, on GitHub, Azure DevOps, GitLab or Linear.",
+  "d4b23712b62219c2": "Reset open issues in esveo code to default",
+  "541cbae71d56d163": "Open issues in esveo code",
   "fb5c7ff5ea76e01a": "Kommt aus dem Fork von esveo. Klicke, um alle seine Einstellungen aufzulisten.",
   "3b7ba6295aa96d0e": "Zeigt das Provider-Icon hinter dem Thread-Titel statt in einer eigenen Zeile. Die gesparte Zeile trug auch Branch, Pull-Request-Badge und Diff-Zahlen.",
   "9ed088c86747303c": "Zweizeilige Thread-Karten auf Standard zurücksetzen",
@@ -134,6 +157,11 @@
   "4da6486eef4105ac": "Ruheminuten vor dem automatischen Kompaktieren",
   "6d061c8cf9ff2a24": "Kleinere Threads sind günstig neu zu cachen und behalten ihren ganzen Verlauf.",
   "287eefda1c9e76e4": "Mindest-Kontext-Tokens für automatisches Kompaktieren",
+  "00a269537268119c": "Vorgeschlagene nächste Schritte",
+  "ec8baf4586ade357": "Vorgeschlagene nächste Schritte ausblenden",
+  "9c11bfe3001b8238": "Schlägt ein Agent vor, wie es weitergeht, erscheinen seine Vorschläge als Buttons über dem Eingabefeld. Ein Klick schickt einen davon als deine Antwort. Laufende Sitzungen übernehmen eine Änderung.",
+  "591026419ce240f9": "Buttons für nächste Schritte auf Standard zurücksetzen",
+  "b80aba95f6643a6c": "Buttons für nächste Schritte",
   "f9cd99fd95a3c7fe": "Git Graph: Open",
   "1d0cae9591660bd6": "Notes: Capture",
   "8d45fe5e8ebc4572": "Notes: Open",
@@ -152,6 +180,7 @@
   "77672fc762d84f4c": "sprites stations subagents thinking editing terminal right panel everything",
   "82acf3a33bd3ca21": "zitieren zitat auswahl markierung ja nein kommentar antwort vorschlag schnellantwort",
   "be45eca8559d7475": "zitieren markierung vorschläge antworten haiku modell automatisch glühbirne",
+  "a5cc545695e3c1a4": "issue work item links github azure devops gitlab linear browser external click panel",
   "1cd088d2536bea9e": "Easter eggs",
   "7a0eabb5cae9400e": "surprise fun rocket animation message send hidden",
   "3739a28169400886": "Sprachanrufe",
@@ -164,6 +193,7 @@
   "8ee669a87a518483": "coordinator subthreads nested group expand sidebar orchestration children",
   "592396faa073f267": "Koordinator-Entscheidungen",
   "c19a30cccd551f5d": "inbox questions answers decide approve coordinator open items",
+  "eb2ff7ce45900ccd": "vorschläge nächste schritte schnellantworten optionen buttons eingabefeld agent weiter suggestions proposals quick replies options buttons composer agent continue",
   "73bc805ef7869867": "Projektübergreifende Threads",
   "4b18ef2f576c6ae4": "agents coordinator other projects read message start threads repositories",
   "bdfe346f39174991": "Eltern-Threads beantworten Fragen ihrer Kinder",

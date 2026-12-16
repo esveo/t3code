@@ -1,0 +1,47 @@
+{
+  "8ec5c44b3f65f9b9": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Read terminals ", ["count"], " time"],
+        "other": ["Read terminals ", ["count"], " times"]
+      }
+    ]
+  ],
+  "81c82ff3289b42cf": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to read terminals ", ["count"], " time"],
+        "other": ["Tried to read terminals ", ["count"], " times"]
+      }
+    ]
+  ],
+  "ae224eb13ba24a59": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Suggested next steps ", ["count"], " time"],
+        "other": ["Suggested next steps ", ["count"], " times"]
+      }
+    ]
+  ],
+  "e7c57d9d3fefebb0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to suggest next steps ", ["count"], " time"],
+        "other": ["Tried to suggest next steps ", ["count"], " times"]
+      }
+    ]
+  ],
+  "74e5c49937a6b79f": "Thread list",
+  "fd5e23fe2902e4b0": "Show project",
+  "08b66e967648878b": "Project icon and name in front of each thread's details",
+  "7e3c346d18be0021": "Catch up missed runs",
+  "1ba77c3d38f23020": "Catch up missed runs"
+}
