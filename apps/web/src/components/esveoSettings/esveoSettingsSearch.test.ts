@@ -24,6 +24,7 @@ describe("esveo settings search", () => {
         "parents-answer-child-questions",
         "prompt-cache-timer",
         "sidebar-child-threads",
+        "terminal-tools",
         "thread-decisions",
         "thread-details-open-by-default",
         "two-line-thread-cards",

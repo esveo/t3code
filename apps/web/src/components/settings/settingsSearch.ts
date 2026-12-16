@@ -1147,6 +1147,14 @@ export const SETTINGS_SEARCH_ITEMS = [
       msg("coordinator delegated subagent child question approval answer waiting for you user"),
     ],
   },
+  // Fork: the agents' terminal reading tools.
+  {
+    id: "terminal-tools",
+    title: msg("Agents read terminals"),
+    to: "/settings/threads",
+    fork: true,
+    searchTerms: [msg("terminal output log dev server read list tools mcp tokens")],
+  },
   {
     id: "continue-threads-after-server-update",
     title: msg("Continue threads after restarts"),

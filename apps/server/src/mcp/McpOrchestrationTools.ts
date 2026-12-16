@@ -28,6 +28,11 @@ export const areVoiceCallToolsOn = (): boolean => voiceCallsOn;
 
 let nextStepsOn = false;
 
+let terminalsOn = false;
+
+/** Whether `list_terminals` and `read_terminal` are on right now. */
+export const areTerminalToolsOn = (): boolean => terminalsOn;
+
 /** Whether `suggest_next_steps` is on right now. */
 export const areNextStepToolsOn = (): boolean => nextStepsOn;
 
@@ -61,11 +66,13 @@ export const layer = Layer.effect(
     decisionsOn = Option.isSome(initial) && initial.value.enableThreadDecisions;
     voiceCallsOn = Option.isSome(initial) && initial.value.voiceCallEnabled;
     nextStepsOn = Option.isSome(initial) && initial.value.nextStepButtonsEnabled;
+    terminalsOn = Option.isSome(initial) && initial.value.terminalToolsEnabled;
     yield* Effect.addFinalizer(() =>
       Effect.sync(() => {
         decisionsOn = false;
         voiceCallsOn = false;
         nextStepsOn = false;
+        terminalsOn = false;
       }),
     );
     yield* changes.pipe(
@@ -73,13 +80,15 @@ export const layer = Layer.effect(
         if (
           next.enableThreadDecisions === decisionsOn &&
           next.voiceCallEnabled === voiceCallsOn &&
-          next.nextStepButtonsEnabled === nextStepsOn
+          next.nextStepButtonsEnabled === nextStepsOn &&
+          next.terminalToolsEnabled === terminalsOn
         ) {
           return Effect.void;
         }
         decisionsOn = next.enableThreadDecisions;
         voiceCallsOn = next.voiceCallEnabled;
         nextStepsOn = next.nextStepButtonsEnabled;
+        terminalsOn = next.terminalToolsEnabled;
         return PubSub.publish(listChanged, undefined);
       }),
       Effect.forkScoped,
