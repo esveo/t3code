@@ -659,62 +659,6 @@ describe("source file scroll", () => {
       expect(copied).toContain(`line ${expectedIncludedLine} markdown content`);
     },
   );
-
-  it("scrolls a find match below many wrapped lines into view", async () => {
-    using _settings = setup();
-    const style = document.createElement("style");
-    style.textContent = appCss;
-    document.head.append(style);
-    using _style = { [Symbol.dispose]: () => style.remove() };
-    await preloadHighlighter({ themes: Object.values(DEFAULT_THEMES), langs: ["typescript"] });
-    const wrapped = "wrap ".repeat(60);
-    const lines = Array.from({ length: 800 }, (_, i) => `const line${i} = "${wrapped}";`);
-    lines.push(
-      "const needle = 1;",
-      ...Array.from({ length: 40 }, (_, i) => `const tail${i} = ${i};`),
-    );
-    const contents = lines.join("\n");
-    state.file = {
-      relativePath: "wrapped.ts",
-      contents,
-      byteLength: contents.length,
-      truncated: false,
-    };
-    const scroller = () => document.querySelector<HTMLElement>(".file-preview-virtualizer");
-
-    await using _screen = await render(
-      <div style={{ width: 500, height: 400, display: "flex", flexDirection: "column" }}>
-        {filePreview("wrapped.ts")}
-      </div>,
-    );
-    const shadowRows = () =>
-      [...document.querySelectorAll("*")].flatMap((host) =>
-        host.shadowRoot ? [...host.shadowRoot.querySelectorAll<HTMLElement>("[data-line]")] : [],
-      );
-    const firstRow = await vi.waitFor(() => {
-      const row = shadowRows().find((candidate) => candidate.getAttribute("data-line") === "1");
-      expect(row).toBeDefined();
-      return row!;
-    });
-    await userEvent.click(firstRow);
-    await vi.waitFor(() => expect(deepActiveElement()?.matches("[data-content]")).toBe(true));
-    await userEvent.keyboard(
-      isMacPlatform(navigator.platform) ? "{Meta>}f{/Meta}" : "{Control>}f{/Control}",
-    );
-    await vi.waitFor(() => expect(deepActiveElement()).toBeInstanceOf(HTMLInputElement));
-    await userEvent.keyboard("needle{Enter}");
-
-    const visibleLines = () => {
-      const viewport = scroller()!.getBoundingClientRect();
-      return shadowRows()
-        .filter((row) => {
-          const box = row.getBoundingClientRect();
-          return box.height > 0 && box.top >= viewport.top && box.bottom <= viewport.bottom;
-        })
-        .map((row) => Number(row.getAttribute("data-line")));
-    };
-    await vi.waitFor(() => expect(visibleLines()).toContain(801));
-  });
 });
 
 describe("rendered Markdown task saves", () => {

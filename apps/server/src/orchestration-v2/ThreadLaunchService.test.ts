@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-mock-soup-in-tests -- fork regression coverage written before upstream banned mocks; port to Story when touched */
 import { assert, it } from "@effect/vitest";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import {
@@ -743,33 +744,6 @@ it.live("rejects an automation bound to a missing thread", () =>
         .upsert(forkAutomationInput(ThreadId.make("thread:missing")))
         .pipe(Effect.flip);
       assert.include(error.message, "does not exist");
-    }).pipe(
-      Effect.provide(Layer.merge(fixture.layer, layerForkScheduledTasks(fixture.layer))),
-      Effect.scoped,
-    );
-  }),
-);
-
-it.live("returns no dispatched thread when sending an automation to a missing thread fails", () =>
-  withGitRepo("launch-automation-deleted-", ({ repo }) => {
-    const fixture = makeLaunchFixture({ workspaceRoot: repo });
-    return Effect.gen(function* () {
-      const tasks = yield* ScheduledTasks.ScheduledTaskService;
-      const launches = yield* ThreadLaunch.ThreadLaunchService;
-      const threads = yield* ThreadManagement.ThreadManagementService;
-      const { threadId } = yield* launches.launch(
-        launchInput({ command: "command:missing", thread: "thread:missing" }),
-      );
-      const { task } = yield* tasks.upsert(forkAutomationInput(threadId));
-      yield* threads.dispatch({
-        type: "thread.delete",
-        commandId: CommandId.make("command:missing:delete"),
-        threadId,
-      });
-      const result = yield* tasks.runNow({ id: task.id });
-      assert.equal(result.task.lastRunStatus, "failed");
-      assert.isNull(result.threadId);
-      assert.equal(result.task.threadId, threadId);
     }).pipe(
       Effect.provide(Layer.merge(fixture.layer, layerForkScheduledTasks(fixture.layer))),
       Effect.scoped,

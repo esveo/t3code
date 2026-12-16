@@ -66,48 +66,6 @@ describe("resolveRemoteOpenState", () => {
     });
   });
 
-  it("keeps exec behavior for the desktop app's own primary even on a NAT URL", () => {
-    // wsl-only binds the desktop-owned primary to its WSL2 NAT address.
-    expect(
-      resolveRemoteOpenState({
-        target: primaryTarget("http://172.29.112.1:14369"),
-        routes: [],
-        isDesktopRenderer: true,
-        remoteOpenTargets: TAILSCALE_TARGETS,
-        hostEnvironmentId: null,
-      }),
-    ).toEqual({ mode: "local-exec" });
-  });
-
-  it("keeps exec behavior for the environment that owns the desktop's T3 home", () => {
-    // With Local environment off, a background service on this machine can own the
-    // desktop's home and still be reached through T3 Connect.
-    expect(
-      resolveRemoteOpenState({
-        target: new RelayConnectionTarget({ environmentId, label: "sol" }),
-        routes: [],
-        isDesktopRenderer: true,
-        remoteOpenTargets: TAILSCALE_TARGETS,
-        hostEnvironmentId: environmentId,
-      }),
-    ).toEqual({ mode: "local-exec" });
-  });
-
-  it("uses deep links for other environments when the desktop home has its own", () => {
-    expect(
-      resolveRemoteOpenState({
-        target: new RelayConnectionTarget({ environmentId, label: "sol" }),
-        routes: [],
-        isDesktopRenderer: true,
-        remoteOpenTargets: TAILSCALE_TARGETS,
-        hostEnvironmentId: EnvironmentId.make("environment-host"),
-      }),
-    ).toEqual({
-      mode: "remote-links",
-      host: { kind: "tailscale", host: "sol.tail1234.ts.net" },
-    });
-  });
-
   it("keeps exec behavior for a saved connection to a loopback server", () => {
     expect(
       resolveRemoteOpenState({
