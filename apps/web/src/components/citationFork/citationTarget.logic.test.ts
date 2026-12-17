@@ -22,6 +22,18 @@ describe("resolveCitationTarget", () => {
     ],
     ["a picked compact falls back too", { picked: "compact", canCompact: false }, "thread"],
     ["an unforkable reply stays here", { picked: "compact", canFork: false }, "here"],
+    ["picked side chat", { picked: "sideChat", canSideChat: true }, "sideChat"],
+    [
+      "side chat needs no fork",
+      { picked: "sideChat", canFork: false, canSideChat: true },
+      "sideChat",
+    ],
+    [
+      "held primary key over a picked side chat",
+      { picked: "sideChat", canSideChat: true, keys: { primary: true, shift: false } },
+      "thread",
+    ],
+    ["side chat without one stays here", { picked: "sideChat" }, "here"],
   ] as const)("%s", (_name, overrides, expected) => {
     expect(resolveCitationTarget({ ...base, ...overrides })).toBe(expected);
   });

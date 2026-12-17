@@ -109,6 +109,8 @@ export function useCitationForkTarget(input: {
   readonly citation: AssistantCitation | null;
   /** Read once on mount, so a preselected target is used by one editor only. */
   readonly initial?: () => CitationTarget;
+  /** Upstream's side chat, offered as a target where the thread can start one. */
+  readonly sideChat?: ((citation: AssistantCitation) => boolean) | undefined;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -154,6 +156,8 @@ export function useCitationForkTarget(input: {
       ? gt`This reply forks as a summary, so there is nothing to compact.`
       : null;
   const canCompact = compactUnavailableReason === null;
+  const sideChat = input.sideChat;
+  const canSideChat = citation !== null && sideChat !== undefined;
   const isMac = isMacPlatform(navigator.platform);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows held modifier keys on the window while a citation can fork, so the target icon switches live
@@ -179,7 +183,7 @@ export function useCitationForkTarget(input: {
     };
   }, [canFork, isMac]);
 
-  const target = resolveCitationTarget({ picked, keys, canFork, canCompact });
+  const target = resolveCitationTarget({ picked, keys, canFork, canCompact, canSideChat });
 
   /** The target for this action, read from the click's keys when there is one; resets to here. */
   const take = (event?: ClickKeys): CitationTarget => {
@@ -188,6 +192,7 @@ export function useCitationForkTarget(input: {
       keys: event ? citationTargetKeys(event, isMac) : keys,
       canFork,
       canCompact,
+      canSideChat,
     });
     setPicked("here");
     return used;
@@ -287,9 +292,15 @@ export function useCitationForkTarget(input: {
     await createFork().finally(() => setRunning((count) => count - 1));
   };
 
-  /** Cite opens the comment editor, which picks this click's target up. */
-  const preselect = (event: ClickKeys) => {
-    if (citation !== null) preselectCitationTarget(citation, take(event));
+  /**
+   * Cite opens the comment editor, which picks this click's target up; the side chat opens its
+   * own composer instead, so the caller sends the citation there. Returns the target used.
+   */
+  const preselect = (event: ClickKeys): CitationTarget => {
+    if (citation === null) return "here";
+    const used = take(event);
+    if (used !== "sideChat") preselectCitationTarget(citation, used);
+    return used;
   };
 
   /** A quick reply forks and sends right away, unless it goes here. True when it forked. */
@@ -303,6 +314,9 @@ export function useCitationForkTarget(input: {
       here(quickReply.comment);
       return false;
     }
+    if (used === "sideChat") {
+      return sideChat?.({ ...citation, comment: quickReply.comment }) === true;
+    }
     void fork({
       comment: quickReply.comment,
       answer: quickReply.label,
@@ -315,6 +329,7 @@ export function useCitationForkTarget(input: {
     busy: running > 0,
     canFork,
     canCompact,
+    canSideChat,
     compactUnavailableReason,
     isMac,
     target,

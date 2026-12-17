@@ -69,7 +69,11 @@ export function AssistantSelectionToolbar({
   const gt = useGT();
   const view = useOwnerWindow();
   const portalContainer = usePortalContainer();
-  const forkTarget = useCitationForkTarget({ threadRef, citation: selection?.citation ?? null });
+  const forkTarget = useCitationForkTarget({
+    threadRef,
+    citation: selection?.citation ?? null,
+    sideChat: onAskInSideChat,
+  });
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     const toolbar = toolbarRef.current;
     if (!toolbar || event.isComposing || event.defaultPrevented) return;
@@ -287,8 +291,8 @@ export function AssistantSelectionToolbar({
               tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`
             }
             onClick={(event) => {
-              forkTarget.preselect(event);
-              cite();
+              if (forkTarget.preselect(event) === "sideChat") askInSideChat();
+              else cite();
             }}
           >
             <QuoteIcon aria-hidden="true" />
@@ -314,7 +318,7 @@ export function AssistantSelectionToolbar({
           ) : null}
         </>
       ) : null}
-      {onAskInSideChat ? (
+      {onAskInSideChat && !onCite ? (
         <Button type="button" size="sm" variant="ghost" disabled={tooLong} onClick={askInSideChat}>
           <MessagesSquareIcon aria-hidden="true" />
           {gt`Ask in side chat`}

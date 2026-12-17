@@ -163,13 +163,17 @@ export function AssistantCitationCommentEditor({
   const saveShortcut = "↵";
   const sendShortcut = isMacPlatform(navigator.platform) ? "⌘↵" : "Ctrl+↵";
   const canSend = onSubmitAndSend !== undefined && !commentTooLong;
-  const submitAndSend = () => {
+  // Fork: Send follows the picked target too; a fork sends in its new thread right away.
+  const submitAndSend = (event?: ClickKeys) => {
     if (citationTarget.forkTarget.busy) return;
-    speech.submitAfterDictation((text) => {
-      if (mountedRef.current && text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) {
-        (onSubmitAndSend ?? onSubmit)(text);
-      }
-    });
+    citationTarget.save(
+      event,
+      (use) =>
+        speech.submitAfterDictation((text) => {
+          if (mountedRef.current && text.length <= ASSISTANT_CITATION_MAX_COMMENT_LENGTH) use(text);
+        }),
+      onSubmitAndSend ?? onSubmit,
+    );
   };
 
   return (
@@ -309,7 +313,7 @@ export function AssistantCitationCommentEditor({
                   <Button
                     variant="outline"
                     size="xs"
-                    disabled={submitDisabled}
+                    disabled={submitDisabled || citationTarget.forkTarget.busy}
                     onPointerDown={(event) => event.preventDefault()}
                     onClick={submitAndSend}
                   />
