@@ -209,6 +209,34 @@
   "43dc78cbd73b1cfd": "Reset cross-project threads to default",
   "9b622d42e02335a0": "Let a coordinating thread answer the questions and approvals of the threads it started. Off, only you answer them, and every thread above one that waits shows Waiting for you.",
   "48ffcc067db9f798": "Reset parent threads answer child questions to default",
+  "bf7a56ebf295ef5c": ["Otwórz pull request #", ["_gt_1"]],
+  "72ddc9f3faf56ca5": "Otwórz pull request (Cmd/Ctrl-klik: w przeglądarce)",
+  "56e2f83300a9c568": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " wątek czeka na ciebie"],
+        "few": [["count"], " wątki czekają na ciebie"],
+        "many": [["count"], " wątków czeka na ciebie"],
+        "other": [["count"], " wątku czeka na ciebie"]
+      }
+    ]
+  ],
+  "3f3d43d4d8f7c4c6": "Nic na ciebie nie czeka",
+  "336e87b17e67c45c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " wątek koordynowany stąd"],
+        "few": [["count"], " wątki koordynowane stąd"],
+        "many": [["count"], " wątków koordynowanych stąd"],
+        "other": [["count"], " wątku koordynowanych stąd"]
+      }
+    ]
+  ],
+  "2cea5aefa893f57f": "Poproś agenta o podzielenie pracy na wątki. Każdy pracuje na własnej gałęzi, a te, które cię potrzebują, pojawiają się tu najpierw.",
   "6b513c62209576b9": "Choose a coordinator",
   "5c6390d2a475be02": ["Coordinator for \"", ["_gt_1"], "\"…"],
   "ec8685ec50a15ca9": "Could not assign the thread",
@@ -222,6 +250,9 @@
     "\" to a coordinator"
   ],
   "1871eb35b1ca5d41": "No thread can coordinate this one.",
+  "26ea1bc60a71e117": "Czeka na ciebie",
+  "0325345a208bc875": "Aktywny",
+  "8e4718c779c60cce": "Dokończone",
   "09ca7e1910fbb580": "Przenieś do innego koordynatora…",
   "008a818d8d107820": "Przypisz do koordynatora…",
   "b8191bf983238eac": "Odłącz od koordynatora",

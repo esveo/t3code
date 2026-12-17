@@ -209,6 +209,30 @@
   "43dc78cbd73b1cfd": "Reset cross-project threads to default",
   "9b622d42e02335a0": "Laisse un fil coordinateur répondre aux questions et approbations des fils qu'il a lancés. Désactivé, vous seul y répondez, et chaque fil au-dessus d'un fil en attente affiche Vous attend.",
   "48ffcc067db9f798": "Réinitialiser les fils parents répondent aux questions de leurs enfants",
+  "bf7a56ebf295ef5c": ["Ouvrir la pull request n° ", ["_gt_1"]],
+  "72ddc9f3faf56ca5": "Ouvrir la pull request (Cmd/Ctrl-clic : dans le navigateur)",
+  "56e2f83300a9c568": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fil t’attend"],
+        "other": [["count"], " fils t’attendent"]
+      }
+    ]
+  ],
+  "3f3d43d4d8f7c4c6": "Rien ne t’attend",
+  "336e87b17e67c45c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " fil coordonné d’ici"],
+        "other": [["count"], " fils coordonnés d’ici"]
+      }
+    ]
+  ],
+  "2cea5aefa893f57f": "Demande à l’agent de répartir le travail en fils. Chacun travaille sur sa propre branche, et ceux qui ont besoin de toi apparaissent ici en premier.",
   "6b513c62209576b9": "Choose a coordinator",
   "5c6390d2a475be02": ["Coordinator for \"", ["_gt_1"], "\"…"],
   "ec8685ec50a15ca9": "Could not assign the thread",
@@ -222,6 +246,9 @@
     "\" to a coordinator"
   ],
   "1871eb35b1ca5d41": "No thread can coordinate this one.",
+  "26ea1bc60a71e117": "En attente de toi",
+  "0325345a208bc875": "Actif",
+  "8e4718c779c60cce": "Clos",
   "09ca7e1910fbb580": "Déplacer vers un autre coordinateur…",
   "008a818d8d107820": "Attribuer à un coordinateur…",
   "b8191bf983238eac": "Détacher du coordinateur",

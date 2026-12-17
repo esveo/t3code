@@ -209,6 +209,30 @@
   "43dc78cbd73b1cfd": "Projektübergreifende Threads auf Standard zurücksetzen",
   "9b622d42e02335a0": "Lässt einen koordinierenden Thread die Fragen und Freigaben der Threads beantworten, die er gestartet hat. Aus beantwortest nur du sie, und jeder Thread über einem wartenden zeigt Wartet auf dich.",
   "48ffcc067db9f798": "Eltern-Threads beantworten Fragen ihrer Kinder auf Standard zurücksetzen",
+  "bf7a56ebf295ef5c": ["Pull Request #", ["_gt_1"], " öffnen"],
+  "72ddc9f3faf56ca5": "Pull Request öffnen (Cmd/Strg-Klick: im Browser)",
+  "56e2f83300a9c568": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread wartet auf dich"],
+        "other": [["count"], " Threads warten auf dich"]
+      }
+    ]
+  ],
+  "3f3d43d4d8f7c4c6": "Nichts wartet auf dich",
+  "336e87b17e67c45c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread wird von hier koordiniert"],
+        "other": [["count"], " Threads werden von hier koordiniert"]
+      }
+    ]
+  ],
+  "2cea5aefa893f57f": "Bitte den Agenten, die Arbeit in Threads aufzuteilen. Jeder arbeitet auf einem eigenen Branch, und die, die dich brauchen, stehen hier oben.",
   "6b513c62209576b9": "Koordinator wählen",
   "5c6390d2a475be02": ["Koordinator für „", ["_gt_1"], "“…"],
   "ec8685ec50a15ca9": "Thread konnte nicht zugewiesen werden",
@@ -222,6 +246,9 @@
     "“ einem Koordinator zuweisen"
   ],
   "1871eb35b1ca5d41": "Kein Thread kann diesen koordinieren.",
+  "26ea1bc60a71e117": "Wartet auf dich",
+  "0325345a208bc875": "Aktiv",
+  "8e4718c779c60cce": "Erledigt",
   "09ca7e1910fbb580": "In anderen Koordinator verschieben…",
   "008a818d8d107820": "Koordinator zuweisen…",
   "b8191bf983238eac": "Vom Koordinator lösen",

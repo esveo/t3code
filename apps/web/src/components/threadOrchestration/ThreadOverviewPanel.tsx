@@ -1,6 +1,5 @@
 /**
- * Fork: the threads a coordinator started and the subagents its agent started,
- * grouped by what they need from the user: what waits on them, what is running,
+ * Fork: the threads a coordinator started or took over, grouped by what they need from the user: what waits on them, what is running,
  * what is ready for review, and what is done, split into still active and
  * settled. Each row opens its thread; right-click shows the sidebar's thread menu.
  */
@@ -14,7 +13,6 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
 import {
   AuthOrchestrationOperateScope,
   type ScopedThreadRef,
@@ -22,13 +20,8 @@ import {
 } from "@t3tools/contracts";
 import { formatModelSlugName } from "@t3tools/shared/model";
 import { CHILD_THREAD_STATE_LABELS } from "@t3tools/shared/threadOrchestration";
-import {
-  BotIcon,
-  ChevronDownIcon,
-  GitBranchIcon,
-  MessageSquareIcon,
-  NetworkIcon,
-} from "lucide-react";
+import { part, plural, T, useGT, useMessages } from "gt-react";
+import { ChevronDownIcon, GitBranchIcon, NetworkIcon } from "lucide-react";
 
 import { canShareWithGuestAtom } from "~/components/chat/guestShareAvailability";
 import { ProviderInstanceIcon } from "~/components/chat/ProviderInstanceIcon";
@@ -40,9 +33,8 @@ import { toastManager } from "~/components/ui/toast";
 import { useThreadActionMenu } from "~/hooks/useThreadActionMenu";
 import { ScrollArea } from "~/components/ui/scroll-area";
 import { useOpenPrLink } from "~/lib/openPullRequestLink";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
 import { cn } from "~/lib/utils";
-import { useProject, useThreadShell } from "~/state/entities";
+import { useProject } from "~/state/entities";
 import { readEnvironmentScope } from "~/state/session";
 import { threadEnvironment } from "~/state/threads";
 import { useOrchestrationCommand } from "~/state/use-orchestration-command";
@@ -52,8 +44,6 @@ import { EmbeddedChildThread } from "./EmbeddedChildThread";
 import { useThreadParentActions } from "./ThreadParentActions";
 import {
   buildThreadOverview,
-  countOverviewEntries,
-  describeOverviewOrigin,
   type ThreadOverviewEntry,
   type ThreadOverviewGroup,
   waitingEntries,
@@ -61,11 +51,6 @@ import {
 import { useOpenThread } from "./useOpenThread";
 import { useProviderEntryLookup } from "./useProviderEntryLookup";
 import { useThreadOverviewEntries } from "./useThreadOverviewEntries";
-
-const KIND_VISUALS = {
-  thread: { icon: MessageSquareIcon, label: "Thread" },
-  subagent: { icon: BotIcon, label: "Subagent" },
-} as const;
 
 /** The pull request a row links to: the thread's newest open one. */
 function newestOpenPullRequest(links: ReadonlyArray<ThreadPullRequestLink>) {
@@ -75,22 +60,19 @@ function newestOpenPullRequest(links: ReadonlyArray<ThreadPullRequestLink>) {
 function OverviewRow({
   entry,
   coordinatorRef,
-  fallbackBranch,
   onOpenInPanel,
 }: {
   entry: ThreadOverviewEntry;
   /** The coordinator whose side panel shows this overview, and so the pull request too. */
   coordinatorRef: ScopedThreadRef | null;
-  /** The coordinator's branch, where a subagent without a branch of its own works. */
-  fallbackBranch: string | null;
   onOpenInPanel: (threadRef: ScopedThreadRef) => void;
 }) {
+  const gt = useGT();
   const openThread = useOpenThread();
   const { thread, state } = entry;
-  const kind = KIND_VISUALS[entry.kind];
   const age = formatElapsedDurationLabel(entry.updatedAt);
   // State shows in the dot and the section; the line below says where and with what it works.
-  const branch = thread.branch ?? fallbackBranch;
+  const branch = thread.branch;
   const model = formatModelSlugName(thread.modelSelection.model);
   const openPrLink = useOpenPrLink();
   const pullRequest = newestOpenPullRequest(thread.pullRequests ?? []);
@@ -105,7 +87,7 @@ function OverviewRow({
     setRenaming(false);
     const title = value.trim();
     if (title.length === 0) {
-      toastManager.add({ type: "warning", title: "Thread title cannot be empty" });
+      toastManager.add({ type: "warning", title: gt`Thread title cannot be empty` });
       return;
     }
     if (title === thread.title) return;
@@ -117,8 +99,8 @@ function OverviewRow({
         const error = squashAtomCommandFailure(result);
         toastManager.add({
           type: "error",
-          title: "Failed to rename thread",
-          description: error instanceof Error ? error.message : "An error occurred.",
+          title: gt`Failed to rename thread`,
+          description: error instanceof Error ? error.message : gt`An error occurred.`,
         });
       }
     });
@@ -148,7 +130,7 @@ function OverviewRow({
         <div className="py-1 pl-2">
           <input
             autoFocus
-            aria-label="Thread title"
+            aria-label={gt`Thread title`}
             defaultValue={thread.title}
             onFocus={(event) => event.currentTarget.select()}
             // Unmounting the focused input on Escape can still fire blur.
@@ -181,20 +163,7 @@ function OverviewRow({
           />
           <span className="sr-only">{CHILD_THREAD_STATE_LABELS[state]}: </span>
           <span className="flex min-w-0 flex-col">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <Tooltip>
-                <TooltipTrigger render={<span className="inline-flex shrink-0" />}>
-                  <kind.icon aria-hidden className="size-3.5 text-muted-foreground/70" />
-                  <span className="sr-only">{kind.label}: </span>
-                </TooltipTrigger>
-                <TooltipPopup side="top">{kind.label}</TooltipPopup>
-              </Tooltip>
-              <span className="truncate text-sm font-medium">
-                {entry.kind === "subagent"
-                  ? formatSubagentDisplayTitle(thread.title)
-                  : thread.title}
-              </span>
-            </span>
+            <span className="truncate text-sm font-medium">{thread.title}</span>
             <span className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
               {provider ? (
                 <ProviderInstanceIcon
@@ -222,8 +191,8 @@ function OverviewRow({
           <Button
             size="xs"
             variant="ghost"
-            aria-label={`Open pull request #${pullRequest.number}`}
-            title="Open the pull request (Cmd/Ctrl-click: in the browser)"
+            aria-label={gt`Open pull request #${pullRequest.number}`}
+            title={gt`Open the pull request (Cmd/Ctrl-click: in the browser)`}
             onClick={(event) =>
               openPrLink(
                 event,
@@ -245,15 +214,14 @@ function OverviewRow({
 function OverviewSection({
   group,
   coordinatorRef,
-  fallbackBranch,
   onOpenInPanel,
 }: {
   group: ThreadOverviewGroup;
   coordinatorRef: ScopedThreadRef | null;
-  fallbackBranch: string | null;
   onOpenInPanel: (threadRef: ScopedThreadRef) => void;
 }) {
   // Finished work folds away by default; everything else stays open.
+  const m = useMessages();
   const [open, setOpen] = useState(group.id !== "settled");
   return (
     <section>
@@ -267,7 +235,7 @@ function OverviewSection({
           aria-hidden
           className={cn("size-3.5 transition-transform", !open && "-rotate-90")}
         />
-        {group.label}
+        {m(group.label)}
         <span className="font-normal tabular-nums text-muted-foreground/80">
           {group.entries.length}
         </span>
@@ -279,7 +247,6 @@ function OverviewSection({
               key={entry.thread.id}
               entry={entry}
               coordinatorRef={coordinatorRef}
-              fallbackBranch={fallbackBranch}
               onOpenInPanel={onOpenInPanel}
             />
           ))}
@@ -290,8 +257,8 @@ function OverviewSection({
 }
 
 export function ThreadOverviewPanel({ threadRef }: { threadRef: ScopedThreadRef | null }) {
+  const gt = useGT();
   const children = useThreadOverviewEntries(threadRef);
-  const coordinatorBranch = useThreadShell(threadRef)?.branch ?? null;
   const groups = buildThreadOverview(children);
   const waiting = waitingEntries(children);
   // The child open in the panel, cleared when the panel moves to another coordinator.
@@ -318,10 +285,14 @@ export function ThreadOverviewPanel({ threadRef }: { threadRef: ScopedThreadRef 
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
         <NetworkIcon aria-hidden className="size-6 text-muted-foreground/60" />
-        <p className="text-sm font-medium">No threads yet</p>
+        <p className="text-sm font-medium">
+          <T>No threads yet</T>
+        </p>
         <p className="max-w-64 text-xs text-muted-foreground">
-          Ask the agent to split the work into threads. Each one works on its own branch, and the
-          ones that need you show up here first.
+          <T>
+            Ask the agent to split the work into threads. Each one works on its own branch, and the
+            ones that need you show up here first.
+          </T>
         </p>
       </div>
     );
@@ -333,17 +304,30 @@ export function ThreadOverviewPanel({ threadRef }: { threadRef: ScopedThreadRef 
         <header className="px-1">
           <p className="text-base font-medium">
             {waiting.length > 0
-              ? `${countOverviewEntries(waiting)} ${waiting.length === 1 ? "is" : "are"} waiting on you`
-              : "Nothing is waiting on you"}
+              ? gt`${plural(
+                  { count: waiting.length },
+                  {
+                    one: part`${{ count: waiting.length }} thread is waiting on you`,
+                    other: part`${{ count: waiting.length }} threads are waiting on you`,
+                  },
+                )}`
+              : gt`Nothing is waiting on you`}
           </p>
-          <p className="text-xs text-muted-foreground">{describeOverviewOrigin(children)}</p>
+          <p className="text-xs text-muted-foreground">
+            {gt`${plural(
+              { count: children.length },
+              {
+                one: part`${{ count: children.length }} thread coordinated from here`,
+                other: part`${{ count: children.length }} threads coordinated from here`,
+              },
+            )}`}
+          </p>
         </header>
         {groups.map((group) => (
           <OverviewSection
             key={group.id}
             group={group}
             coordinatorRef={threadRef}
-            fallbackBranch={coordinatorBranch}
             onOpenInPanel={openInPanel}
           />
         ))}

@@ -209,6 +209,30 @@
   "43dc78cbd73b1cfd": "Reset cross-project threads to default",
   "9b622d42e02335a0": "Permite que uma thread coordenadora responda às perguntas e aprovações das threads que iniciou. Desligado, só você responde, e toda thread acima de uma que espera mostra Esperando por você.",
   "48ffcc067db9f798": "Redefinir threads pai respondem perguntas dos filhos para o padrão",
+  "bf7a56ebf295ef5c": ["Abrir o pull request #", ["_gt_1"]],
+  "72ddc9f3faf56ca5": "Abrir o pull request (Cmd/Ctrl-clique: no navegador)",
+  "56e2f83300a9c568": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread aguarda você"],
+        "other": [["count"], " threads aguardam você"]
+      }
+    ]
+  ],
+  "3f3d43d4d8f7c4c6": "Nada aguarda você",
+  "336e87b17e67c45c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread coordenada daqui"],
+        "other": [["count"], " threads coordenadas daqui"]
+      }
+    ]
+  ],
+  "2cea5aefa893f57f": "Peça ao agente para dividir o trabalho em threads. Cada uma trabalha no próprio branch, e as que precisam de você aparecem aqui primeiro.",
   "6b513c62209576b9": "Choose a coordinator",
   "5c6390d2a475be02": ["Coordinator for \"", ["_gt_1"], "\"…"],
   "ec8685ec50a15ca9": "Could not assign the thread",
@@ -222,6 +246,9 @@
     "\" to a coordinator"
   ],
   "1871eb35b1ca5d41": "No thread can coordinate this one.",
+  "26ea1bc60a71e117": "Aguardando você",
+  "0325345a208bc875": "Ativo",
+  "8e4718c779c60cce": "Concluída",
   "09ca7e1910fbb580": "Mover para outro coordenador…",
   "008a818d8d107820": "Atribuir a um coordenador…",
   "b8191bf983238eac": "Desvincular do coordenador",
