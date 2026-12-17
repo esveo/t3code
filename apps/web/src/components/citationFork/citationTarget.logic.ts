@@ -1,5 +1,8 @@
-/** Fork: where a citation goes: this thread's composer, a new thread, or a new compacted thread. */
-export type CitationTarget = "here" | "thread" | "compact";
+/**
+ * Fork: where a citation goes: this thread's composer, a new thread, a new compacted thread, or
+ * upstream's side chat.
+ */
+export type CitationTarget = "here" | "thread" | "compact" | "sideChat";
 
 export interface CitationTargetKeys {
   readonly primary: boolean;
@@ -24,15 +27,21 @@ export function citationTargetKeys(event: ClickKeys, isMac: boolean): CitationTa
   return { primary, shift: event.shiftKey };
 }
 
-/** Held keys win over the target picked in the menu; compacting falls back to a plain fork. */
+/**
+ * Held keys win over the target picked in the menu; compacting falls back to a plain fork, and a
+ * target that is not offered falls back to here.
+ */
 export function resolveCitationTarget(input: {
   readonly picked: CitationTarget;
   readonly keys: CitationTargetKeys;
   readonly canFork: boolean;
   readonly canCompact: boolean;
+  readonly canSideChat?: boolean;
 }): CitationTarget {
-  if (!input.canFork) return "here";
-  const wanted = input.keys.primary ? (input.keys.shift ? "compact" : "thread") : input.picked;
+  const wanted =
+    input.canFork && input.keys.primary ? (input.keys.shift ? "compact" : "thread") : input.picked;
+  if (wanted === "sideChat") return input.canSideChat === true ? "sideChat" : "here";
+  if (wanted === "here" || !input.canFork) return "here";
   return wanted === "compact" && !input.canCompact ? "thread" : wanted;
 }
 

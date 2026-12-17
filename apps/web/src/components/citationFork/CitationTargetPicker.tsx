@@ -3,6 +3,7 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   GitForkIcon,
+  MessagesSquareIcon,
   Minimize2Icon,
   QuoteIcon,
 } from "lucide-react";
@@ -26,6 +27,7 @@ export function CitationTargetIcon({
   readonly className?: string;
 }) {
   if (target === "here") return <QuoteIcon aria-hidden="true" className={className} />;
+  if (target === "sideChat") return <MessagesSquareIcon aria-hidden="true" className={className} />;
   return (
     <span aria-hidden="true" className="relative inline-flex">
       <GitForkIcon className={className} />
@@ -38,7 +40,7 @@ export function CitationTargetIcon({
 
 /**
  * Fork: a small icon in the citation pill and the comment editor that shows where the citation
- * goes and opens a three-row menu to pick it.
+ * goes and opens a menu to pick it.
  */
 export function CitationTargetPicker({
   forkTarget,
@@ -47,7 +49,7 @@ export function CitationTargetPicker({
   readonly forkTarget: CitationForkTarget;
   readonly variant: "glass" | "default";
 }) {
-  if (!forkTarget.canFork) return null;
+  if (!forkTarget.canFork && !forkTarget.canSideChat) return null;
   return variant === "glass" ? (
     <ToolbarTargetPicker forkTarget={forkTarget} />
   ) : (
@@ -62,11 +64,12 @@ function useTargetTexts(forkTarget: CitationForkTarget) {
     here: gt({ context: "citation target: cite in this thread" })`Here`,
     thread: gt({ context: "citation target" })`New thread`,
     compact: gt({ context: "citation target" })`New thread, compacted`,
+    sideChat: gt`Side chat`,
   };
   const current = labels[forkTarget.target];
   // The key hint only helps while the citation would stay here.
   const triggerLabel =
-    forkTarget.target !== "here"
+    forkTarget.target !== "here" || !forkTarget.canFork
       ? gt`Citation goes to: ${current}.`
       : forkTarget.canCompact
         ? gt`Citation goes to: ${current}. Hold ${key} for a new thread, ${key}+Shift to also compact it.`
@@ -74,7 +77,13 @@ function useTargetTexts(forkTarget: CitationForkTarget) {
   return { labels, triggerLabel, menuLabel: gt`Where the citation goes` };
 }
 
-const TARGET_ROWS: ReadonlyArray<CitationTarget> = ["here", "thread", "compact"];
+const TARGET_ROWS: ReadonlyArray<CitationTarget> = ["here", "thread", "compact", "sideChat"];
+
+function offeredRows(forkTarget: CitationForkTarget) {
+  return TARGET_ROWS.filter((row) =>
+    row === "sideChat" ? forkTarget.canSideChat : row === "here" || forkTarget.canFork,
+  );
+}
 
 /**
  * The comment editor's popover is too low to hold the menu, so it is a portaled `Menu`, which
@@ -120,7 +129,7 @@ function EditorTargetPicker({ forkTarget }: { readonly forkTarget: CitationForkT
             value={forkTarget.picked}
             onValueChange={(value: CitationTarget) => forkTarget.pick(value)}
           >
-            {TARGET_ROWS.map((row) => {
+            {offeredRows(forkTarget).map((row) => {
               const disabled = row === "compact" && !forkTarget.canCompact;
               return (
                 <MenuRadioItem
@@ -179,12 +188,11 @@ function ToolbarTargetPicker({ forkTarget }: { readonly forkTarget: CitationFork
   };
   return (
     <>
-      <GroupSeparator />
       <Button
         ref={triggerRef}
         type="button"
-        size="xs"
-        variant="glass"
+        size="sm"
+        variant="ghost"
         aria-label={triggerLabel}
         title={triggerLabel}
         aria-expanded={open}
@@ -201,7 +209,7 @@ function ToolbarTargetPicker({ forkTarget }: { readonly forkTarget: CitationFork
           role="radiogroup"
           aria-label={menuLabel}
           className={cn(
-            "dropdown-glass absolute end-0 top-full z-10 mt-1 flex w-max flex-col rounded-lg p-1 shadow-lg",
+            "absolute end-0 top-full z-10 mt-1 flex w-max flex-col rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg",
           )}
           onPointerDown={(event) => event.preventDefault()}
           onKeyDown={(event) => {
@@ -217,7 +225,7 @@ function ToolbarTargetPicker({ forkTarget }: { readonly forkTarget: CitationFork
               {forkTarget.compactUnavailableReason}
             </span>
           )}
-          {TARGET_ROWS.map((row) => {
+          {offeredRows(forkTarget).map((row) => {
             const disabled = row === "compact" && !forkTarget.canCompact;
             const item = (
               <button

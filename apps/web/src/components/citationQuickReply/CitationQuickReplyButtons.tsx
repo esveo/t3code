@@ -7,7 +7,6 @@ import { CITATION_REPLIES_MAX_CONTEXT_LENGTH, type ScopedThreadRef } from "@t3to
 import { useGT, useLocale } from "gt-react";
 import { CheckIcon, LightbulbIcon, XIcon } from "lucide-react";
 import {
-  Fragment,
   useEffect,
   useEffectEvent,
   useRef,
@@ -18,12 +17,11 @@ import {
 import { useClientSettings } from "~/hooks/useSettings";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { Button } from "../ui/button";
-import { GroupSeparator } from "../ui/group";
 import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { suggestCitationReplies } from "./citationRepliesState";
 
-/** Suggested replies widen the pill after it was placed; shift it back inside the window. */
+/** Suggested replies widen the toolbar after it was placed; shift it back inside the window. */
 function keepPillInWindow(button: HTMLButtonElement | null) {
   const pill = button?.parentElement;
   if (!pill) return;
@@ -60,7 +58,7 @@ export interface CitationQuickReply {
 }
 
 /**
- * Fork: Yes, No, the user's own replies and suggested ones, joined to Cite in one pill. Each
+ * Fork: Yes, No, the user's own replies and suggested ones, next to Cite in the selection toolbar. Each
  * cites the selection with its word as the comment; the click's keys pick where it goes.
  */
 export function CitationQuickReplyButtons({
@@ -194,40 +192,31 @@ export function CitationQuickReplyButtons({
   return (
     <>
       {replies.map(({ key: replyKey, icon: Icon, label, ariaLabel, comment }) => (
-        <Fragment key={replyKey}>
-          <GroupSeparator />
-          <Button
-            ref={keepPillInWindow}
-            type="button"
-            size="xs"
-            variant="glass"
-            aria-label={ariaLabel}
-            onClick={(event) => onReply({ comment, label }, event)}
-          >
-            {Icon && <Icon aria-hidden="true" className="size-3.5" />}
-            {label}
-          </Button>
-        </Fragment>
+        <Button
+          key={replyKey}
+          ref={keepPillInWindow}
+          type="button"
+          size="sm"
+          variant="ghost"
+          aria-label={ariaLabel}
+          onClick={(event) => onReply({ comment, label }, event)}
+        >
+          {Icon && <Icon aria-hidden="true" />}
+          {label}
+        </Button>
       ))}
       {canSuggest && !(current?.status === "ready" && current.replies.length > 0) && (
-        <>
-          <GroupSeparator />
-          <Button
-            type="button"
-            size="xs"
-            variant="glass"
-            disabled={loading}
-            aria-label={gt`Suggest replies to the selection`}
-            title={gt`Suggest replies to the selection`}
-            onClick={requestFromLightbulb}
-          >
-            {loading ? (
-              <Spinner className="size-3.5" />
-            ) : (
-              <LightbulbIcon aria-hidden="true" className="size-3.5" />
-            )}
-          </Button>
-        </>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          disabled={loading}
+          aria-label={gt`Suggest replies to the selection`}
+          title={gt`Suggest replies to the selection`}
+          onClick={requestFromLightbulb}
+        >
+          {loading ? <Spinner /> : <LightbulbIcon aria-hidden="true" />}
+        </Button>
       )}
     </>
   );
