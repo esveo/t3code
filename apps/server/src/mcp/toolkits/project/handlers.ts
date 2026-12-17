@@ -55,7 +55,7 @@ import {
 import * as McpInvocationContext from "../../McpInvocationContext.ts";
 import * as McpToolAccess from "../../McpToolAccess.ts";
 import * as OrchestrationMcp from "../../OrchestratorMcpService.ts";
-import { launchUnderCoordinator } from "../../forkLaunchUnderCoordinator.ts";
+import { launchUnderCoordinator, notifiesOnCompletion } from "../../forkLaunchUnderCoordinator.ts";
 import { firstLineTitle } from "../../firstLineTitle.ts";
 import * as PeerForwarding from "../../../peer/PeerForwarding.ts";
 import * as SpawnGroup from "../../spawnGroup.ts";
@@ -705,7 +705,7 @@ const launchesThread = McpToolAccess.startsThreads(
           SpawnGroup.joinSpawnGroup(context.threads, thread.id, group),
         );
       const link = McpInvocationContext.threadLinkFor(scope, thread.id, thread.title);
-      if (input.notifyOnCompletion === true && caller !== undefined && run !== undefined)
+      if (notifiesOnCompletion(input) && caller !== undefined && run !== undefined)
         yield* notifyWhenLaunchEnds({
           callerId: caller.id,
           threadId: thread.id,
@@ -733,7 +733,7 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
       Effect.gen(function* () {
         const { scope, threads, caller } = yield* loadCaller();
         const forwarding = yield* Effect.serviceOption(PeerForwarding.PeerForwarding);
-        if (input.notifyOnCompletion === true && caller !== undefined && launched.runId !== null)
+        if (notifiesOnCompletion(input) && caller !== undefined && launched.runId !== null)
           yield* notifyWhenLaunchEnds(
             {
               callerId: caller.id,
