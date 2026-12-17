@@ -1,6 +1,13 @@
 import type { SidebarRowToken } from "@t3tools/client-runtime/thread-row-layout";
 
 export * from "@t3tools/client-runtime/thread-row-layout";
+// Fork: the web sidebar's default card is two lines; these win over the star export.
+export {
+  DEFAULT_SIDEBAR_ROW_LAYOUT,
+  isDefaultSidebarRowLayout,
+  resolveSidebarRowLayout,
+  storedSidebarRowLayout,
+} from "../sidebarThreadCards/forkSidebarRowLayout";
 
 const SHARED_TEXT_CLASS_NAME = "min-w-0 max-w-max basis-0 grow-[100]";
 

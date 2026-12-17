@@ -75,6 +75,11 @@ vi.mock("../hooks/useThreadRouteTarget", { spy: true });
 vi.mock("./sidebar/SidebarThreadRow", { spy: true });
 vi.mock("../state/session", { spy: true });
 vi.mock("../state/use-orchestration-command", { spy: true });
+// Fork: these cases measure upstream's stock layout, not the fork's two-line default.
+vi.mock(
+  "./sidebarThreadCards/forkSidebarRowLayout",
+  () => import("@t3tools/client-runtime/thread-row-layout"),
+);
 vi.mock("../localApi", { spy: true });
 vi.mock("../state/terminalSessions", { spy: true });
 vi.mock(import("../state/server"), async (original) => {
@@ -1077,7 +1082,6 @@ describe("sidebar thread card layout", () => {
     __setClientSettingsForTests({
       ...DEFAULT_CLIENT_SETTINGS,
       sidebarRowLayout: layout,
-      twoLineThreadCards: false,
     });
     const shortProject = project("web");
     const longName = "a-project-name-long-enough-to-crowd-any-line-it-is-placed-on";

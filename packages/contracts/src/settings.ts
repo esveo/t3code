@@ -617,10 +617,6 @@ export const ClientSettingsSchema = Schema.Struct({
   // When `sidebarRowLayout` last changed here or by an agent; only newer agent sets apply.
   sidebarRowLayoutSetAt: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
   sidebarWorkingShelfEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
-  // Fork: two-line thread cards. The provider and environment icons trail the
-  // title instead of holding a third line of their own, which also drops that
-  // line's branch, worktree, terminal, PR and diff slots.
-  twoLineThreadCards: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   // Fork: gather the sidebar's threads into per-project runs, each under its
   // own project header, instead of one recency-sorted list.
   groupSidebarThreadsByProject: Schema.Boolean.pipe(

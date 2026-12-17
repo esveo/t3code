@@ -6,34 +6,13 @@ import { useScopedSettings, useUpdateScopedSettings } from "../settings/useScope
 import { Switch } from "../ui/switch";
 import { esveoSearchableSetting } from "./EsveoSettingBadge";
 
-/** Fork: how sidebar thread cards look and group, in Settings → Appearance. */
+/** Fork: how sidebar thread cards group, in Settings → Appearance. */
 export function EsveoSidebarCardSettingRows() {
   const gt = useGT();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   return (
     <>
-      <SettingsRow
-        {...esveoSearchableSetting("two-line-thread-cards")}
-        description={gt`Trail the provider icon behind the thread title instead of giving it a line of its own. The line it saves also carried the branch, pull request badge and diff counts.`}
-        resetAction={
-          settings.twoLineThreadCards !== DEFAULT_UNIFIED_SETTINGS.twoLineThreadCards ? (
-            <SettingResetButton
-              ariaLabel={gt`Reset two-line thread cards to default`}
-              onClick={() =>
-                updateSettings({ twoLineThreadCards: DEFAULT_UNIFIED_SETTINGS.twoLineThreadCards })
-              }
-            />
-          ) : null
-        }
-        control={
-          <Switch
-            checked={settings.twoLineThreadCards}
-            onCheckedChange={(checked) => updateSettings({ twoLineThreadCards: Boolean(checked) })}
-            aria-label={gt`Two-line thread cards`}
-          />
-        }
-      />
       <SettingsRow
         {...esveoSearchableSetting("group-sidebar-threads-by-project")}
         description={gt`Keep each project's threads together in the sidebar, under a header that folds the project away. Ordering stays by recency: the project with the newest thread leads.`}

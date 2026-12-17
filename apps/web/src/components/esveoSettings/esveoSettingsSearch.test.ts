@@ -27,7 +27,6 @@ describe("esveo settings search", () => {
         "terminal-tools",
         "thread-decisions",
         "thread-details-open-by-default",
-        "two-line-thread-cards",
         "usage-pace-work-hours",
         "usage-pace-workdays",
         "voice-call-enabled",

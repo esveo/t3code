@@ -430,15 +430,10 @@ export function useEnvironmentIdentificationMode(): EnvironmentIdentificationMod
   });
 }
 
-/** Fork: this layout-only setting may repaint once before settings hydrate. */
-export function useTwoLineThreadCards(): boolean {
-  return useClientSettings((settings) => settings.twoLineThreadCards);
-}
-
 /**
  * Fork: whether the sidebar gathers threads into per-project runs
- * (Settings → Appearance). Read like the card layout above, without the
- * hydration gate: the worst a pre-hydration read costs is one repaint.
+ * (Settings → Appearance), without a hydration gate: the worst a
+ * pre-hydration read costs is one repaint.
  */
 export function useGroupSidebarThreadsByProject(): boolean {
   return useClientSettings((settings) => settings.groupSidebarThreadsByProject);
