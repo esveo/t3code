@@ -150,7 +150,7 @@ import {
 } from "./composerContextUndo";
 import { ComposerBanner } from "./ComposerBanner";
 import { ReadAloudBar } from "./ReadAloudBar";
-import { NextStepButtons } from "../nextSteps/NextStepButtons"; // Fork
+import { NextStepButtons, useNextStepOffer } from "../nextSteps/NextStepButtons"; // Fork
 import { composerMainSurfaceClassName } from "./ComposerSurface";
 import { CollapsedComposerPromptPreview } from "./CollapsedComposerPromptPreview";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./ComposerBannerStack";
@@ -3032,8 +3032,26 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   );
   // After /clear the next message starts a fresh session that cannot see what the suggestion refers to.
   const freshSessionArmed = useFreshSessionArmed(scopedThreadKey(routeThreadRef));
+  // Fork: the next step buttons stand in for the suggestion while they show.
+  const nextStepOffer = useNextStepOffer({
+    environmentId,
+    threadRef: routeThreadRef,
+    latestRun: activeThread?.latestRun,
+    runs: activeThreadRuns,
+    available:
+      !composerDraftHasUserContent(composerDraft) &&
+      phase !== "running" &&
+      !isSendBusy &&
+      !freshSessionArmed &&
+      !isComposerApprovalState &&
+      !activePendingProgress &&
+      !isEditingQueuedMessage &&
+      !projectSelectionRequired &&
+      !showProviderUnavailable,
+  });
   // Offered only where the default placeholder would show, so it never hides a pending question.
   const offeredPromptSuggestion =
+    nextStepOffer === null &&
     phase !== "running" &&
     !isSendBusy &&
     !freshSessionArmed &&
@@ -4619,21 +4637,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           <ReadAloudBar />
           {/* Fork: the agent's next steps as buttons that send their message. */}
           <NextStepButtons
-            environmentId={environmentId}
-            threadRef={routeThreadRef}
-            latestRun={activeThread?.latestRun}
-            runs={activeThreadRuns}
-            available={
-              !composerDraftHasUserContent(composerDraft) &&
-              phase !== "running" &&
-              !isSendBusy &&
-              !freshSessionArmed &&
-              !isComposerApprovalState &&
-              !activePendingProgress &&
-              !isEditingQueuedMessage &&
-              !projectSelectionRequired &&
-              !showProviderUnavailable
-            }
+            offer={nextStepOffer}
             onSend={(message) => {
               if (promptRef.current.length > 0) return;
               if (applyPromptReplacementStable(0, 0, message)) submitComposerStable();

@@ -1,4 +1,5 @@
 import type { EnvironmentId, OrchestrationV2Run, ScopedThreadRef } from "@t3tools/contracts";
+import type { NextStep } from "@t3tools/shared/esveoNextSteps";
 import { announcedRun } from "@t3tools/client-runtime/state/thread-activity-announcement";
 import { useGT } from "gt-react";
 import { CornerDownLeftIcon } from "lucide-react";
@@ -21,20 +22,24 @@ const subscribeDismissed = (listener: () => void) => {
 };
 const readDismissed = () => dismissedKeys;
 
+export interface NextStepOffer {
+  readonly key: string;
+  readonly steps: ReadonlyArray<NextStep>;
+  readonly replyGroups: ReadonlyArray<ReadonlyArray<string>>;
+}
+
 /**
- * Fork: the next steps the agent offered at the end of the thread's latest completed run, as
- * buttons above the composer. A click sends the step's message; the X hides them for that run.
+ * Fork: the next steps the agent offered at the end of the thread's latest completed run, or null
+ * while none show. The composer reads it to hold back upstream's prompt suggestion meanwhile.
  */
-export function NextStepButtons(props: {
+export function useNextStepOffer(props: {
   readonly environmentId: EnvironmentId;
   readonly threadRef: ScopedThreadRef | null;
   readonly latestRun: Thread["latestRun"] | undefined;
   readonly runs: ReadonlyArray<OrchestrationV2Run>;
   /** False while the composer holds a draft or cannot send right now. */
   readonly available: boolean;
-  readonly onSend: (message: string) => void;
-}) {
-  const gt = useGT();
+}): NextStepOffer | null {
   const enabled =
     useServerConfigs().get(props.environmentId)?.settings.nextStepButtonsEnabled === true;
   const run = announcedRun(props.latestRun ?? null, props.runs);
@@ -47,11 +52,23 @@ export function NextStepButtons(props: {
     offered && run !== null && key !== null && !dismissed.has(key)
       ? offeredNextSteps(items, run.runId)
       : null;
-  const visible = shown !== null;
+  return shown === null || key === null ? null : { key, ...shown };
+}
+
+/**
+ * Fork: the offered next steps as buttons above the composer. A click sends the step's message;
+ * the X hides them for that run.
+ */
+export function NextStepButtons(props: {
+  readonly offer: NextStepOffer | null;
+  readonly onSend: (message: string) => void;
+}) {
+  const gt = useGT();
+  const visible = props.offer !== null;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops the CSS highlight a hovered button set on the reply when the buttons go away mid-hover
   useEffect(() => (visible ? clearNextStepPassage : undefined), [visible]);
-  if (shown === null || key === null) return null;
-  const { steps, replyGroups } = shown;
+  if (props.offer === null) return null;
+  const { key, steps, replyGroups } = props.offer;
 
   const dismiss = () => {
     dismissedKeys = new Set(dismissedKeys).add(key);
