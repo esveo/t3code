@@ -203,6 +203,30 @@
   "43dc78cbd73b1cfd": "Reset cross-project threads to default",
   "9b622d42e02335a0": "Låter en koordinerande tråd svara på frågor och godkännanden från trådar den startat. Av svarar bara du, och varje tråd ovanför en som väntar visar Väntar på dig.",
   "48ffcc067db9f798": "Återställ föräldratrådar svarar på barnens frågor till standard",
+  "bf7a56ebf295ef5c": ["Öppna pull request #", ["_gt_1"]],
+  "72ddc9f3faf56ca5": "Öppna pull requesten (Cmd/Ctrl-klick: i webbläsaren)",
+  "56e2f83300a9c568": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd väntar på dig"],
+        "other": [["count"], " trådar väntar på dig"]
+      }
+    ]
+  ],
+  "3f3d43d4d8f7c4c6": "Inget väntar på dig",
+  "336e87b17e67c45c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tråd samordnas härifrån"],
+        "other": [["count"], " trådar samordnas härifrån"]
+      }
+    ]
+  ],
+  "2cea5aefa893f57f": "Be agenten dela upp arbetet i trådar. Var och en arbetar på sin egen gren, och de som behöver dig visas här först.",
   "6b513c62209576b9": "Choose a coordinator",
   "5c6390d2a475be02": ["Coordinator for \"", ["_gt_1"], "\"…"],
   "ec8685ec50a15ca9": "Could not assign the thread",
@@ -216,6 +240,9 @@
     "\" to a coordinator"
   ],
   "1871eb35b1ca5d41": "No thread can coordinate this one.",
+  "26ea1bc60a71e117": "Väntar på dig",
+  "0325345a208bc875": "Aktiv",
+  "8e4718c779c60cce": "Klar",
   "09ca7e1910fbb580": "Flytta till en annan koordinator…",
   "008a818d8d107820": "Tilldela en koordinator…",
   "b8191bf983238eac": "Koppla loss från koordinatorn",

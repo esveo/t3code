@@ -1,9 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import {
-  isProviderNativeSubagentThread,
-  type OrchestrationV2Subagent,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { msg } from "gt-react";
 
 import type { CoordinatorOf } from "./childThreads.logic";
 import {
@@ -16,11 +12,11 @@ import {
 
 export type ThreadOverviewGroupId = ChildThreadGroup;
 
-/** A child thread the coordinator started, or a subagent its provider started. */
-export type ThreadOverviewKind = "thread" | "subagent";
-
+/**
+ * A thread under the coordinator: one it started or took over. Provider subagents list in
+ * upstream's Subagents panel; one handed to a coordinator lists here as its thread.
+ */
 export interface ThreadOverviewEntry {
-  readonly kind: ThreadOverviewKind;
   readonly thread: EnvironmentThreadShell;
   readonly state: ChildThreadState;
   /** One line on what it is doing or needs, next to its state. */
@@ -30,7 +26,7 @@ export interface ThreadOverviewEntry {
 
 export interface ThreadOverviewGroup {
   readonly id: ThreadOverviewGroupId;
-  readonly label: string;
+  readonly label: (typeof GROUPS)[number]["label"];
   readonly entries: ReadonlyArray<ThreadOverviewEntry>;
 }
 
@@ -39,13 +35,13 @@ function groupOf(entry: ThreadOverviewEntry): ThreadOverviewGroupId {
   return childThreadGroupOf(entry.state, entry.thread.settledOverride);
 }
 
-const GROUPS: ReadonlyArray<{ readonly id: ThreadOverviewGroupId; readonly label: string }> = [
-  { id: "waiting", label: "Waiting on you" },
-  { id: "review", label: "Ready for review" },
-  { id: "working", label: "Working" },
-  { id: "active", label: "Active" },
-  { id: "settled", label: "Settled" },
-];
+const GROUPS = [
+  { id: "waiting", label: msg("Waiting on you") },
+  { id: "review", label: msg("Ready for review") },
+  { id: "working", label: msg("Working") },
+  { id: "active", label: msg("Active") },
+  { id: "settled", label: msg("Settled") },
+] as const satisfies ReadonlyArray<{ readonly id: ThreadOverviewGroupId; readonly label: unknown }>;
 
 /** The children of one coordinator. */
 export function childThreadsOf(
@@ -88,89 +84,15 @@ export function descendantThreadsOf(
   return [...found.values()];
 }
 
-/**
- * The provider-native subagents the thread's agent started, by their own
- * threads. One handed to a coordinator through a link lists there instead.
- */
-export function subagentThreadsOf(
-  threads: ReadonlyArray<EnvironmentThreadShell>,
-  parent: Pick<EnvironmentThreadShell, "environmentId" | "id">,
-  coordinatorOf: CoordinatorOf,
-): ReadonlyArray<EnvironmentThreadShell> {
-  return threads.filter(
-    (thread) =>
-      thread.environmentId === parent.environmentId &&
-      thread.archivedAt === null &&
-      thread.lineage.parentThreadId === parent.id &&
-      isProviderNativeSubagentThread(thread.source) &&
-      coordinatorOf(thread) === null,
-  );
-}
-
-/** What the parent's projection knows about a subagent, by its thread. */
-export interface SubagentSnapshot {
-  readonly status: OrchestrationV2Subagent["status"];
-  readonly updatedAt: string;
-}
-
-/**
- * A subagent's thread has no runs of its own, so its shell reads idle; its
- * status lives on the parent's subagent record. A request pending on the
- * subagent's thread still wins, as it does for any thread.
- */
-function subagentState(
-  thread: EnvironmentThreadShell,
-  snapshot: SubagentSnapshot | undefined,
-): Pick<ThreadOverviewEntry, "state" | "detail"> {
-  if (snapshot === undefined || thread.source.pendingRuntimeRequest !== null) {
-    return {
-      state: resolveChildThreadState(thread.source),
-      detail: describeChildThread(thread.source),
-    };
-  }
-  switch (snapshot.status) {
-    case "pending":
-    case "running":
-      return { state: "working", detail: "Working" };
-    case "waiting":
-      return { state: "waiting", detail: "Needs your input" };
-    case "failed":
-      return { state: "failed", detail: "The subagent failed" };
-    case "interrupted":
-    case "cancelled":
-      return { state: "stopped", detail: "Stopped before it finished" };
-    case "idle":
-    case "completed":
-      return { state: "done", detail: "Finished" };
-  }
-}
-
-/** Child threads and subagents as one list; a thread listed as a child is not listed again. */
-export function threadOverviewEntries(input: {
-  readonly children: ReadonlyArray<EnvironmentThreadShell>;
-  readonly subagentThreads: ReadonlyArray<EnvironmentThreadShell>;
-  readonly subagents: ReadonlyMap<ThreadId, SubagentSnapshot>;
-}): ReadonlyArray<ThreadOverviewEntry> {
-  const childIds = new Set(input.children.map((child) => child.id));
-  return [
-    ...input.children.map((thread): ThreadOverviewEntry => ({
-      kind: "thread",
-      thread,
-      state: resolveChildThreadState(thread.source),
-      detail: describeChildThread(thread.source),
-      updatedAt: thread.updatedAt,
-    })),
-    ...input.subagentThreads
-      .filter((thread) => !childIds.has(thread.id))
-      .map((thread): ThreadOverviewEntry => {
-        const snapshot = input.subagents.get(thread.id);
-        const updatedAt =
-          snapshot !== undefined && snapshot.updatedAt > thread.updatedAt
-            ? snapshot.updatedAt
-            : thread.updatedAt;
-        return { kind: "subagent", thread, ...subagentState(thread, snapshot), updatedAt };
-      }),
-  ];
+export function threadOverviewEntries(
+  children: ReadonlyArray<EnvironmentThreadShell>,
+): ReadonlyArray<ThreadOverviewEntry> {
+  return children.map((thread) => ({
+    thread,
+    state: resolveChildThreadState(thread.source),
+    detail: describeChildThread(thread.source),
+    updatedAt: thread.updatedAt,
+  }));
 }
 
 /**
@@ -205,23 +127,4 @@ export function waitingEntries(
 
 export function waitingThreadCount(entries: ReadonlyArray<ThreadOverviewEntry>): number {
   return waitingEntries(entries).length;
-}
-
-/** "2 threads", "1 subagent", "2 threads and 1 subagent". */
-export function countOverviewEntries(entries: ReadonlyArray<ThreadOverviewEntry>): string {
-  const threads = entries.filter((entry) => entry.kind === "thread").length;
-  const subagents = entries.length - threads;
-  const parts = [
-    threads > 0 ? `${threads} thread${threads === 1 ? "" : "s"}` : null,
-    subagents > 0 ? `${subagents} subagent${subagents === 1 ? "" : "s"}` : null,
-  ].filter((part) => part !== null);
-  return parts.length > 0 ? parts.join(" and ") : "0 threads";
-}
-
-/** The panel's subline: coordinated threads, and subagents the agent started. */
-export function describeOverviewOrigin(entries: ReadonlyArray<ThreadOverviewEntry>): string {
-  const count = countOverviewEntries(entries);
-  return entries.some((entry) => entry.kind === "subagent")
-    ? `${count} started from here`
-    : `${count} coordinated from here`;
 }

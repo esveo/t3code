@@ -203,6 +203,30 @@
   "43dc78cbd73b1cfd": "Reset cross-project threads to default",
   "9b622d42e02335a0": "Let a coordinating thread answer the questions and approvals of the threads it started. Off, only you answer them, and every thread above one that waits shows Waiting for you.",
   "48ffcc067db9f798": "Reset parent threads answer child questions to default",
+  "bf7a56ebf295ef5c": ["Open pull request #", ["_gt_1"]],
+  "72ddc9f3faf56ca5": "Open the pull request (Cmd/Ctrl-click: in the browser)",
+  "56e2f83300a9c568": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread is waiting on you"],
+        "other": [["count"], " threads are waiting on you"]
+      }
+    ]
+  ],
+  "3f3d43d4d8f7c4c6": "Nothing is waiting on you",
+  "336e87b17e67c45c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " thread coordinated from here"],
+        "other": [["count"], " threads coordinated from here"]
+      }
+    ]
+  ],
+  "2cea5aefa893f57f": "Ask the agent to split the work into threads. Each one works on its own branch, and the ones that need you show up here first.",
   "6b513c62209576b9": "Choose a coordinator",
   "5c6390d2a475be02": ["Coordinator for \"", ["_gt_1"], "\"…"],
   "ec8685ec50a15ca9": "Could not assign the thread",
@@ -216,6 +240,9 @@
     "\" to a coordinator"
   ],
   "1871eb35b1ca5d41": "No thread can coordinate this one.",
+  "26ea1bc60a71e117": "Waiting on you",
+  "0325345a208bc875": "Active",
+  "8e4718c779c60cce": "Settled",
   "09ca7e1910fbb580": "Move to another coordinator…",
   "008a818d8d107820": "Assign to coordinator…",
   "b8191bf983238eac": "Detach from coordinator",

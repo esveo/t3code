@@ -203,6 +203,30 @@
   "43dc78cbd73b1cfd": "Reset cross-project threads to default",
   "9b622d42e02335a0": "允许协调线程回答其启动的线程的问题和审批。关闭后只有你来回答，等待中的线程之上的每个线程都会显示“等你处理”。",
   "48ffcc067db9f798": "将父线程回答子线程的问题重置为默认",
+  "bf7a56ebf295ef5c": ["打开拉取请求 #", ["_gt_1"]],
+  "72ddc9f3faf56ca5": "打开拉取请求（Cmd/Ctrl 点击：在浏览器中）",
+  "56e2f83300a9c568": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " 个线程在等待你"],
+        "other": [["count"], " 个线程在等待你"]
+      }
+    ]
+  ],
+  "3f3d43d4d8f7c4c6": "没有等待你处理的内容",
+  "336e87b17e67c45c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["从这里协调 ", ["count"], " 个线程"],
+        "other": ["从这里协调 ", ["count"], " 个线程"]
+      }
+    ]
+  ],
+  "2cea5aefa893f57f": "让智能体把工作拆分成线程。每个线程在自己的分支上工作，需要你处理的会显示在这里最前面。",
   "6b513c62209576b9": "Choose a coordinator",
   "5c6390d2a475be02": ["Coordinator for \"", ["_gt_1"], "\"…"],
   "ec8685ec50a15ca9": "Could not assign the thread",
@@ -216,6 +240,9 @@
     "\" to a coordinator"
   ],
   "1871eb35b1ca5d41": "No thread can coordinate this one.",
+  "26ea1bc60a71e117": "等待你操作",
+  "0325345a208bc875": "活跃",
+  "8e4718c779c60cce": "已搞定",
   "09ca7e1910fbb580": "移至其他协调者…",
   "008a818d8d107820": "分配给协调者…",
   "b8191bf983238eac": "从协调者分离",
