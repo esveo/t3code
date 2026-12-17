@@ -23,7 +23,6 @@ import { textDirection } from "~/textDirection";
 
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
-import { Group } from "../ui/group";
 import { CitationTargetPicker } from "../citationFork/CitationTargetPicker";
 import { useCitationCommentTarget } from "../citationFork/useCitationCommentTarget";
 import type { ClickKeys } from "../citationFork/citationTarget.logic";
@@ -243,7 +242,11 @@ export function AssistantCitationCommentEditor({
           <p role="status" className="me-auto text-xs text-muted-foreground">
             <T>Discard your comment?</T>
           </p>
-        ) : null}
+        ) : (
+          <div className="me-auto">
+            <CitationTargetPicker forkTarget={citationTarget.forkTarget} variant="default" />
+          </div>
+        )}
         {speech.draftHadText &&
         (speech.state.phase === "recording" || speech.state.phase === "transcribing") ? (
           <ComposerDictationLevel
@@ -275,37 +278,34 @@ export function AssistantCitationCommentEditor({
             >
               <T>Cancel</T>
             </Button>
-            <Group>
-              <SharedTooltipTrigger
-                disabled={commentTooLong}
-                label={gt`Save to composer (${{ shortcut: saveShortcut }})`}
-                render={
-                  <Button
-                    size="xs"
-                    disabled={submitDisabled || citationTarget.forkTarget.busy}
-                    onPointerDown={(event) => event.preventDefault()}
-                    onClick={submit}
-                  />
-                }
-              >
-                {commentTooLong ? (
-                  gt`Shorten comment`
-                ) : (
-                  <>
-                    {gt({ context: "verb, saves the comment" })`Save`}
-                    {canSend ? (
-                      <span
-                        aria-hidden="true"
-                        className="hidden text-primary-foreground/70 sm:inline"
-                      >
-                        {saveShortcut}
-                      </span>
-                    ) : null}
-                  </>
-                )}
-              </SharedTooltipTrigger>
-              <CitationTargetPicker forkTarget={citationTarget.forkTarget} variant="default" />
-            </Group>
+            <SharedTooltipTrigger
+              disabled={commentTooLong}
+              label={gt`Save to composer (${{ shortcut: saveShortcut }})`}
+              render={
+                <Button
+                  size="xs"
+                  disabled={submitDisabled || citationTarget.forkTarget.busy}
+                  onPointerDown={(event) => event.preventDefault()}
+                  onClick={submit}
+                />
+              }
+            >
+              {commentTooLong ? (
+                gt`Shorten comment`
+              ) : (
+                <>
+                  {gt({ context: "verb, saves the comment" })`Save`}
+                  {canSend ? (
+                    <span
+                      aria-hidden="true"
+                      className="hidden text-primary-foreground/70 sm:inline"
+                    >
+                      {saveShortcut}
+                    </span>
+                  ) : null}
+                </>
+              )}
+            </SharedTooltipTrigger>
             {canSend ? (
               <SharedTooltipTrigger
                 label={gt`Save and send (${{ shortcut: sendShortcut }})`}
