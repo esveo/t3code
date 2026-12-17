@@ -64,10 +64,6 @@ The composer shows context usage, the thread's cost and how long the prompt cach
   </tr>
 </table>
 
-### Subagent chats
-
-Every subagent opens as its own thread, live while it runs. From there you can send it a message through the main agent, and stop a Claude subagent.
-
 ### Thread orchestration
 
 A coordinator thread starts child threads, waits for them and collects their results. Existing threads can be moved under a coordinator, to another one, or released again. To let it start and reach threads in other projects too, turn on Cross-project threads in Settings → Threads.
