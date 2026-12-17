@@ -167,7 +167,6 @@ import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { useThreadHasUnsentDraft } from "../../composerDraftStore";
 // Fork: project runs, cross-project coordinators, two-line cards, done-while-waiting.
-import { useTwoLineThreadCards } from "../../hooks/useSettings";
 import { SidebarProjectRunRowLead } from "../sidebarProjectRuns/SidebarProjectRunRowLead";
 import {
   resolveProjectRunAccent,
@@ -1073,7 +1072,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       releaseLease?.();
     };
   };
-  const twoLineThreadCards = useTwoLineThreadCards();
   // Fork: run chrome. Its own project run carries the icon and name.
   const projectRunPlacement = props.projectRunPlacement ?? null;
   // Fork: what the first line leads with — project, run branch or "Cross-project".
@@ -1872,8 +1870,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         },
   );
   const middleFolds = resolvedLines.middle === null;
-  const bottomFolds =
-    resolvedLines.bottom === null || (twoLineThreadCards && titleLine !== "bottom");
+  const bottomFolds = resolvedLines.bottom === null;
   const tokensFor = (line: "top" | "middle" | "bottom") => resolvedLines[line] ?? [];
   // A time that ends the top line sits in the status slot, where hover swaps it for row controls.
   // Read from the layout: agents folded in from another line join after it.
@@ -1900,14 +1897,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     </div>
   );
   const titleLineItems = renderLine("middle", tokensFor("middle"));
-  const foldedBottomItems = twoLineThreadCards
-    ? renderLine(
-        "bottom",
-        tokensFor("bottom").filter((token) =>
-          ["terminals", "subagents", "pullRequest", "issues", "agents"].includes(token.id),
-        ),
-      )
-    : null;
   // Matches the rendered height so content-visibility reserves the right space before a row paints.
   // A growing title is hinted at one line: a card that has not painted yet can be one line short.
   // Summed in px at the 16px default, then set in rem so the card grows with the interface font
@@ -2403,11 +2392,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               )}
             >
               {titleLineItems}
-              {foldedBottomItems === null ? null : (
-                <span className="ml-auto inline-flex shrink-0 items-center gap-1">
-                  {foldedBottomItems}
-                </span>
-              )}
             </div>
           )}
           {metaLine}

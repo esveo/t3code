@@ -408,13 +408,6 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("notion integration secret pages links viewer connect token ntn")],
   },
   {
-    id: "two-line-thread-cards",
-    title: msg("Two-line thread cards"),
-    to: "/settings/appearance",
-    fork: true,
-    searchTerms: [msg("sidebar compact row height branch provider icon diff pull request")],
-  },
-  {
     id: "group-sidebar-threads-by-project",
     title: msg("Group threads by project"),
     to: "/settings/appearance",
