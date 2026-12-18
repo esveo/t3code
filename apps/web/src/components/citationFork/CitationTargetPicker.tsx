@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "~/lib/utils";
 import { composerFloatingLayerProps } from "../chat/composerEventScope";
 import { Button } from "../ui/button";
+import { GroupSeparator } from "../ui/group";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type { CitationTarget } from "./citationTarget.logic";
@@ -46,13 +47,14 @@ export function CitationTargetPicker({
   variant,
 }: {
   readonly forkTarget: CitationForkTarget;
-  readonly variant: "glass" | "default";
+  /** `default` and `outline` are the split half of the editor button of that look. */
+  readonly variant: "glass" | "default" | "outline";
 }) {
   if (!forkTarget.canFork && !forkTarget.canSideChat) return null;
   return variant === "glass" ? (
     <ToolbarTargetPicker forkTarget={forkTarget} />
   ) : (
-    <EditorTargetPicker forkTarget={forkTarget} />
+    <EditorTargetPicker forkTarget={forkTarget} buttonVariant={variant} />
   );
 }
 
@@ -88,7 +90,13 @@ function offeredRows(forkTarget: CitationForkTarget) {
  * The comment editor's popover is too low to hold the menu, so it is a portaled `Menu`, which
  * the popover counts as its own child.
  */
-function EditorTargetPicker({ forkTarget }: { readonly forkTarget: CitationForkTarget }) {
+function EditorTargetPicker({
+  forkTarget,
+  buttonVariant,
+}: {
+  readonly forkTarget: CitationForkTarget;
+  readonly buttonVariant: "default" | "outline";
+}) {
   const [open, setOpen] = useState(false);
   const reasonId = useId();
   const { labels, triggerLabel, menuLabel } = useTargetTexts(forkTarget);
@@ -100,59 +108,61 @@ function EditorTargetPicker({ forkTarget }: { readonly forkTarget: CitationForkT
     setOpen(false);
   };
   return (
-    <Menu open={open} onOpenChange={setOpen}>
-      <MenuTrigger
-        render={
-          <Button
-            size="xs"
-            variant="ghost-muted"
-            aria-label={triggerLabel}
-            title={triggerLabel}
-            disabled={forkTarget.busy}
-            onKeyDown={closeOnEscape}
-          />
-        }
-      >
-        <CitationTargetIcon target={forkTarget.target} />
-        {labels[forkTarget.target]}
-        <ChevronUpIcon aria-hidden="true" className="-ms-0.5 size-3 opacity-64" />
-      </MenuTrigger>
-      <MenuPopup
-        {...composerFloatingLayerProps}
-        align="end"
-        side="top"
-        aria-label={menuLabel}
-        onKeyDown={closeOnEscape}
-      >
-        <MenuRadioGroup
-          value={forkTarget.picked}
-          onValueChange={(value: CitationTarget) => forkTarget.pick(value)}
+    <>
+      <GroupSeparator />
+      <Menu open={open} onOpenChange={setOpen}>
+        <MenuTrigger
+          render={
+            <Button
+              size="xs"
+              variant={buttonVariant}
+              aria-label={triggerLabel}
+              title={triggerLabel}
+              disabled={forkTarget.busy}
+              onKeyDown={closeOnEscape}
+            />
+          }
         >
-          {offeredRows(forkTarget).map((row) => {
-            const disabled = row === "compact" && !forkTarget.canCompact;
-            return (
-              <MenuRadioItem
-                key={row}
-                value={row}
-                closeOnClick
-                disabled={disabled}
-                aria-describedby={disabled ? reasonId : undefined}
-              >
-                <span className="flex items-center gap-2">
-                  <CitationTargetIcon target={row} className="size-3.5 text-muted-foreground" />
-                  {labels[row]}
-                </span>
-              </MenuRadioItem>
-            );
-          })}
-        </MenuRadioGroup>
-        {forkTarget.canCompact ? null : (
-          <p id={reasonId} className="max-w-56 px-2 pt-1 pb-0.5 text-muted-foreground text-xs">
-            {forkTarget.compactUnavailableReason}
-          </p>
-        )}
-      </MenuPopup>
-    </Menu>
+          <CitationTargetIcon target={forkTarget.target} />
+          <ChevronUpIcon aria-hidden="true" className="-ms-1 size-3 opacity-64" />
+        </MenuTrigger>
+        <MenuPopup
+          {...composerFloatingLayerProps}
+          align="end"
+          side="top"
+          aria-label={menuLabel}
+          onKeyDown={closeOnEscape}
+        >
+          <MenuRadioGroup
+            value={forkTarget.picked}
+            onValueChange={(value: CitationTarget) => forkTarget.pick(value)}
+          >
+            {offeredRows(forkTarget).map((row) => {
+              const disabled = row === "compact" && !forkTarget.canCompact;
+              return (
+                <MenuRadioItem
+                  key={row}
+                  value={row}
+                  closeOnClick
+                  disabled={disabled}
+                  aria-describedby={disabled ? reasonId : undefined}
+                >
+                  <span className="flex items-center gap-2">
+                    <CitationTargetIcon target={row} className="size-3.5 text-muted-foreground" />
+                    {labels[row]}
+                  </span>
+                </MenuRadioItem>
+              );
+            })}
+          </MenuRadioGroup>
+          {forkTarget.canCompact ? null : (
+            <p id={reasonId} className="max-w-56 px-2 pt-1 pb-0.5 text-muted-foreground text-xs">
+              {forkTarget.compactUnavailableReason}
+            </p>
+          )}
+        </MenuPopup>
+      </Menu>
+    </>
   );
 }
 
