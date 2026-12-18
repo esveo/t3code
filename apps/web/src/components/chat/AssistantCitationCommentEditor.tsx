@@ -24,7 +24,7 @@ import { textDirection } from "~/textDirection";
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
 import { Group } from "../ui/group";
-import { CitationTargetPicker } from "../citationFork/CitationTargetPicker";
+import { CitationTargetPicker, useCitationSaveLabel } from "../citationFork/CitationTargetPicker";
 import { useCitationCommentTarget } from "../citationFork/useCitationCommentTarget";
 import type { ClickKeys } from "../citationFork/citationTarget.logic";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -163,6 +163,10 @@ export function AssistantCitationCommentEditor({
   const saveShortcut = "↵";
   const sendShortcut = isMacPlatform(navigator.platform) ? "⌘↵" : "Ctrl+↵";
   const canSend = onSubmitAndSend !== undefined && !commentTooLong;
+  const saveLabel = useCitationSaveLabel(
+    citationTarget.forkTarget,
+    gt({ context: "verb, saves the comment" })`Save`,
+  );
   // Fork: Send follows the picked target too; a fork sends in its new thread right away.
   const submitAndSend = (event?: ClickKeys) => {
     if (citationTarget.forkTarget.busy) return;
@@ -264,7 +268,8 @@ export function AssistantCitationCommentEditor({
             </Button>
           </div>
         ) : (
-          <div className="flex items-center gap-1.5">
+          // Wraps instead of pushing Cancel out of a narrow popover.
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             <Button
               variant="ghost-muted"
               size="xs"
@@ -275,6 +280,7 @@ export function AssistantCitationCommentEditor({
             >
               <T>Cancel</T>
             </Button>
+            {/* Fork: one Save; Send and the target sit in its dropdown half. */}
             <Group>
               <SharedTooltipTrigger
                 disabled={commentTooLong}
@@ -292,7 +298,8 @@ export function AssistantCitationCommentEditor({
                   gt`Shorten comment`
                 ) : (
                   <>
-                    {gt({ context: "verb, saves the comment" })`Save`}
+                    {saveLabel}
+                    {/* Only worth showing beside Send's shortcut in the dropdown. */}
                     {canSend ? (
                       <span
                         aria-hidden="true"
@@ -304,32 +311,21 @@ export function AssistantCitationCommentEditor({
                   </>
                 )}
               </SharedTooltipTrigger>
-              {canSend ? null : (
-                <CitationTargetPicker forkTarget={citationTarget.forkTarget} variant="default" />
-              )}
+              <CitationTargetPicker
+                forkTarget={citationTarget.forkTarget}
+                variant="default"
+                action={
+                  canSend
+                    ? {
+                        label: gt`Save and send`,
+                        shortcut: sendShortcut,
+                        disabled: submitDisabled,
+                        onSelect: () => submitAndSend(),
+                      }
+                    : undefined
+                }
+              />
             </Group>
-            {canSend ? (
-              <Group>
-                <SharedTooltipTrigger
-                  label={gt`Save and send (${{ shortcut: sendShortcut }})`}
-                  render={
-                    <Button
-                      variant="outline"
-                      size="xs"
-                      disabled={submitDisabled || citationTarget.forkTarget.busy}
-                      onPointerDown={(event) => event.preventDefault()}
-                      onClick={submitAndSend}
-                    />
-                  }
-                >
-                  {gt({ context: "verb, saves the citation comment and sends the message" })`Send`}
-                  <span aria-hidden="true" className="hidden text-muted-foreground sm:inline">
-                    {sendShortcut}
-                  </span>
-                </SharedTooltipTrigger>
-                <CitationTargetPicker forkTarget={citationTarget.forkTarget} variant="outline" />
-              </Group>
-            ) : null}
           </div>
         )}
       </div>

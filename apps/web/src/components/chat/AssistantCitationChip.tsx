@@ -369,7 +369,8 @@ export function AssistantCitationChip({
               }
               ref={commentPopupRef}
               aria-label={gt`Edit citation comment`}
-              width="md"
+              // Fork: Cancel, Save and the split Send with its target picker need more than md.
+              width="lg"
               padding="compact"
               onPointerDown={(event) => event.stopPropagation()}
             >

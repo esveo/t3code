@@ -13,12 +13,21 @@ import { cn } from "~/lib/utils";
 import { composerFloatingLayerProps } from "../chat/composerEventScope";
 import { Button } from "../ui/button";
 import { GroupSeparator } from "../ui/group";
-import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
+import {
+  Menu,
+  MenuItem,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  MenuTrigger,
+} from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type { CitationTarget } from "./citationTarget.logic";
 import type { CitationForkTarget } from "./useCitationFork";
 
-/** Fork: the icon of a citation target; a new compacted thread adds a small compact mark. */
+/** Fork: the icon of a citation target; a new compacted thread adds a small compact mark beside it. */
 export function CitationTargetIcon({
   target,
   className = "size-3.5",
@@ -29,33 +38,46 @@ export function CitationTargetIcon({
   if (target === "here") return <QuoteIcon aria-hidden="true" className={className} />;
   if (target === "sideChat") return <MessagesSquareIcon aria-hidden="true" className={className} />;
   return (
-    <span aria-hidden="true" className={cn("relative inline-flex", target === "compact" && "me-1")}>
+    <span aria-hidden="true" className="inline-flex items-center gap-px">
       <GitForkIcon className={className} />
-      {target === "compact" ? (
-        <Minimize2Icon strokeWidth={3} className="-right-1.5 -bottom-1 absolute size-2" />
-      ) : null}
+      {/* Beside the fork, not over it: an overlapping mark blurs into it at button size. */}
+      {target === "compact" ? <Minimize2Icon strokeWidth={2.5} className="size-2.5" /> : null}
     </span>
   );
 }
 
+/** Fork: a menu action the comment editor adds below the targets, such as Save and send. */
+export type CitationEditorMenuAction = {
+  readonly label: string;
+  readonly shortcut: string;
+  readonly disabled?: boolean;
+  readonly onSelect: () => void;
+};
+
 /**
- * Fork: a small icon in the citation pill and the comment editor that shows where the citation
- * goes and opens a menu to pick it.
+ * Fork: a small icon in the citation pill that shows where the citation goes and opens a menu to
+ * pick it. In the comment editor it is the dropdown half of Save, holding the targets and Send.
  */
 export function CitationTargetPicker({
   forkTarget,
   variant,
+  action,
 }: {
   readonly forkTarget: CitationForkTarget;
-  /** `default` and `outline` are the split half of the editor button of that look. */
-  readonly variant: "glass" | "default" | "outline";
+  /** `default` is the dropdown half of the editor's Save button. */
+  readonly variant: "glass" | "default";
+  readonly action?: CitationEditorMenuAction | undefined;
 }) {
-  if (!forkTarget.canFork && !forkTarget.canSideChat) return null;
-  return variant === "glass" ? (
-    <ToolbarTargetPicker forkTarget={forkTarget} />
-  ) : (
-    <EditorTargetPicker forkTarget={forkTarget} buttonVariant={variant} />
-  );
+  const canPick = forkTarget.canFork || forkTarget.canSideChat;
+  if (variant === "glass") return canPick ? <ToolbarTargetPicker forkTarget={forkTarget} /> : null;
+  if (!canPick && !action) return null;
+  return <EditorTargetPicker forkTarget={forkTarget} action={action} />;
+}
+
+/** Fork: the label of the editor's Save button, naming the target when it is not this thread. */
+export function useCitationSaveLabel(forkTarget: CitationForkTarget, save: string) {
+  const { labels } = useTargetTexts(forkTarget);
+  return forkTarget.target === "here" ? save : labels[forkTarget.target];
 }
 
 function useTargetTexts(forkTarget: CitationForkTarget) {
@@ -88,18 +110,22 @@ function offeredRows(forkTarget: CitationForkTarget) {
 
 /**
  * The comment editor's popover is too low to hold the menu, so it is a portaled `Menu`, which
- * the popover counts as its own child.
+ * the popover counts as its own child. Save's label names the target, so the trigger is a plain
+ * chevron.
  */
 function EditorTargetPicker({
   forkTarget,
-  buttonVariant,
+  action,
 }: {
   readonly forkTarget: CitationForkTarget;
-  readonly buttonVariant: "default" | "outline";
+  readonly action: CitationEditorMenuAction | undefined;
 }) {
+  const canPick = forkTarget.canFork || forkTarget.canSideChat;
   const [open, setOpen] = useState(false);
   const reasonId = useId();
   const { labels, triggerLabel, menuLabel } = useTargetTexts(forkTarget);
+  const gt = useGT();
+  const moreLabel = gt`More save options`;
   // Escape closes only the menu; the comment editor around it would cancel on it.
   const closeOnEscape = (event: KeyboardEvent<HTMLElement>) => {
     if (!open || event.key !== "Escape" || event.nativeEvent.isComposing) return;
@@ -115,16 +141,14 @@ function EditorTargetPicker({
           render={
             <Button
               size="xs"
-              variant={buttonVariant}
-              aria-label={triggerLabel}
-              title={triggerLabel}
+              aria-label={canPick ? triggerLabel : moreLabel}
+              title={canPick ? triggerLabel : moreLabel}
               disabled={forkTarget.busy}
               onKeyDown={closeOnEscape}
             />
           }
         >
-          <CitationTargetIcon target={forkTarget.target} />
-          <ChevronUpIcon aria-hidden="true" className="-ms-1 size-3 opacity-64" />
+          <ChevronUpIcon aria-hidden="true" className="size-3.5" />
         </MenuTrigger>
         <MenuPopup
           {...composerFloatingLayerProps}
@@ -133,33 +157,45 @@ function EditorTargetPicker({
           aria-label={menuLabel}
           onKeyDown={closeOnEscape}
         >
-          <MenuRadioGroup
-            value={forkTarget.picked}
-            onValueChange={(value: CitationTarget) => forkTarget.pick(value)}
-          >
-            {offeredRows(forkTarget).map((row) => {
-              const disabled = row === "compact" && !forkTarget.canCompact;
-              return (
-                <MenuRadioItem
-                  key={row}
-                  value={row}
-                  closeOnClick
-                  disabled={disabled}
-                  aria-describedby={disabled ? reasonId : undefined}
-                >
-                  <span className="flex items-center gap-2">
-                    <CitationTargetIcon target={row} className="size-3.5 text-muted-foreground" />
-                    {labels[row]}
-                  </span>
-                </MenuRadioItem>
-              );
-            })}
-          </MenuRadioGroup>
-          {forkTarget.canCompact ? null : (
+          {canPick ? (
+            <MenuRadioGroup
+              value={forkTarget.picked}
+              onValueChange={(value: CitationTarget) => forkTarget.pick(value)}
+            >
+              {offeredRows(forkTarget).map((row) => {
+                const disabled = row === "compact" && !forkTarget.canCompact;
+                return (
+                  <MenuRadioItem
+                    key={row}
+                    value={row}
+                    closeOnClick
+                    disabled={disabled}
+                    aria-describedby={disabled ? reasonId : undefined}
+                  >
+                    <span className="flex items-center gap-2">
+                      <CitationTargetIcon target={row} className="size-3.5 text-muted-foreground" />
+                      {labels[row]}
+                    </span>
+                  </MenuRadioItem>
+                );
+              })}
+            </MenuRadioGroup>
+          ) : null}
+          {canPick && !forkTarget.canCompact ? (
             <p id={reasonId} className="max-w-56 px-2 pt-1 pb-0.5 text-muted-foreground text-xs">
               {forkTarget.compactUnavailableReason}
             </p>
-          )}
+          ) : null}
+          {/* A new thread sends right away, so Send only adds something while the citation stays here. */}
+          {action && forkTarget.target === "here" ? (
+            <>
+              {canPick ? <MenuSeparator /> : null}
+              <MenuItem disabled={action.disabled} onClick={action.onSelect}>
+                {action.label}
+                <MenuShortcut>{action.shortcut}</MenuShortcut>
+              </MenuItem>
+            </>
+          ) : null}
         </MenuPopup>
       </Menu>
     </>
