@@ -1,5 +1,4 @@
 export const SELECTION_MULTI_CLICK_INTERVAL_MS = 500;
-const SELECTION_SCROLL_SETTLE_MS = 150;
 const SELECTION_TOOLBAR_GAP = 6;
 const SELECTION_TOOLBAR_MARGIN = 8;
 
@@ -172,12 +171,25 @@ export function observeSelectionActions({
     else if (!pointerDown && getActionElement?.()) dismiss();
   };
   const onScroll = () => {
-    cancelPending();
     // Autoscroll during a drag must not cancel that gesture's eventual release.
-    if (!pointerDown) {
-      if (restoreAfterScroll && !dismissed && restorable) schedule(SELECTION_SCROLL_SETTLE_MS);
-      else dismissed = true;
+    if (pointerDown) {
+      cancelPending();
+      onDismiss("cancel");
+      return;
     }
+    // Fork: a shown selection keeps its actions and follows the scroll, since new replies
+    // auto-scroll the timeline; hiding until it settles kept them gone while an agent wrote.
+    if (restoreAfterScroll && !dismissed && restorable) {
+      if (timer === null && frame === null) {
+        frame = view.requestAnimationFrame(() => {
+          frame = null;
+          onSelection();
+        });
+      }
+      return;
+    }
+    cancelPending();
+    dismissed = true;
     onDismiss("cancel");
   };
 
