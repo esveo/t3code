@@ -109,6 +109,7 @@ What esveo's fork adds on top of [T3 Code](https://github.com/pingdotgg/t3code),
 
 ## Fixes
 
+- `upstream` **Cite while streaming:** the selection's actions stay and follow it while new replies scroll the chat, instead of vanishing ([c1ce0e6](https://github.com/esveo/t3code/commit/c1ce0e6f2208376d610b83074aeb633c5fd0234c))
 - **Thread list scope:** agents list other projects' threads only with Cross-project threads on ([b818a96](https://github.com/esveo/t3code/commit/b818a96552a2a434aef405c78bd60a49589105a1))
 - **Adopted threads:** a thread a coordinator took over shows it as parent, no longer wakes its starter and can be detached again ([cc863ab](https://github.com/esveo/t3code/commit/cc863ab97ef84246b920c6f372f18b8794c685e2), [fe4e3c3](https://github.com/esveo/t3code/commit/fe4e3c34e0a7d6a4d139927f3dc267e302dcaf3a))
 - **Right-panel tabs:** the fork's tabs show their content again after the December 7 upstream sync ([9125643](https://github.com/esveo/t3code/commit/9125643efa5d9d7f5e0b1445e790aa24fd728793))
