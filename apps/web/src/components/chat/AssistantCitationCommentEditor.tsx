@@ -264,7 +264,8 @@ export function AssistantCitationCommentEditor({
             </Button>
           </div>
         ) : (
-          <div className="flex items-center gap-1.5">
+          // Wraps instead of pushing Cancel out of a narrow popover.
+          <div className="flex flex-wrap items-center justify-end gap-1.5">
             <Button
               variant="ghost-muted"
               size="xs"

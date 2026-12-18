@@ -18,7 +18,7 @@ import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import type { CitationTarget } from "./citationTarget.logic";
 import type { CitationForkTarget } from "./useCitationFork";
 
-/** Fork: the icon of a citation target; a new compacted thread adds a small compact mark. */
+/** Fork: the icon of a citation target; a new compacted thread adds a small compact mark beside it. */
 export function CitationTargetIcon({
   target,
   className = "size-3.5",
@@ -29,11 +29,10 @@ export function CitationTargetIcon({
   if (target === "here") return <QuoteIcon aria-hidden="true" className={className} />;
   if (target === "sideChat") return <MessagesSquareIcon aria-hidden="true" className={className} />;
   return (
-    <span aria-hidden="true" className={cn("relative inline-flex", target === "compact" && "me-1")}>
+    <span aria-hidden="true" className="inline-flex items-center gap-px">
       <GitForkIcon className={className} />
-      {target === "compact" ? (
-        <Minimize2Icon strokeWidth={3} className="-right-1.5 -bottom-1 absolute size-2" />
-      ) : null}
+      {/* Beside the fork, not over it: an overlapping mark blurs into it at button size. */}
+      {target === "compact" ? <Minimize2Icon strokeWidth={2.5} className="size-2.5" /> : null}
     </span>
   );
 }
