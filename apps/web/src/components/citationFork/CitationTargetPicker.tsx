@@ -109,7 +109,6 @@ function EditorTargetPicker({ forkTarget }: { readonly forkTarget: CitationForkT
             aria-label={triggerLabel}
             title={triggerLabel}
             disabled={forkTarget.busy}
-            onPointerDown={(event) => event.preventDefault()}
             onKeyDown={closeOnEscape}
           />
         }
