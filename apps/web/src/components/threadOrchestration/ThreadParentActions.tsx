@@ -146,6 +146,7 @@ export function useThreadParentActions() {
         items: ReadonlyArray<ContextMenuItem<Id>>,
         position?: { x: number; y: number },
         source?: ContextMenuSource,
+        options?: Parameters<LocalApi["contextMenu"]["show"]>[3],
       ) =>
         api.contextMenu.show<Id | ThreadParentMenuId>(
           withThreadParentMenuItems(
@@ -158,6 +159,7 @@ export function useThreadParentActions() {
           ),
           position,
           source,
+          options,
         ),
   );
 

@@ -21,7 +21,7 @@ import {
 import { useMemo, useRef, useState } from "react";
 
 import { cn } from "~/lib/utils";
-import type { EnvironmentUsageStatus } from "../../state/usage";
+import type { EnvironmentUsageStatus } from "@t3tools/client-runtime/state/usage-selection";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Spinner } from "../ui/spinner";
 import { Switch } from "../ui/switch";

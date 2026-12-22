@@ -290,6 +290,7 @@ export function AssistantCitationCommentEditor({
                     size="xs"
                     disabled={submitDisabled || citationTarget.forkTarget.busy}
                     onPointerDown={(event) => event.preventDefault()}
+                    data-citation-save=""
                     onClick={submit}
                   />
                 }

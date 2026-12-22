@@ -36,7 +36,7 @@ import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as ModelManifest from "../provider/ModelManifest.ts";
 import { WorkspacePaths } from "../workspace/WorkspacePaths.ts";
-import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapter.ts";
+import { CodexProviderCapabilities } from "../orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import { EventSinkV2 } from "../orchestration-v2/EventSink.ts";
 import { OrchestratorV2 } from "../orchestration-v2/Orchestrator.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
@@ -478,7 +478,7 @@ it.layer(TestLayer)("fork: delegate_task patches", (it) => {
       // The upstream instruction first, then the result itself.
       assert.isTrue(
         text.startsWith(
-          `Delegated task ${taskId} (Migration report) in child thread ${childThreadId} [completed]`,
+          `Delegated task "Migration report" [completed] in child thread ${childThreadId} (…${taskId.slice(-4)})`,
         ),
       );
       const updates = text.slice(text.indexOf("<t3_thread_update"));

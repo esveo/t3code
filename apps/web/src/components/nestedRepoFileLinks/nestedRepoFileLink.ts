@@ -25,6 +25,10 @@ function relativePathSegments(relativePath: string): string[] | null {
   return segments.includes("..") ? null : segments;
 }
 
+export function isDotPath(relativePath: string): boolean {
+  return /^\.[\\/]/.test(relativePath.trim());
+}
+
 /** Bare filenames go through the basename lookup instead; absolute paths open as-is. */
 export function needsNestedRepoFileLookup(relativePath: string): boolean {
   const segments = relativePathSegments(relativePath);

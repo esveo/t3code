@@ -244,7 +244,7 @@ const CreateThreadsTool = Tool.make("create_threads", {
 
 const ThreadListTool = Tool.make("t3_thread_list", {
   description:
-    "List threads newest first, in one project or with `allProjects`. A thread caller needs Cross-project threads enabled for another project or all projects. Page with `cursor`.",
+    "Newest first by project or `allProjects`. `clientRequestId` finds your active launch (a miss may be in flight). Another project needs Cross-project threads enabled.",
   parameters: OrchestratorMcpThreadListInput,
   success: OrchestratorMcpThreadListResult,
   failure: OrchestratorMcpFailure,

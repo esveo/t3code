@@ -5,6 +5,7 @@
  * is the way to them. A thread without children or decisions shows no tabs.
  */
 import { useAtomValue } from "@effect/atom-react";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { waitingDecisionCount } from "@t3tools/shared/threadInbox";
@@ -15,12 +16,12 @@ import {
 } from "@t3tools/shared/threadOrchestration";
 import { useNavigation } from "@react-navigation/native";
 import { StackActions } from "@react-navigation/native";
+import { useMessages } from "gt-react-native";
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
-import { relativeTime } from "../../lib/time";
 import { useThreadShells } from "../../state/entities";
 import { threadListEnvironmentsAtom } from "../../state/presentation";
 import { useThreadPr } from "../../state/use-thread-pr";
@@ -182,6 +183,7 @@ function CoordinatedThreadsList(props: {
 
 function CoordinatedThreadRow(props: { readonly thread: EnvironmentThreadShell }) {
   const { thread } = props;
+  const messages = useMessages();
   const navigation = useNavigation();
   const { providersByEnvironmentId } = useAtomValue(threadListEnvironmentsAtom);
   const providerInstance = useThreadRowProviderInstanceResolver(providersByEnvironmentId)(thread);
@@ -214,7 +216,7 @@ function CoordinatedThreadRow(props: { readonly thread: EnvironmentThreadShell }
         thread={thread}
         status={status}
         isUnread={isUnread}
-        trailingLabel={relativeTime(thread.updatedAt ?? thread.createdAt)}
+        trailingLabel={formatCompactRelativeTime(thread.updatedAt ?? thread.createdAt, messages)}
         trailingClassName="text-foreground-tertiary"
         pr={pr}
         providerInstance={providerInstance}

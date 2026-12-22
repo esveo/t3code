@@ -2,6 +2,7 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
+  isAtomCommandOutcomeUnknown,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { ThreadStructureVisibleTurnItem } from "@t3tools/client-runtime/state/models";
@@ -133,6 +134,9 @@ export function useCitationForkTarget(input: {
   const providers = readEnvironmentProviders(environmentId);
   const forkFromRun = useAtomCommand(threadEnvironment.forkFromRun, { reportFailure: false });
   const startTurn = useOrchestrationCommand(threadEnvironment.startTurn, { reportFailure: false });
+  const confirmTurn = useAtomCommand(threadEnvironment.confirmSideChatTurn, {
+    reportFailure: false,
+  });
 
   const capabilities = support?.providerSession?.capabilities;
   const runId = cited?.item.runId ?? null;
@@ -245,27 +249,29 @@ export function useCitationForkTarget(input: {
       // The citation keeps naming the source thread, so its chip leads back to where it came from.
       const text = formatAssistantCitationForComposer(citation, comment);
       const target = readThreadShell(targetRef);
-      const send = async (messageText: string, queue: boolean) =>
-        target !== null &&
-        (
-          await startTurn({
-            environmentId,
-            input: {
-              threadId: targetRef.threadId,
-              message: {
-                messageId: newMessageId(),
-                role: "user",
-                text: messageText,
-                attachments: [],
-              },
-              runtimeMode: target.runtimeMode,
-              interactionMode: "default",
-              createdAt: new Date().toISOString(),
-              resendUntilAnswered: true,
-              ...(queue ? { dispatchMode: "queue" as const } : {}),
-            },
-          })
-        )._tag === "Success";
+      const send = async (messageText: string, queue: boolean) => {
+        if (target === null) return false;
+        const messageId = newMessageId();
+        const turn = await startTurn({
+          environmentId,
+          input: {
+            threadId: targetRef.threadId,
+            message: { messageId, role: "user", text: messageText, attachments: [] },
+            runtimeMode: target.runtimeMode,
+            interactionMode: "default",
+            createdAt: new Date().toISOString(),
+            ...(queue ? { dispatchMode: "queue" as const } : {}),
+          },
+        });
+        if (turn._tag === "Success") return true;
+        if (!isAtomCommandOutcomeUnknown(turn)) return false;
+        // The reply was lost: a citation that did land must not come back as a draft.
+        const landed = await confirmTurn({
+          environmentId,
+          input: { threadId: targetRef.threadId, messageId },
+        });
+        return landed._tag === "Success" && landed.value;
+      };
       const compacting = compact && (await send("/compact", false));
       if (compact && !compacting) fail(gt`The new thread could not be compacted.`);
       // The citation queues behind /compact, since steering into a compaction is rejected.

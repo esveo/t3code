@@ -6,7 +6,7 @@ import { ProviderDriverKind, type VoiceCallUsage } from "@t3tools/contracts";
 import type { ReactNode } from "react";
 
 import { useEnvironmentQuery } from "~/state/query";
-import type { EnvironmentUsageStatus } from "../../state/usage";
+import type { EnvironmentUsageStatus } from "@t3tools/client-runtime/state/usage-selection";
 import { formatDuration } from "../agentTime/agentTimeChart";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { barColor } from "../usage/UsageLimits";
