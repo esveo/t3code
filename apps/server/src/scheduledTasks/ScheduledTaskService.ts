@@ -2173,7 +2173,18 @@ export const layer = Layer.effect(
       const origin = yield* readWebhookOrigin;
       const saved = yield* sql
         .withTransaction(
-          saveTaskInTx(id, { ...input, threadId, workspaceStrategy }, initial, origin),
+          saveTaskInTx(
+            id,
+            {
+              ...input,
+              threadId,
+              workspaceStrategy,
+              // Fork: `threadId` is null here for an unchanged binding too, so an explicit null is noted now.
+              ...(input.threadId === null ? { spawnAsSubthread: false } : {}),
+            },
+            initial,
+            origin,
+          ),
         )
         .pipe(
           Effect.mapError((cause) =>
@@ -2325,7 +2336,9 @@ export const layer = Layer.effect(
         ...(existingTask?.lastRunQueued === true ? { lastRunQueued: true } : {}),
         ...(existingTask?.lastRunInProgress === true ? { lastRunInProgress: true } : {}),
         runCount: existingTask?.runCount ?? 0,
-        ...(resolveSpawnAsSubthread(input, existingTask) ? { spawnAsSubthread: true } : {}), // Fork
+        ...(resolveSpawnAsSubthread({ ...input, threadId }, existingTask)
+          ? { spawnAsSubthread: true }
+          : {}), // Fork
         ...(gateScript == null ? {} : { gateScript }),
       };
       yield* saveTask(
