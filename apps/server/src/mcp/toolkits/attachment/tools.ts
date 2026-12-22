@@ -7,8 +7,10 @@ import {
   RunId,
   ThreadId,
   OrchestrationV2RunStatus,
+  OrchestratorMcpClientRequestId,
   OrchestratorMcpFailure,
 } from "@t3tools/contracts";
+import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
@@ -49,11 +51,12 @@ const AttachmentDiscardTool = Tool.make("t3_attachment_discard", {
 }).annotate(Tool.Destructive, true);
 const AttachmentSendTool = Tool.make("t3_thread_send_attachments", {
   ...shared,
-  dependencies: [...shared.dependencies, DocumentText.DocumentText],
+  dependencies: [...shared.dependencies, DocumentText.DocumentText, Digest.Digest],
   description:
-    "Send uploaded attachments to this thread or another thread. A thread caller needs Cross-project threads enabled to target another project; an approved outside client may target the environment. Each call is a new message, without a retry key. Acceptance does not mean the provider can consume the attachment or has finished the turn. The target cannot have broader permission modes than the caller; failures retain claimed files when dispatch outcome is uncertain.",
+    "Send attachments to a thread within your mode limits. Retry with the same `clientRequestId`. Success confirms T3 accepted it. Another project needs Cross-project threads enabled.",
   parameters: Schema.Struct({
     threadId: Schema.optional(ThreadId),
+    clientRequestId: Schema.optional(OrchestratorMcpClientRequestId),
     message: Schema.optional(Schema.String.check(Schema.isMaxLength(120000))),
     attachments: Schema.Array(McpAttachmentInput).check(
       Schema.isMinLength(1),

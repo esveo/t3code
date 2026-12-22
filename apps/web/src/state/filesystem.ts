@@ -8,7 +8,7 @@ import { withLegacyPairingError } from "../components/esveoPairing/legacyPairing
 import { connectionAtomRuntime } from "../connection/runtime";
 import { useMessages } from "gt-react";
 import type { MessageResolver } from "../i18n/messages";
-import { useEnvironmentPresentation } from "./presentation";
+import { useEnvironmentConnection } from "./presentation";
 import { useEnvironmentQuery } from "./query";
 import { environmentSession } from "./session";
 
@@ -24,12 +24,12 @@ export function useFilesystemReadAccess(
     environmentId === null ? null : environmentSession.sessionStateAtom(environmentId),
     resolve,
   );
-  const environment = useEnvironmentPresentation(environmentId);
+  const environment = useEnvironmentConnection(environmentId);
   return withLegacyPairingError(
     resolveFilesystemReadAccess(
       {
         isCatalogReady: environment.isReady,
-        connection: environment.presentation?.connection ?? null,
+        connection: environment.connection,
         session: session.data,
         sessionError: session.error,
       },

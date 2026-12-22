@@ -99,6 +99,7 @@ export function GitGraphDiff({
     theme: resolvedTheme,
     previewInput,
     preview: renderablePatch,
+    startsFolded: settings.diffFilesCollapsed,
   });
 
   const loadDiffFiles =
