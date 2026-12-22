@@ -19,7 +19,7 @@ describe("esveo code orchestration provider instructions", () => {
       "make new top-level threads",
       "only when the user asks",
       "another provider's model",
-      "is a new `delegate_task`",
+      "Start a new `delegate_task`",
       "never `t3_thread_interrupt` on a `childThreadId`",
       "Schedule objects stay structured",
       "`catchUpMissedRuns`",
@@ -215,6 +215,12 @@ describe("esveo code device instructions", () => {
     });
     assert.equal(stripT3PromptInstructions(`Continue.${fullRuntimeBlock}`), "Continue.");
     assert.equal(stripT3PromptInstructions(`Continue.\n${fullRuntimeBlock}`), "Continue.");
+    const forkRuntimeBlock = buildRuntimeInstructions({
+      harness: "acpRegistry",
+      threadDecisions: true,
+      nextSteps: true,
+    });
+    assert.equal(stripT3PromptInstructions(`Continue.\n${forkRuntimeBlock}`), "Continue.");
     const quotedRuntimeBlock = `${fullRuntimeBlock}\nWhy is this in my prompt?`;
     assert.equal(stripT3PromptInstructions(quotedRuntimeBlock), quotedRuntimeBlock);
     const quotedWithFeedback = `Please explain this output: ${buildRuntimeInstructions({

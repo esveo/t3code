@@ -157,7 +157,9 @@ export function t3AcpPromptWithInstructions(input: {
 const T3_PROMPT_START = /^<t3_code(?:_orchestration)?_instructions>/;
 const T3_PROMPT_INSTRUCTIONS_ENVELOPE =
   /^<t3_code(?:_orchestration)?_instructions>[\s\S]*?<\/t3_code(?:_orchestration)?_instructions>\s*<user_request>(?:\r?\n([\s\S]*)\r?\n|([\s\S]*))<\/user_request>(?=\s*$|\s*<runtime_info>)/;
-const T3_RUNTIME_START = "<runtime_info>In case you're asked: you are running in T3 Code";
+const T3_RUNTIME_START = esveoAgentText(
+  "<runtime_info>In case you're asked: you are running in T3 Code",
+);
 const FEEDBACK_LINES = Object.values(AGENT_FEEDBACK_INSTRUCTIONS).filter((line) => line !== "");
 
 /** Skips an optional `open...close` section; indexOf keeps the scan linear. */
@@ -178,13 +180,12 @@ function isT3RuntimeBlock(text: string): boolean {
   );
   if (rest === null) return false;
   const feedback = FEEDBACK_LINES.find((line) => rest.startsWith(line)) ?? "";
-  return (
-    skipSection(
-      rest.slice(feedback.length).trimStart(),
-      "<workspace_folders>",
-      "</workspace_folders>",
-    ) === ""
-  );
+  // Fork: thread_decisions and next_step_buttons follow upstream's sections.
+  let tail: string | null = rest.slice(feedback.length).trimStart();
+  for (const tag of ["workspace_folders", "thread_decisions", "next_step_buttons"]) {
+    tail = tail === null ? null : skipSection(tail, `<${tag}>`, `</${tag}>`);
+  }
+  return tail === "";
 }
 
 /** Whether text opens like T3's prompt envelope, before its end has been seen. */
