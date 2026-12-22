@@ -2513,6 +2513,7 @@ describe("fork: OrchestratorMcpService across projects", () => {
             return {
               run: { id: RunId.make("run:fork-sent"), status: "running" },
               delivery: "started",
+              dispatch: { sequence: 1, storedEvents: [] },
             } as never;
           }),
       }),
@@ -2809,6 +2810,7 @@ describe("OrchestratorMcpService thread lookup", () => {
                   return Effect.succeed({
                     run: { id: RunId.make("run:sent"), status: "running" },
                     delivery: "started",
+                    dispatch: { sequence: 1, storedEvents: [] },
                   } as never);
                 },
               }),

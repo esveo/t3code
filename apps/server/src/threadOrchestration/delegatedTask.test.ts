@@ -478,7 +478,7 @@ it.layer(TestLayer)("fork: delegate_task patches", (it) => {
       // The upstream instruction first, then the result itself.
       assert.isTrue(
         text.startsWith(
-          `Delegated task ${taskId} (Migration report) in child thread ${childThreadId} [completed]`,
+          `Delegated task "Migration report" [completed] in child thread ${childThreadId} (…${taskId.slice(-4)})`,
         ),
       );
       const updates = text.slice(text.indexOf("<t3_thread_update"));
