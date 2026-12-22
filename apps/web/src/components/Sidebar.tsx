@@ -1795,6 +1795,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     unsubscribeBlocked();
   };
   const navigateToThreadStable = useStableCallback(navigateToThread);
+  const handleFileDropStable = useStableCallback(handleFileDrop);
 
   const changeThreadSearch = (query: string) => {
     setThreadSearchQuery(query);
@@ -4037,7 +4038,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         }}
                         onSelect={() => selectThreadSearchResult(thread)}
                         onContextMenu={handleSearchResultContextMenu}
-                        onFileDropThreads={handleFileDrop}
+                        onFileDropThreads={handleFileDropStable}
                       />
                     );
                   })}
@@ -4282,7 +4283,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           onUnsnooze={attemptUnsnooze}
                           onUnpin={attemptUnpin}
                           onAcknowledgeWoke={acknowledgeWoke}
-                          onFileDropThreads={handleFileDrop}
+                          onFileDropThreads={handleFileDropStable}
                           crossProjectCoordinator={crossProjectRunKeys.has(threadKey)}
                           projectRunPlacement={
                             section === "active"
@@ -4310,7 +4311,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         layout={rowLayout}
                         onNavigateToDraft={navigateToDraft}
                         onDraftContextMenu={handleDraftContextMenu}
-                        onFileDropDraft={handleFileDrop}
+                        onFileDropDraft={handleFileDropStable}
                       />,
                     ];
                     for (const item of sidebarListItems) {

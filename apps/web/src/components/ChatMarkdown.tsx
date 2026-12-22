@@ -186,6 +186,7 @@ import { useAtomCommand } from "../state/use-atom-command";
 import { useAtomQueryRunner } from "../state/use-atom-query-runner";
 import { projectEnvironment } from "../state/projects";
 import { filesystemEnvironment } from "../state/filesystem";
+import { isDotPath } from "./nestedRepoFileLinks/nestedRepoFileLink";
 import {
   needsNestedRepoFileLookup,
   useNestedRepoFileLinkResolver,
@@ -1102,11 +1103,8 @@ function useChatMarkdownState(
     });
   };
   const resolveNestedRepoFile = useNestedRepoFileLinkResolver(environmentId, cwd);
-  const findWorkspaceFileMatch = async (fileLinkMeta: MarkdownFileLinkMeta) => {
+  const findIndexedFileMatch = async (fileLinkMeta: MarkdownFileLinkMeta) => {
     const workspaceRelativePath = fileLinkMeta.workspaceLookupPath;
-    if (workspaceRelativePath && needsNestedRepoFileLookup(workspaceRelativePath)) {
-      return resolveNestedRepoFile(workspaceRelativePath);
-    }
     if (
       !workspaceRelativePath ||
       !cwd ||
@@ -1145,6 +1143,11 @@ function useChatMarkdownState(
     const own = await searchRoot(cwd);
     const ownMatch = pickWorkspaceLinkMatch(workspaceRelativePath, cwd, own.entries);
     if (ownMatch !== null) return ownMatch;
+    // Fork: a repository nested in this workspace comes before other projects.
+    if (needsNestedRepoFileLookup(workspaceRelativePath) && !isDotPath(workspaceRelativePath)) {
+      const nestedMatch = await resolveNestedRepoFile(workspaceRelativePath);
+      if (nestedMatch !== null) return nestedMatch;
+    }
     const threadProjectId = threadRef ? readThreadShell(threadRef)?.projectId : undefined;
     const otherRoots = projects.flatMap((project) =>
       project.environmentId === environmentId &&
@@ -1191,6 +1194,15 @@ function useChatMarkdownState(
       (await findAgentReplyFile(workspaceRelativePath, groups, literalFile, searchRoot)) ??
       caseInsensitiveMatch()
     );
+  };
+  // Fork: a `./` path names its file exactly, so an agent's folder comes before a nested repository.
+  const findWorkspaceFileMatch = async (fileLinkMeta: MarkdownFileLinkMeta) => {
+    const match = await findIndexedFileMatch(fileLinkMeta);
+    const path = fileLinkMeta.workspaceLookupPath;
+    if (match !== null || !path || !isDotPath(path) || !needsNestedRepoFileLookup(path)) {
+      return match;
+    }
+    return resolveNestedRepoFile(path);
   };
   const openFileInPanel = (fileLinkMeta: MarkdownFileLinkMeta, panelPath: string) => {
     if (!threadRef) return;
