@@ -69,11 +69,20 @@ function remoteLaunch(output: unknown): CloudLaunch | null {
   return sessionId === null ? null : { type: "session", sessionId, taskId: textOf(result.taskId) };
 }
 
+/**
+ * A thread's own call is recorded with its fields, a native subagent's as the text its agent saw:
+ * `HTTP 200`, the JSON on one line, then notes.
+ */
+function triggerOutput(output: unknown): Record<string, unknown> | undefined {
+  const text = typeof output === "string" ? /^HTTP (\d+)\r?\n(.*)/.exec(output) : null;
+  return text === null ? parsedRecord(output) : { status: Number(text[1]), json: text[2] };
+}
+
 function triggerLaunch(
   item: Extract<OrchestrationV2TurnItem, { type: "dynamic_tool" }>,
 ): CloudLaunch | null {
   const input = recordOf(item.input);
-  const output = parsedRecord(item.output);
+  const output = triggerOutput(item.output);
   const response = parsedRecord(output?.json);
   const action = input?.action;
   const startedAt = DateTime.toEpochMillis(item.startedAt ?? item.updatedAt);

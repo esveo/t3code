@@ -16,6 +16,7 @@ import {
   CLAUDE_CLOUD_ID_PREFIX,
   EventId,
   isOrchestrationV2WorkActive,
+  isProviderNativeSubagentThread,
   NodeId,
   type OrchestrationV2AppThread,
   OrchestrationV2AppThreadJson,
@@ -60,6 +61,7 @@ import {
 } from "./ClaudeCloudHttp.ts";
 import { cloudLaunchFromTurnItem, type CloudLaunch } from "./cloudLaunches.ts";
 import {
+  cloudSessionBegan,
   type CloudSessionState,
   cloudSessionState,
   cloudTranscriptUpdate,
@@ -79,6 +81,8 @@ const FINISHED_AFTER_MS = 6 * 60 * MINUTE;
 const IDLE_POLL_MS = 5 * MINUTE;
 const RECURRING_POLL_MS = 10 * MINUTE;
 const RUN_POLL_MS = 15 * SECOND;
+/** claude.ai starts a run again every few minutes until a machine is free. */
+const RETRIED_RUN_POLL_MS = MINUTE;
 const LATE_RUN_POLL_MS = 5 * MINUTE;
 const RUN_GIVE_UP_MS = 60 * MINUTE;
 const MAX_BACKOFF_MS = 30 * MINUTE;
@@ -296,25 +300,55 @@ export const make = Effect.gen(function* () {
     `;
   });
 
+  /**
+   * The thread a launch shows under: a native subagent that only starts sessions is gone from view
+   * soon, so its launches count as those of the thread it works for.
+   */
+  const launchOwner = Effect.fn("ClaudeCloudSessions.launchOwner")(function* (
+    item: OrchestrationV2TurnItem,
+  ) {
+    let owner: { readonly threadId: string; readonly turnItemId: string } = {
+      threadId: item.threadId,
+      turnItemId: item.id,
+    };
+    while (true) {
+      const thread = yield* readThread(owner.threadId);
+      const parentThreadId = thread?.lineage.parentThreadId;
+      if (thread === null || parentThreadId == null || !isProviderNativeSubagentThread(thread)) {
+        return owner;
+      }
+      const spawned = yield* sql<{ readonly turn_item_id: string }>`
+        SELECT turn_item_id FROM orchestration_v2_projection_turn_items
+        WHERE thread_id = ${parentThreadId} AND type = 'subagent'
+          AND json_extract(payload_json, '$.childThreadId') = ${owner.threadId}
+        LIMIT 1
+      `;
+      if (spawned[0] === undefined) return owner;
+      owner = { threadId: parentThreadId, turnItemId: spawned[0].turn_item_id };
+    }
+  });
+
   const rememberLaunch = Effect.fn("ClaudeCloudSessions.rememberLaunch")(function* (
     item: OrchestrationV2TurnItem,
     launch: CloudLaunch,
   ) {
+    const owner = yield* launchOwner(item);
     switch (launch.type) {
-      case "session":
+      case "session": {
+        const adopted = yield* adapterThread(item, launch.taskId);
         return yield* rememberSession({
           sessionId: launch.sessionId,
           triggerId: null,
-          threadId: item.threadId,
-          turnItemId: item.id,
+          ...(adopted === null ? owner : { threadId: item.threadId, turnItemId: item.id }),
           title: item.title,
-          adopted: yield* adapterThread(item, launch.taskId),
+          adopted,
         });
+      }
       case "trigger-run":
         return yield* sql`
           INSERT OR IGNORE INTO fork_claude_cloud_triggers
             (launch_id, trigger_id, thread_id, turn_item_id, recurring, enabled, due_at, runs_from, runs_until)
-          VALUES (${item.id}, ${launch.triggerId}, ${item.threadId}, ${item.id}, 0, 1,
+          VALUES (${item.id}, ${launch.triggerId}, ${owner.threadId}, ${owner.turnItemId}, 0, 1,
             ${launch.runsFrom}, ${launch.runsFrom}, ${launch.runsUntil})
         `;
       case "trigger-created":
@@ -322,7 +356,7 @@ export const make = Effect.gen(function* () {
         return yield* sql`
           INSERT OR IGNORE INTO fork_claude_cloud_triggers
             (launch_id, trigger_id, thread_id, turn_item_id, title, recurring, enabled, due_at)
-          VALUES (${launch.triggerId}, ${launch.triggerId}, ${item.threadId}, ${item.id},
+          VALUES (${launch.triggerId}, ${launch.triggerId}, ${owner.threadId}, ${owner.turnItemId},
             ${launch.title}, ${launch.recurring ? 1 : 0}, ${launch.enabled ? 1 : 0}, ${launch.dueAt})
         `;
       case "trigger-updated":
@@ -410,15 +444,16 @@ export const make = Effect.gen(function* () {
       closeTrigger(trigger.launch_id),
     );
     if (runs === null) return;
-    const started = runs
-      .filter((run) => {
-        const at = Date.parse(run.created_at);
-        return (
-          isMirroredCloudSession(run) &&
-          (trigger.runs_from === null || at >= trigger.runs_from) &&
-          (trigger.runs_until === null || at <= trigger.runs_until)
-        );
-      })
+    const own = runs.filter((run) => {
+      const at = Date.parse(run.created_at);
+      return (
+        isMirroredCloudSession(run) &&
+        (trigger.runs_from === null || at >= trigger.runs_from) &&
+        (trigger.runs_until === null || at <= trigger.runs_until)
+      );
+    });
+    const started = own
+      .filter(cloudSessionBegan)
       .toSorted((left, right) => Date.parse(right.created_at) - Date.parse(left.created_at))
       .slice(0, MAX_RUNS_PER_TRIGGER);
     for (const run of started) {
@@ -436,14 +471,20 @@ export const make = Effect.gen(function* () {
       nextPollAt.set(trigger.launch_id, now + RECURRING_POLL_MS);
       return;
     }
-    const sinceDue = now - trigger.due_at;
+    const lastTry = Math.max(trigger.due_at, ...own.map((run) => Date.parse(run.created_at)));
+    const sinceLastTry = now - lastTry;
     if (started.some((run) => Date.parse(run.created_at) >= trigger.due_at - MINUTE)) {
       return yield* closeTrigger(trigger.launch_id);
     }
-    if (sinceDue > RUN_GIVE_UP_MS) return yield* closeTrigger(trigger.launch_id);
+    if (sinceLastTry > RUN_GIVE_UP_MS) return yield* closeTrigger(trigger.launch_id);
     nextPollAt.set(
       trigger.launch_id,
-      now + (sinceDue < 10 * MINUTE ? RUN_POLL_MS : LATE_RUN_POLL_MS),
+      now +
+        (sinceLastTry >= 10 * MINUTE
+          ? LATE_RUN_POLL_MS
+          : own.length > 1
+            ? RETRIED_RUN_POLL_MS
+            : RUN_POLL_MS),
     );
   });
 

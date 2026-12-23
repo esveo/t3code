@@ -303,6 +303,79 @@ describe("ClaudeCloudSessions", () => {
     );
   });
 
+  it.effect(
+    "waits for the run that gets a machine, and shows a helper's launch under its parent",
+    () => {
+      const cloud = makeCloud();
+      const empty = (id: string, seconds: number) =>
+        session(id, {
+          status: "archived",
+          worker_status: "WORKER_STATUS_UNSPECIFIED",
+          created_at: at(seconds),
+          last_event_at: at(seconds),
+        });
+      cloud.runs.set("trig_mine", [empty("cse_empty00001", 5)]);
+      return withMirror(cloud, ({ tick, setEnabled, record, read }) =>
+        Effect.gen(function* () {
+          const sink = yield* EventSinkV2;
+          const helper = ThreadId.make("thread-helper");
+          yield* sink.write({
+            events: [
+              threadCreatedEvent(
+                nextEventId(),
+                makeThread(helper, DateTime.makeUnsafe(START), {
+                  providerInstanceId: CLAUDE,
+                  creationSource: "provider",
+                  lineage: {
+                    parentThreadId: PARENT,
+                    relationshipToParent: "subagent",
+                    rootThreadId: PARENT,
+                  },
+                }),
+              ),
+            ],
+          });
+          yield* record({
+            ...triggerCall(PARENT, "helper", {}, {}),
+            type: "subagent",
+            subagentId: NodeId.make("subagent-helper"),
+            origin: "provider_native",
+            driver: ProviderDriverKind.make("claudeAgent"),
+            providerInstanceId: CLAUDE,
+            childThreadId: helper,
+            prompt: "Start it",
+            result: "Started",
+          } as unknown as OrchestrationV2TurnItem);
+          yield* record(
+            triggerCall(helper, "create", { action: "create" }, null, {
+              output: `HTTP 200\n${JSON.stringify(createdTrigger("trig_mine"))}\n\nRuns once.`,
+            }),
+          );
+          yield* setEnabled(true);
+          yield* tick;
+          assert.lengthOf((yield* read(PARENT)).subagents, 0);
+
+          // Past the give-up time of the first try, but not of the last one.
+          yield* TestClock.adjust(Duration.minutes(40));
+          cloud.runs.set("trig_mine", [empty("cse_empty00002", 2400), empty("cse_empty00001", 5)]);
+          yield* tick;
+          yield* TestClock.adjust(Duration.minutes(40));
+          cloud.runs.set("trig_mine", [
+            session("cse_began00001", { created_at: at(4800), last_event_at: at(4809) }),
+            empty("cse_empty00002", 2400),
+            empty("cse_empty00001", 5),
+          ]);
+          yield* tick;
+          assert.deepEqual(
+            (yield* read(PARENT)).subagents.map((subagent: any) => subagent.childThreadId),
+            ["claude-cloud:cse_began00001"],
+          );
+          assert.lengthOf((yield* read(helper)).subagents, 0);
+        }),
+      );
+    },
+  );
+
   it.effect("stops asking and claiming to run when the setting is turned off", () => {
     const cloud = makeCloud();
     cloud.runs.set("trig_mine", [session("cse_aaaaaaaa1", { worker_status: "requires_action" })]);

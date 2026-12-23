@@ -321,6 +321,14 @@ export function cloudSessionState(
   return lastTurnFailed ? "failed" : "completed";
 }
 
+/**
+ * Whether a machine ever took the session. When none is free, claude.ai archives the empty session
+ * and tries again with a new one; nothing but its creation ever happens in the empty one.
+ */
+export const cloudSessionBegan = (session: CloudSession) =>
+  !/^$|unspecified/i.test(session.worker_status ?? "") ||
+  Date.parse(session.last_event_at ?? session.created_at) - Date.parse(session.created_at) > 1_000;
+
 /** "bridge" sessions are Remote Control views of a local session, which the app shows already. */
 export const isMirroredCloudSession = (session: CloudSession) =>
   session.environment_kind !== "bridge";
