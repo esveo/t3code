@@ -18,6 +18,7 @@ import {
 } from "./Migrations.ts";
 import { missingDatabaseError } from "./databaseMigrationHead.ts";
 import { initializeV2Database } from "./initializeV2Database.ts";
+import { ensureForkSchema } from "../threadOrchestration/forkSchema.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerOwnership from "../serverOwnership.ts";
 
@@ -75,7 +76,11 @@ const runMigrationsAsOwner = Effect.fn("SqlitePersistence.runMigrationsAsOwner")
   yield* runMigrations();
 }, Effect.scoped);
 
-const makeLayerSetup = <E, R>(migrate: Effect.Effect<unknown, E, R>) =>
+const makeLayerSetup = <E, R>(
+  migrate: Effect.Effect<unknown, E, R>,
+  // Fork: runMigrations adds the fork's tables, but only runs when upstream has a new migration.
+  whenCurrent: Effect.Effect<unknown, E, R> = Effect.void,
+) =>
   Layer.effectDiscard(
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -100,6 +105,8 @@ const makeLayerSetup = <E, R>(migrate: Effect.Effect<unknown, E, R>) =>
         // Index builds sort the entire history. Let SQLite spill to disk on the writer worker.
         yield* sql`PRAGMA temp_store = FILE;`;
         yield* migrate;
+      } else {
+        yield* whenCurrent;
       }
       yield* sql`PRAGMA temp_store = MEMORY;`;
       // Collecting stats scans every page, and stale small-table stats cause scans after growth; use indexes by default.
@@ -112,7 +119,7 @@ const makeLayerSetup = <E, R>(migrate: Effect.Effect<unknown, E, R>) =>
     }).pipe(Effect.withSpan("Sqlite.setup")),
   );
 
-const layerSetup = makeLayerSetup(runMigrations());
+const layerSetup = makeLayerSetup(runMigrations(), ensureForkSchema);
 
 const makeLayerFromPath = <E, R>(makeSetup: (dbPath: string) => Layer.Layer<never, E, R>) =>
   Effect.fn("makeSqlitePersistenceLive")(function* (dbPath: string) {

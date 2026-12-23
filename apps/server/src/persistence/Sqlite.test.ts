@@ -194,3 +194,23 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("layerCliConfig",
     }).pipe(Effect.scoped, Effect.provide(layerT3Home)),
   );
 });
+
+// Fork: its tables are not numbered migrations, so a current database must still get new ones.
+it.effect("adds missing fork tables to a database whose migrations are current", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-sqlite-fork-" });
+    const dbPath = path.join(tempDir, "state.sqlite");
+    yield* Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* runMigrations();
+      yield* sql`DROP TABLE fork_claude_cloud_sessions`;
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: dbPath })));
+    const tables = yield* Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      return yield* sql`SELECT name FROM sqlite_schema WHERE name = 'fork_claude_cloud_sessions'`;
+    }).pipe(Effect.provide(SqlitePersistence.layerFromPath(dbPath)));
+    assert.lengthOf(tables, 1);
+  }).pipe(Effect.provide(NodeServices.layer)),
+);
