@@ -10,7 +10,9 @@ import { MaskedView, Text, View } from "nitro-ui-renderer";
 import { useMessages } from "../../i18n/messages.ts";
 import { useSecondClock } from "../../lib/useSecondClock.ts";
 import type { DetailRoutes } from "../../routes.ts";
+import { openUrl } from "../../platform/native.ts";
 import { Button } from "../../ui/Button.tsx";
+import { Icon } from "../../ui/Icon.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { ProviderIcon } from "../modelPicker/ProviderIcon.tsx";
 import { ReadOnlyComposerBar } from "./ReadOnlyComposerBar.tsx";
@@ -25,6 +27,8 @@ export function ProviderSubagentBar(props: {
   readonly effortLabel: string | null;
   readonly status: ProviderSubagentStatus | null;
   readonly onOpenParent: (() => void) | null;
+  /** Fork: the claude.ai page of the cloud session this thread mirrors. */
+  readonly cloudUrl: string | null;
   /** Set for providers whose children T3 reads on demand instead of streaming. */
   readonly inspect: { readonly environmentId: EnvironmentId; readonly threadId: ThreadId } | null;
 }) {
@@ -34,16 +38,22 @@ export function ProviderSubagentBar(props: {
   const { status } = props;
   const live = status !== null && isOrchestrationV2WorkActive(status.status);
   const nowMs = useSecondClock(live);
-  const visibleStatus = formatProviderSubagentStatus(status, nowMs, m);
-  const statusLabel = live
-    ? formatProviderSubagentStatus({ ...status, startedAt: null }, 0, m)
-    : visibleStatus;
+  const waitsOnClaudeAi = props.cloudUrl !== null && status?.status === "waiting";
+  const visibleStatus = waitsOnClaudeAi
+    ? m(msg("Waiting for you on claude.ai"))
+    : formatProviderSubagentStatus(status, nowMs, m);
+  const statusLabel =
+    live && !waitsOnClaudeAi
+      ? formatProviderSubagentStatus({ ...status, startedAt: null }, 0, m)
+      : visibleStatus;
 
   return (
     <ReadOnlyComposerBar>
       <View layout={{ flex: 1, minWidth: 0, gap: 2 }}>
         <View layout={{ flexDirection: "row", alignItems: "center", gap: 6, minWidth: 0 }}>
-          {props.provider ? (
+          {props.cloudUrl !== null ? (
+            <Icon name="cloud" size={16} color={theme.secondary} />
+          ) : props.provider ? (
             <ProviderIcon
               driver={props.provider.driver}
               iconUrl={props.provider.iconUrl}
@@ -91,6 +101,14 @@ export function ProviderSubagentBar(props: {
           tone="secondary"
           compact
           onPress={() => navigation.push("NativeChildWork", props.inspect!)}
+        />
+      ) : null}
+      {props.cloudUrl !== null ? (
+        <Button
+          label="claude.ai"
+          tone="secondary"
+          compact
+          onPress={() => openUrl(props.cloudUrl!)}
         />
       ) : null}
       {props.onOpenParent ? (

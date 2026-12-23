@@ -269,5 +269,14 @@
   "396278dba68dc877": "The voice that talks to you in a voice call. A change applies from the next call.",
   "03a2c1a7b876925a": "Reset voice call voice to default",
   "d1c8a6e92a74cf0d": "Un fil sous celui-ci vous attend. L'ouvrir",
-  "1e26a93f8444c1a0": [["_gt_1"], " fils sous celui-ci vous attendent. Ouvrir le plus ancien"]
+  "1e26a93f8444c1a0": [["_gt_1"], " fils sous celui-ci vous attendent. Ouvrir le plus ancien"],
+  "d4a2b3c61ae269e9": "Session cloud Claude",
+  "3c4556fe6e26e239": "Vous attend sur claude.ai",
+  "0e33469d2d2661ed": ["Session cloud Claude : ", ["status"]],
+  "40675f1bcc5ec2e8": "Ouvrir sur claude.ai",
+  "8ba51930998e91a5": "Session cloud, en lecture seule ici",
+  "6d1aa08fe4d30f3e": "Affiche les sessions cloud (claude.ai/code) qu'un fil Claude démarre comme sous-fils en lecture seule. Cela lit une interface non documentée de Claude avec votre connexion Claude : elle peut cesser de fonctionner à tout moment et présente un petit risque pour votre compte. Désactivé, rien n'y est envoyé. Non disponible sur Mac, où Claude conserve la connexion dans le trousseau.",
+  "b2ae644708e1455e": "Réinitialiser l'affichage des sessions cloud Claude",
+  "9447169db58acf91": "Afficher les sessions cloud Claude",
+  "ba77b2f131e9aca0": "claude.ai code distant trigger routine cloud session sous-fil lecture seule"
 }

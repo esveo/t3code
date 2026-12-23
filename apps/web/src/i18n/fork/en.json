@@ -263,5 +263,14 @@
   "396278dba68dc877": "The voice that talks to you in a voice call. A change applies from the next call.",
   "03a2c1a7b876925a": "Reset voice call voice to default",
   "d1c8a6e92a74cf0d": "A thread below this one waits on you. Open it",
-  "1e26a93f8444c1a0": [["_gt_1"], " threads below this one wait on you. Open the oldest"]
+  "1e26a93f8444c1a0": [["_gt_1"], " threads below this one wait on you. Open the oldest"],
+  "d4a2b3c61ae269e9": "Claude cloud session",
+  "3c4556fe6e26e239": "Waiting for you on claude.ai",
+  "0e33469d2d2661ed": ["Claude cloud session: ", ["status"]],
+  "40675f1bcc5ec2e8": "Open on claude.ai",
+  "8ba51930998e91a5": "Cloud session, read-only here",
+  "6d1aa08fe4d30f3e": "Shows the cloud sessions (claude.ai/code) a Claude thread starts as read-only subthreads. This reads an undocumented Claude interface with your Claude login, so it can stop working at any time and carries a small risk for your account. Off sends nothing there. Not available on a Mac, where Claude keeps the login in the keychain.",
+  "b2ae644708e1455e": "Reset show Claude cloud sessions to default",
+  "9447169db58acf91": "Show Claude cloud sessions",
+  "ba77b2f131e9aca0": "claude.ai code remote trigger routine subthread mirror read-only"
 }

@@ -273,5 +273,14 @@
   "396278dba68dc877": "The voice that talks to you in a voice call. A change applies from the next call.",
   "03a2c1a7b876925a": "Reset voice call voice to default",
   "d1c8a6e92a74cf0d": "A thread below this one waits on you. Open it",
-  "1e26a93f8444c1a0": [["_gt_1"], " threads below this one wait on you. Open the oldest"]
+  "1e26a93f8444c1a0": [["_gt_1"], " threads below this one wait on you. Open the oldest"],
+  "d4a2b3c61ae269e9": "Sesja Claude w chmurze",
+  "3c4556fe6e26e239": "Czeka na Ciebie na claude.ai",
+  "0e33469d2d2661ed": ["Sesja Claude w chmurze: ", ["status"]],
+  "40675f1bcc5ec2e8": "Otwórz na claude.ai",
+  "8ba51930998e91a5": "Sesja w chmurze, tutaj tylko do odczytu",
+  "6d1aa08fe4d30f3e": "Pokazuje sesje w chmurze (claude.ai/code) uruchomione przez wątek Claude jako podwątki tylko do odczytu. Odczytuje w tym celu nieudokumentowany interfejs Claude przy użyciu Twojego logowania, więc może w każdej chwili przestać działać i niesie niewielkie ryzyko dla Twojego konta. Po wyłączeniu nic tam nie jest wysyłane. Niedostępne na Macu, gdzie Claude przechowuje logowanie w pęku kluczy.",
+  "b2ae644708e1455e": "Przywróć domyślne ustawienie pokazywania sesji Claude w chmurze",
+  "9447169db58acf91": "Pokazuj sesje Claude w chmurze",
+  "ba77b2f131e9aca0": "claude.ai code zdalny trigger rutyna chmura sesja podwątek tylko do odczytu"
 }

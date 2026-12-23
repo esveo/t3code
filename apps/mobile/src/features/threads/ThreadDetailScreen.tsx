@@ -257,6 +257,7 @@ import { useThreadHasSubagents, useThreadTurnSubagents } from "./ThreadAgentsShe
 import { ComposerQueuedEditBanner } from "./ComposerQueuedEdit";
 import { useThreadQueuedCount } from "./ThreadQueueControl";
 import { ThreadGuestShareBar } from "./ThreadGuestShareBar";
+import { useClaudeCloudThreadUrl } from "./useClaudeCloudThreadUrl"; // Fork
 import { ThreadSideChatsRow } from "./ThreadSideChatsRow";
 import { ReadAloudBar } from "../read-aloud/ReadAloudBar";
 import type { ThreadContentPresentation } from "./threadContentPresentation";
@@ -567,6 +568,7 @@ function ThreadDetailBody(
   const openInspector = useOpenThreadInspector();
   const { session: voiceInputSession, pendingSendOwnerKey } = useGlobalVoiceInput();
   const reportedModelSelection = useThreadReportedModelSelection(props.selectedThreadDetailRef);
+  const claudeCloudUrl = useClaudeCloudThreadUrl(props.selectedThreadDetailRef); // Fork
   const deviceSupportEnabled =
     !props.draftMode && props.serverConfig?.settings.enableDeviceSupport === true;
   const devicePreviewCount = useThreadDevicePreviewCount({
@@ -2251,6 +2253,7 @@ function ThreadDetailBody(
                           reportedModelSelection,
                         )}
                         status={props.providerSubagentStatus ?? null}
+                        cloudUrl={claudeCloudUrl}
                         inspect={
                           providerSubagentProvider?.driver === "antigravity"
                             ? {

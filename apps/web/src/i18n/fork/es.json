@@ -263,5 +263,14 @@
   "396278dba68dc877": "The voice that talks to you in a voice call. A change applies from the next call.",
   "03a2c1a7b876925a": "Reset voice call voice to default",
   "d1c8a6e92a74cf0d": "Un hilo por debajo de este te espera. Abrirlo",
-  "1e26a93f8444c1a0": [["_gt_1"], " hilos por debajo de este te esperan. Abrir el más antiguo"]
+  "1e26a93f8444c1a0": [["_gt_1"], " hilos por debajo de este te esperan. Abrir el más antiguo"],
+  "d4a2b3c61ae269e9": "Sesión en la nube de Claude",
+  "3c4556fe6e26e239": "Te espera en claude.ai",
+  "0e33469d2d2661ed": ["Sesión en la nube de Claude: ", ["status"]],
+  "40675f1bcc5ec2e8": "Abrir en claude.ai",
+  "8ba51930998e91a5": "Sesión en la nube, aquí solo lectura",
+  "6d1aa08fe4d30f3e": "Muestra las sesiones en la nube (claude.ai/code) que inicia un hilo de Claude como subhilos de solo lectura. Para ello lee una interfaz no documentada de Claude con tu inicio de sesión, así que puede dejar de funcionar en cualquier momento y supone un pequeño riesgo para tu cuenta. Desactivado, no se envía nada allí. No está disponible en Mac, donde Claude guarda el inicio de sesión en el llavero.",
+  "b2ae644708e1455e": "Restablecer mostrar las sesiones en la nube de Claude",
+  "9447169db58acf91": "Mostrar las sesiones en la nube de Claude",
+  "ba77b2f131e9aca0": "claude.ai code remoto trigger rutina nube sesión subhilo solo lectura"
 }

@@ -269,5 +269,14 @@
   "396278dba68dc877": "The voice that talks to you in a voice call. A change applies from the next call.",
   "03a2c1a7b876925a": "Reset voice call voice to default",
   "d1c8a6e92a74cf0d": "Uma thread abaixo desta espera por você. Abrir",
-  "1e26a93f8444c1a0": [["_gt_1"], " threads abaixo desta esperam por você. Abrir a mais antiga"]
+  "1e26a93f8444c1a0": [["_gt_1"], " threads abaixo desta esperam por você. Abrir a mais antiga"],
+  "d4a2b3c61ae269e9": "Sessão na nuvem do Claude",
+  "3c4556fe6e26e239": "Esperando por você no claude.ai",
+  "0e33469d2d2661ed": ["Sessão na nuvem do Claude: ", ["status"]],
+  "40675f1bcc5ec2e8": "Abrir no claude.ai",
+  "8ba51930998e91a5": "Sessão na nuvem, aqui somente leitura",
+  "6d1aa08fe4d30f3e": "Mostra as sessões na nuvem (claude.ai/code) que uma conversa do Claude inicia como subconversas somente leitura. Para isso, lê uma interface não documentada do Claude com o seu login, então pode parar de funcionar a qualquer momento e traz um pequeno risco para a sua conta. Desativado, nada é enviado para lá. Não disponível no Mac, onde o Claude guarda o login nas chaves.",
+  "b2ae644708e1455e": "Redefinir mostrar sessões na nuvem do Claude para o padrão",
+  "9447169db58acf91": "Mostrar sessões na nuvem do Claude",
+  "ba77b2f131e9aca0": "claude.ai code remoto trigger rotina nuvem sessão subconversa somente leitura"
 }

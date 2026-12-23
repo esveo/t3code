@@ -53,6 +53,7 @@ import {
 } from "@t3tools/client-runtime/work-log/thread-feed";
 import {
   AuthOrchestrationOperateScope,
+  claudeCloudThreadUrl,
   isProviderNativeSubagentThread,
   type RunId,
   type ScopedThreadRef,
@@ -1418,6 +1419,10 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
                 providerSubagentProvider?.models,
               )}
               status={providerSubagentStatus}
+              cloudUrl={claudeCloudThreadUrl(
+                threadId,
+                projection?.turnItems.map((item) => item.id),
+              )}
               inspect={
                 providerSubagentProvider?.driver === "antigravity"
                   ? { environmentId, threadId }

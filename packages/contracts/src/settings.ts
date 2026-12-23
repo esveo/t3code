@@ -1647,6 +1647,10 @@ export const ServerSettings = Schema.Struct({
   ),
   /** Fork: agents get `list_terminals` and `read_terminal`. Off keeps them out of every tool list. */
   terminalToolsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  /** Fork: cloud sessions a thread started show as its read-only subthreads. Off sends no request. */
+  claudeCloudSessionsEnabled: Schema.Boolean.pipe(
+    Schema.withDecodingDefault(Effect.succeed(false)),
+  ),
   /** Fork: weekdays (0 Sunday to 6 Saturday), and optionally hours, the usage pace of day-long limit windows counts. */
   usagePaceWorkdays: UsagePaceWorkdays.pipe(
     Schema.withDecodingDefault(Effect.succeed([0, 1, 2, 3, 4, 5, 6])),
@@ -2470,6 +2474,7 @@ export const ServerSettingsPatch = Schema.Struct({
   enableCrossProjectThreads: Schema.optionalKey(Schema.Boolean), // Fork
   parentsAnswerChildQuestions: Schema.optionalKey(Schema.Boolean), // Fork
   terminalToolsEnabled: Schema.optionalKey(Schema.Boolean), // Fork
+  claudeCloudSessionsEnabled: Schema.optionalKey(Schema.Boolean), // Fork
   usagePaceWorkdays: Schema.optionalKey(UsagePaceWorkdays), // Fork
   usagePaceWorkHours: Schema.optionalKey(UsagePaceWorkHours), // Fork
   // Fork: voice call.

@@ -18,7 +18,7 @@ import type { InstructionRoots } from "./instructionFiles.ts";
 const DRIVER_BY_PROVIDER = { claude: "claudeAgent", codex: "codex" } as const;
 
 /** The instance's driver, `homePath` and environment overrides, read off its untyped config. */
-const instanceHome = (
+export const instanceHome = (
   providerInstances: ServerSettings["providerInstances"],
   instanceId: string,
 ) => {

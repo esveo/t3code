@@ -9,7 +9,9 @@ import { View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { ProviderIcon } from "../../components/ProviderIcon";
+import { SymbolView } from "../../components/ui/AppSymbol";
 import { Button } from "../../components/ui/Button";
+import { tryOpenWebLink } from "../../lib/openExternalUrl";
 import { NativeChildWorkSheet } from "./NativeChildWorkSheet";
 import { ReadOnlyComposerBar } from "./ReadOnlyComposerBar";
 import { useVisibleSecondClock } from "./use-visible-second-clock";
@@ -20,6 +22,8 @@ export function ProviderSubagentBar(props: {
   readonly effortLabel: string | null;
   readonly status: ProviderSubagentStatus | null;
   readonly onOpenParent: (() => void) | null;
+  /** Fork: the claude.ai page of the cloud session this thread mirrors. */
+  readonly cloudUrl: string | null;
   /** Set for providers whose children T3 reads on demand instead of streaming. */
   readonly inspect: { readonly environmentId: EnvironmentId; readonly threadId: ThreadId } | null;
 }) {
@@ -29,10 +33,14 @@ export function ProviderSubagentBar(props: {
   const { status } = props;
   const live = status !== null && isOrchestrationV2WorkActive(status.status);
   const nowMs = useVisibleSecondClock(live);
-  const visibleStatus = formatProviderSubagentStatus(status, nowMs, messages);
-  const statusLabel = live
-    ? formatProviderSubagentStatus({ ...status, startedAt: null }, 0, messages)
-    : visibleStatus;
+  const waitsOnClaudeAi = props.cloudUrl !== null && status?.status === "waiting";
+  const visibleStatus = waitsOnClaudeAi
+    ? gt`Waiting for you on claude.ai`
+    : formatProviderSubagentStatus(status, nowMs, messages);
+  const statusLabel =
+    live && !waitsOnClaudeAi
+      ? formatProviderSubagentStatus({ ...status, startedAt: null }, 0, messages)
+      : visibleStatus;
   const modelDescription =
     props.effortLabel === null ? props.modelLabel : `${props.modelLabel}, ${props.effortLabel}`;
 
@@ -44,7 +52,9 @@ export function ProviderSubagentBar(props: {
         className="min-w-0 flex-1 gap-0.5"
       >
         <View className="min-w-0 flex-row items-center gap-1.5">
-          {props.provider ? (
+          {props.cloudUrl !== null ? (
+            <SymbolView name="cloud" size={16} tintColorClassName="accent-icon-muted" />
+          ) : props.provider ? (
             <ProviderIcon
               iconUrl={props.provider.iconUrl}
               provider={props.provider.driver}
@@ -76,6 +86,14 @@ export function ProviderSubagentBar(props: {
           label={gt({ context: "noun, opens the subagent's work log" })`Work`}
           tone="secondary"
           onPress={() => setInspecting(true)}
+        />
+      ) : null}
+      {props.cloudUrl !== null ? (
+        <Button
+          label="claude.ai"
+          tone="secondary"
+          accessibilityLabel={gt`Open on claude.ai`}
+          onPress={() => void tryOpenWebLink(props.cloudUrl!)}
         />
       ) : null}
       {props.onOpenParent ? (
