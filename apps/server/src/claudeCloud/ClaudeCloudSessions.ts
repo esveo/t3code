@@ -74,8 +74,9 @@ const RUNNING_POLL_MS = 5 * SECOND;
 /** A busy worker without news, such as one in a long build, is asked less often. */
 const QUIET_AFTER_MS = 10 * MINUTE;
 const SLOW_POLL_MS = 60 * SECOND;
-/** An idle session may go on by itself (a background task, a follow-up), then it is done. */
-const FINISHED_AFTER_MS = 10 * MINUTE;
+/** An idle session may go on by itself (a long background task, a follow-up) for this long. */
+const FINISHED_AFTER_MS = 6 * 60 * MINUTE;
+const IDLE_POLL_MS = 5 * MINUTE;
 const RECURRING_POLL_MS = 10 * MINUTE;
 const RUN_POLL_MS = 15 * SECOND;
 const LATE_RUN_POLL_MS = 5 * MINUTE;
@@ -135,7 +136,8 @@ function nextSessionPollMs(input: {
     return Math.max(RUNNING_POLL_MS, input.runningSessions * 1.5 * SECOND);
   }
   if (input.state === "running" || input.state === "waiting") return SLOW_POLL_MS;
-  return input.sinceLastEventMs < FINISHED_AFTER_MS ? SLOW_POLL_MS : null;
+  if (input.sinceLastEventMs < QUIET_AFTER_MS) return SLOW_POLL_MS;
+  return input.sinceLastEventMs < FINISHED_AFTER_MS ? IDLE_POLL_MS : null;
 }
 
 class ClaudeCloudSessions extends Context.Service<
@@ -162,6 +164,16 @@ export const make = Effect.gen(function* () {
   /** Logins whose requests fail wait longer each time; other logins go on. */
   const backoff = new Map<string, { readonly failures: number; readonly until: number }>();
   let mirrorsPaused = false;
+
+  const quietly =
+    (step: string) =>
+    <A, E, R>(effect: Effect.Effect<A, E, R>) =>
+      effect.pipe(
+        Effect.asVoid,
+        Effect.catch((cause) =>
+          Effect.logWarning("Claude cloud session mirror failed", { step, cause }),
+        ),
+      );
 
   const eventId = Effect.map(random.uuidV4(), (id) =>
     EventId.make(`${CLAUDE_CLOUD_ID_PREFIX}${id}`),
@@ -585,6 +597,23 @@ export const make = Effect.gen(function* () {
       payload: item,
     }));
 
+  /** Nobody hears from the session any more, so its mirror stops claiming to run. */
+  const idleMirror = Effect.fn("ClaudeCloudSessions.idleMirror")(function* (row: SessionRow) {
+    const status = yield* readRootStatus(row.root_node_id);
+    if (status === null || !isOrchestrationV2WorkActive(status)) return;
+    const now = yield* DateTime.now;
+    const tools = yield* readOpenTools(row, ["running"]);
+    const events = yield* Effect.forEach(tools, (item) =>
+      turnItemEvent({ ...item, status: "interrupted", completedAt: now, updatedAt: now }),
+    );
+    events.push(rootEvent({ id: yield* eventId, row, status: "idle", startedAt: now, at: now }));
+    yield* eventSink.write({ events });
+  });
+
+  /** The session was deleted on claude.ai. */
+  const sessionGone = (row: SessionRow) =>
+    idleMirror(row).pipe(quietly("gone"), Effect.andThen(closeSession(row.session_id)));
+
   const mirrorSession = Effect.fn("ClaudeCloudSessions.mirrorSession")(function* (input: {
     readonly login: ClaudeCloudLogin;
     readonly parent: OrchestrationV2AppThread;
@@ -612,7 +641,7 @@ export const make = Effect.gen(function* () {
         : yield* request(
             input.login,
             http.listEventsAfter(input.login, row.session_id, row.last_sequence),
-            closeSession(row.session_id),
+            sessionGone(row),
           );
     if (cloudEvents === null) return null;
     const update = cloudTranscriptUpdate({
@@ -750,7 +779,7 @@ export const make = Effect.gen(function* () {
     const session = yield* request(
       login,
       http.readSession(login, row.session_id),
-      closeSession(row.session_id),
+      sessionGone(row),
     );
     if (session === null) return;
     const mirrored = yield* mirrorSession({ login, parent, child, row, session });
@@ -767,32 +796,12 @@ export const make = Effect.gen(function* () {
 
   /** Without polling nobody knows what a session does, so its mirror stops claiming to run. */
   const pauseMirrors = Effect.fn("ClaudeCloudSessions.pauseMirrors")(function* () {
-    const now = yield* DateTime.now;
     const open = yield* sql<SessionRow>`SELECT * FROM fork_claude_cloud_sessions WHERE closed = 0`;
-    for (const row of open) {
-      const status = yield* readRootStatus(row.root_node_id);
-      if (status === null || !isOrchestrationV2WorkActive(status)) continue;
-      const tools = yield* readOpenTools(row, ["running"]);
-      const events = yield* Effect.forEach(tools, (item) =>
-        turnItemEvent({ ...item, status: "interrupted", completedAt: now, updatedAt: now }),
-      );
-      events.push(rootEvent({ id: yield* eventId, row, status: "idle", startedAt: now, at: now }));
-      yield* eventSink.write({ events });
-    }
+    yield* Effect.forEach(open, idleMirror, { discard: true });
     nextPollAt.clear();
     runningSessions.clear();
     backoff.clear();
   });
-
-  const quietly =
-    (step: string) =>
-    <A, E, R>(effect: Effect.Effect<A, E, R>) =>
-      effect.pipe(
-        Effect.asVoid,
-        Effect.catch((cause) =>
-          Effect.logWarning("Claude cloud session mirror failed", { step, cause }),
-        ),
-      );
 
   const isEnabled = settingsService.getSettings.pipe(
     Effect.map((settings) => settings.claudeCloudSessionsEnabled),

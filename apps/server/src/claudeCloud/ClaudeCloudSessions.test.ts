@@ -236,8 +236,22 @@ describe("ClaudeCloudSessions", () => {
           assert.equal((yield* read(PARENT)).subagents[0].status, "completed");
           assert.include(cloud.requests, "events:cse_aaaaaaaa1:5");
 
-          // Finished for good: no more requests.
+          // A long background task ends and the session goes on by itself.
           yield* TestClock.adjust(Duration.minutes(20));
+          cloud.events
+            .get("cse_aaaaaaaa1")!
+            .push(assistant(8, [{ type: "text", text: "Rendered" }]));
+          cloud.runs.set("trig_mine", [session("cse_aaaaaaaa1", { last_event_at: at(8) })]);
+          yield* tick;
+          const resumed = yield* read("claude-cloud:cse_aaaaaaaa1");
+          assert.equal(resumed.nodes[0].status, "running");
+          assert.equal(resumed.turnItems.at(-1).text, "Rendered");
+
+          // Quiet for hours: done, no more requests.
+          cloud.runs.set("trig_mine", [
+            session("cse_aaaaaaaa1", { worker_status: "idle", last_event_at: at(8) }),
+          ]);
+          yield* TestClock.adjust(Duration.hours(7));
           yield* tick;
           const asked = cloud.requests.length;
           yield* TestClock.adjust(Duration.hours(1));
