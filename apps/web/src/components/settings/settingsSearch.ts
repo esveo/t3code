@@ -1185,6 +1185,14 @@ export const SETTINGS_SEARCH_ITEMS = [
     fork: true,
     searchTerms: [msg("terminal output log dev server read list tools mcp tokens")],
   },
+  // Fork: cloud sessions a thread started, as its subthreads.
+  {
+    id: "claude-cloud-sessions",
+    title: msg("Show Claude cloud sessions"),
+    to: "/settings/threads",
+    fork: true,
+    searchTerms: [msg("claude.ai code remote trigger routine subthread mirror read-only")],
+  },
   {
     id: "continue-threads-after-server-update",
     title: msg("Continue threads after restarts"),

@@ -14,6 +14,7 @@ import {
 import type { SubagentWorkflowGroup } from "@t3tools/client-runtime/state/subagentRuntime";
 import { threadFamilyRead } from "@t3tools/client-runtime/state/threads";
 import {
+  claudeCloudSubagentUrl,
   isOrchestrationV2WorkActive,
   type EnvironmentId,
   type OrchestrationProjectShell,
@@ -37,6 +38,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppBar } from "../../components/ui/AppBar";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { SheetPane } from "../../components/ui/SheetPane";
+import { SymbolView } from "../../components/ui/AppSymbol"; // Fork
 import { AppText as Text } from "../../components/ui/AppText";
 import { TreeBranch, TreeRow } from "../../components/ui/TreeRow";
 import type { TreeRowProps, TreeRowStop } from "../../components/ui/TreeRow.types";
@@ -660,6 +662,9 @@ function AgentRowBody(props: {
       title={presentation.title}
       meta={
         <>
+          {claudeCloudSubagentUrl(row.rawSubagent, row.childThreadId) === null ? null : (
+            <SymbolView name="cloud" size={13} tintColorClassName="accent-icon-muted" />
+          )}
           <Text
             textRole="label"
             className={cn("shrink-0 font-t3-medium", SUBAGENT_TONE_TEXT_CLASS[presentation.tone])}

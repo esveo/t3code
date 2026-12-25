@@ -263,5 +263,14 @@
   "396278dba68dc877": "The voice that talks to you in a voice call. A change applies from the next call.",
   "03a2c1a7b876925a": "Reset voice call voice to default",
   "d1c8a6e92a74cf0d": "此线程下的一个线程在等你。打开它",
-  "1e26a93f8444c1a0": ["此线程下有 ", ["_gt_1"], " 个线程在等你。打开最早的一个"]
+  "1e26a93f8444c1a0": ["此线程下有 ", ["_gt_1"], " 个线程在等你。打开最早的一个"],
+  "d4a2b3c61ae269e9": "Claude 云端会话",
+  "3c4556fe6e26e239": "正在 claude.ai 上等待你",
+  "0e33469d2d2661ed": ["Claude 云端会话:", ["status"]],
+  "40675f1bcc5ec2e8": "在 claude.ai 上打开",
+  "8ba51930998e91a5": "云端会话,此处只读",
+  "6d1aa08fe4d30f3e": "将 Claude 线程启动的云端会话(claude.ai/code)显示为只读子线程。此功能使用你的 Claude 登录读取未公开的接口,因此随时可能失效,并对你的账户带来少量风险。关闭时不会向其发送任何请求。在 Mac 上不可用,因为 Claude 将登录信息保存在钥匙串中。",
+  "b2ae644708e1455e": "将显示 Claude 云端会话恢复为默认值",
+  "9447169db58acf91": "显示 Claude 云端会话",
+  "ba77b2f131e9aca0": "claude.ai code 远程 触发器 例行任务 云端 会话 子线程 只读"
 }

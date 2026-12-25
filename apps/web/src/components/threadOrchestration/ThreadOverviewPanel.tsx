@@ -25,7 +25,9 @@ import { ChevronDownIcon, GitBranchIcon, NetworkIcon } from "lucide-react";
 
 import { canShareWithGuestAtom } from "~/components/chat/guestShareAvailability";
 import { ProviderInstanceIcon } from "~/components/chat/ProviderInstanceIcon";
+import { ClaudeCloudBadge } from "~/components/claudeCloud/ClaudeCloudBadge";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
+import { useOpenThreadFamily } from "~/components/ThreadRouteView";
 import { useRef, useState } from "react";
 
 import { Button } from "~/components/ui/button";
@@ -175,6 +177,7 @@ function OverviewRow({
                 />
               ) : null}
               {model ? <span className="shrink-0">{model}</span> : null}
+              <ClaudeCloudBadge subagent={null} childThreadId={thread.id} />
               {branch ? (
                 <>
                   {model ? <span aria-hidden>·</span> : null}
@@ -258,6 +261,8 @@ function OverviewSection({
 
 export function ThreadOverviewPanel({ threadRef }: { threadRef: ScopedThreadRef | null }) {
   const gt = useGT();
+  // The server sends finished children only on request.
+  useOpenThreadFamily(threadRef, true);
   const children = useThreadOverviewEntries(threadRef);
   const groups = buildThreadOverview(children);
   const waiting = waitingEntries(children);

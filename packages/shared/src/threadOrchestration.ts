@@ -6,6 +6,7 @@
  */
 /* oxlint-disable t3code/no-low-value-comments -- fork helpers document coordinator lineage semantics */
 import {
+  isClaudeCloudThread,
   isProviderNativeSubagentThread,
   type OrchestrationV2ThreadShell,
   type ThreadId,
@@ -18,7 +19,7 @@ export type ChildThreadShell = Pick<
   OrchestrationV2ThreadShell,
   "status" | "activityRunStatus" | "pendingRuntimeRequest" | "lastError" | "pullRequests"
 > &
-  Partial<Pick<OrchestrationV2ThreadShell, "pendingBackgroundTasks">>;
+  Partial<Pick<OrchestrationV2ThreadShell, "id" | "pendingBackgroundTasks">>;
 
 /**
  * The coordinator a thread reports to. The user or a coordinator can put a
@@ -36,6 +37,20 @@ export function coordinatorThreadIdOf(
   if (thread.lineage.relationshipToParent !== "subagent") return null;
   if (isProviderNativeSubagentThread(thread)) return null;
   return thread.lineage.parentThreadId;
+}
+
+/**
+ * The thread a client lists this one under: its coordinator, or for a Claude cloud session the
+ * thread that started it. The server keeps to `coordinatorThreadIdOf`, so a cloud session never
+ * reports to, or wakes, the agent of that thread.
+ */
+export function listedUnderThreadIdOf(
+  thread: Pick<OrchestrationV2ThreadShell, "id" | "lineage" | "creationSource">,
+  overrides: ReadonlyMap<ThreadId, ThreadId | null>,
+): ThreadId | null {
+  return isClaudeCloudThread(thread.id)
+    ? thread.lineage.parentThreadId
+    : coordinatorThreadIdOf(thread, overrides);
 }
 
 /** Whether the thread is a task `parentId` delegated itself, wherever it reports now. */
@@ -111,6 +126,15 @@ function isRunning(thread: ChildThreadShell): boolean {
   );
 }
 
+/** A cloud session's question has no request here: the user answers it on claude.ai. */
+function waitsOnClaudeAi(thread: ChildThreadShell): boolean {
+  return (
+    thread.id !== undefined &&
+    isClaudeCloudThread(thread.id) &&
+    thread.activityRunStatus === "waiting"
+  );
+}
+
 /**
  * Waiting beats everything: a question or approval blocks the thread. A thread
  * whose turn ended while its subagents, background commands or monitors still
@@ -118,7 +142,7 @@ function isRunning(thread: ChildThreadShell): boolean {
  * with an open pull request and nothing running is ready for review.
  */
 export function resolveChildThreadState(thread: ChildThreadShell): ChildThreadState {
-  if (thread.pendingRuntimeRequest !== null) return "waiting";
+  if (thread.pendingRuntimeRequest !== null || waitsOnClaudeAi(thread)) return "waiting";
   if (thread.status === "failed") return "failed";
   if (isRunning(thread) || (thread.pendingBackgroundTasks?.length ?? 0) > 0) return "working";
   if (openPullRequests(thread).length > 0) return "review";
@@ -168,6 +192,7 @@ export function describeChildThread(thread: ChildThreadShell): string {
   const state = resolveChildThreadState(thread);
   switch (state) {
     case "waiting":
+      if (waitsOnClaudeAi(thread)) return "Waiting for you on claude.ai";
       return thread.pendingRuntimeRequest?.kind === "user_input"
         ? "Has a question for you"
         : "Needs your approval";

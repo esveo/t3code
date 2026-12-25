@@ -269,5 +269,14 @@
   "396278dba68dc877": "Die Stimme, die im Sprachanruf mit dir spricht. Eine Änderung gilt ab dem nächsten Anruf.",
   "03a2c1a7b876925a": "Stimme für Sprachanrufe auf Standard zurücksetzen",
   "d1c8a6e92a74cf0d": "Ein Thread unter diesem wartet auf dich. Öffnen",
-  "1e26a93f8444c1a0": [["_gt_1"], " Threads unter diesem warten auf dich. Den ältesten öffnen"]
+  "1e26a93f8444c1a0": [["_gt_1"], " Threads unter diesem warten auf dich. Den ältesten öffnen"],
+  "d4a2b3c61ae269e9": "Claude-Cloud-Sitzung",
+  "3c4556fe6e26e239": "Wartet auf dich auf claude.ai",
+  "0e33469d2d2661ed": ["Claude-Cloud-Sitzung: ", ["status"]],
+  "40675f1bcc5ec2e8": "Auf claude.ai öffnen",
+  "8ba51930998e91a5": "Cloud-Sitzung, hier nur lesbar",
+  "6d1aa08fe4d30f3e": "Zeigt die Cloud-Sitzungen (claude.ai/code), die ein Claude-Thread startet, als schreibgeschützte Unterthreads. Dafür wird mit deinem Claude-Login eine undokumentierte Schnittstelle von Claude gelesen: Das kann jederzeit aufhören zu funktionieren und birgt ein kleines Risiko für dein Konto. Ausgeschaltet wird dort nichts abgefragt. Auf einem Mac nicht verfügbar, weil Claude den Login dort im Schlüsselbund ablegt.",
+  "b2ae644708e1455e": "„Claude-Cloud-Sitzungen anzeigen“ auf Standard zurücksetzen",
+  "9447169db58acf91": "Claude-Cloud-Sitzungen anzeigen",
+  "ba77b2f131e9aca0": "claude.ai code remote trigger routine cloud sitzung unterthread spiegeln nur lesen"
 }

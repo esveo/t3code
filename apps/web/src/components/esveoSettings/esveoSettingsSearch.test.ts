@@ -14,6 +14,7 @@ describe("esveo settings search", () => {
         "agent-stage",
         "citation-quick-replies",
         "citation-reply-suggestions-auto",
+        "claude-cloud-sessions",
         "context-window-control",
         "cross-project-threads",
         "easter-eggs",

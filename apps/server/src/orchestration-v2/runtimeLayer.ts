@@ -71,6 +71,8 @@ import * as TurnItemPositionStore from "./TurnItemPositionStore.ts";
 import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 import * as ThreadCoordinators from "../threadOrchestration/ThreadCoordinators.ts"; // Fork
+import * as ClaudeCloudHttp from "../claudeCloud/ClaudeCloudHttp.ts"; // Fork
+import * as ClaudeCloudSessions from "../claudeCloud/ClaudeCloudSessions.ts"; // Fork
 import * as FeedbackStore from "../feedback/FeedbackStore.ts";
 import * as WorkspaceFolders from "../workspace/WorkspaceFolders.ts";
 import * as AgentSourceControlEnvironment from "../sourceControl/AgentSourceControlEnvironment.ts";
@@ -479,6 +481,8 @@ export const layerProduction = Layer.mergeAll(
   layerAgentSessionScannerProvided,
   layerAgentSessionImporterProvided,
   EffectOutbox.layerPruneWorker.pipe(Layer.provide(EffectOutbox.layer)),
+  // Fork: cloud sessions as subthreads.
+  ClaudeCloudSessions.layer.pipe(Layer.provide(Layer.merge(ClaudeCloudHttp.layer, layerEventSink))),
 ).pipe(
   Layer.provide(ResourceCleanupService.layer.pipe(Layer.provide(layerScheduledTaskProvided))),
   Layer.provideMerge(layerLeaves),

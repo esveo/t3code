@@ -29,6 +29,7 @@ import type {
   ScopedThreadRef,
   ThreadIssueLink,
 } from "@t3tools/contracts";
+import { isClaudeCloudThread } from "@t3tools/contracts";
 import type {
   EnvironmentId,
   OrchestrationV2ProjectedTurnItem,
@@ -642,7 +643,9 @@ const relationshipShellsAtomFamily = Atom.family((key: string) => {
     const next = selectThreadRelationshipShells(
       ref.threadId,
       get(environmentThreadDetails.quietThreadAtom(ref))?.projection ?? null,
-      get(environmentThreadShells.environmentThreadsAtom(ref.environmentId)),
+      get(environmentThreadShells.environmentThreadsAtom(ref.environmentId)).filter(
+        (thread) => thread.id === ref.threadId || !isClaudeCloudThread(thread.id), // Fork
+      ),
     ).map(
       (thread) =>
         get(

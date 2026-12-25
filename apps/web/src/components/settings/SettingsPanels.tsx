@@ -155,6 +155,7 @@ import { CrossProjectThreadsSettingRow } from "../threadOrchestration/CrossProje
 import { ParentsAnswerChildQuestionsSettingRow } from "../threadOrchestration/ParentsAnswerChildQuestionsSettingRow";
 import { UsagePaceWorkdaysSettingRow } from "../usagePaceWorkdays/UsagePaceWorkdaysSettingRow";
 import { TerminalToolsSettingRow } from "../terminalTools/TerminalToolsSettingRow";
+import { ClaudeCloudSettingRow } from "../claudeCloud/ClaudeCloudSettingRow"; // Fork
 import { SidebarChildThreadsSettingRow } from "../threadOrchestration/SidebarChildThreadsSetting";
 import { AgentStageSettingRow } from "../agentStage/AgentStageSetting";
 import { EasterEggsSettingRow } from "../easterEggs/EasterEggsSettingRow";
@@ -2270,6 +2271,7 @@ export function ThreadsSettingsPanel() {
         <CrossProjectThreadsSettingRow />
         <ParentsAnswerChildQuestionsSettingRow />
         <TerminalToolsSettingRow />
+        <ClaudeCloudSettingRow />
       </SettingsSection>
 
       {hasServerTargets ? (

@@ -6,7 +6,7 @@ import {
   createEnvironmentRpcSubscriptionAtomFamily,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, ScopedThreadRef, ThreadId } from "@t3tools/contracts";
-import { coordinatorThreadIdOf } from "@t3tools/shared/threadOrchestration";
+import { listedUnderThreadIdOf } from "@t3tools/shared/threadOrchestration";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 
@@ -23,7 +23,7 @@ import {
 /**
  * Fork: which coordinator each thread reports to. A delegated child belongs
  * to the thread that started it; the server's coordinator links (adopted,
- * moved and released threads) override that. See `coordinatorThreadIdOf`.
+ * moved and released threads) override that. See `listedUnderThreadIdOf`.
  */
 export const coordinatorLinksEnvironment = {
   links: createEnvironmentRpcSubscriptionAtomFamily(connectionAtomRuntime, {
@@ -81,7 +81,7 @@ export function useCoordinatorOf(
     overridesByEnvironmentAtom(coordinatorLinksKey(threads, useServerConfigs())),
   );
   return (thread: Pick<EnvironmentThreadShell, "environmentId" | "source">) =>
-    coordinatorThreadIdOf(thread.source, overrides.get(thread.environmentId) ?? NO_OVERRIDES);
+    listedUnderThreadIdOf(thread.source, overrides.get(thread.environmentId) ?? NO_OVERRIDES);
 }
 
 /** The coordinator the thread reports to, or null. */

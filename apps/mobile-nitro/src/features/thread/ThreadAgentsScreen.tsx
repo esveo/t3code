@@ -17,6 +17,7 @@ import {
   type ThreadTurnSubagents,
 } from "@t3tools/client-runtime/state/thread-subagents";
 import { threadFamilyRead } from "@t3tools/client-runtime/state/threads";
+import { claudeCloudSubagentUrl } from "@t3tools/contracts"; // Fork
 import type {
   EnvironmentId,
   OrchestrationProjectShell,
@@ -386,6 +387,9 @@ function AgentRowBody(props: {
       title={presentation.title}
       meta={
         <>
+          {claudeCloudSubagentUrl(row.rawSubagent, row.childThreadId) === null ? null : (
+            <Icon name="cloud" size={13} color={theme.secondary} />
+          )}
           <MetaText medium color={toneColor(theme, presentation.tone)}>
             {presentation.statusLabel}
           </MetaText>

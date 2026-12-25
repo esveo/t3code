@@ -1,24 +1,16 @@
 /**
- * Fork: schema additions of the fork's own features.
- *
- * They are not numbered migrations on purpose. The migrator only runs ids
- * above the newest applied one, so a fork migration would either hide the
- * upstream migration that later takes its number or block every upstream
- * migration after it. Each step here checks before it changes anything, runs
- * after the migrations on every start, and so survives any upstream sync.
+ * Fork: schema additions, not numbered migrations: the migrator only runs ids above the newest
+ * applied one, so a fork id would hide or block upstream's. Each step checks before it changes anything.
  */
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 
+import { ensureClaudeCloudSchema } from "../claudeCloud/claudeCloudSchema.ts";
+
 /**
- * Carries the V1 coordinator links into V2. V1 kept a child's coordinator in
- * `projection_threads.parent_thread_id` (started by the coordinator or
- * assigned to it later); V2 imports those threads without lineage, and its
- * lineage cannot change afterwards, so each link becomes a coordinator link
- * row. The V2 database starts as a copy of the V1 one, so the legacy table is
- * right here. `INSERT OR IGNORE` keeps it idempotent and never undoes a move
- * or release made in V2 since. Links to or from deleted threads are left out.
- * Returns how many links it added.
+ * V2 imports V1 children without lineage and cannot change it later, so each legacy
+ * `parent_thread_id` becomes a coordinator link; `OR IGNORE` keeps moves made in V2 since.
+ * Returns how many links it added; links to or from deleted threads are left out.
  */
 export const importLegacyCoordinatorLinks = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -115,6 +107,7 @@ export const ensureForkSchema = Effect.gen(function* () {
       ALTER TABLE scheduled_tasks ADD COLUMN spawn_as_subthread INTEGER NOT NULL DEFAULT 0
     `;
   }
+  yield* ensureClaudeCloudSchema;
   const imported = yield* importLegacyCoordinatorLinks;
   if (imported > 0) {
     yield* Effect.logInfo("Imported V1 coordinator links", { links: imported });

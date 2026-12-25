@@ -7,6 +7,7 @@ import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { formatProviderSubagentStatus } from "@t3tools/client-runtime/state/thread-execution";
 import {
   AuthOrchestrationOperateScope,
+  claudeCloudThreadUrl,
   isOrchestrationV2WorkActive,
   type EnvironmentId,
   type ThreadId,
@@ -21,7 +22,8 @@ import { ComposerSurface } from "~/components/chat/ComposerSurface";
 import { ProviderInstanceIcon } from "~/components/chat/ProviderInstanceIcon";
 import type { ProviderSubagentBar } from "~/components/chat/ProviderSubagentBar";
 import { newMessageId } from "~/lib/utils";
-import { useThreadShell } from "~/state/entities";
+import { ClaudeCloudSessionBar } from "~/components/claudeCloud/ClaudeCloudSessionBar";
+import { useQuietThreadProjection, useThreadShell } from "~/state/entities";
 import { useEnvironmentQuery } from "~/state/query";
 import { useEnvironmentScope } from "~/state/session";
 import { threadEnvironment } from "~/state/threads";
@@ -32,12 +34,25 @@ import { subagentRelayEnvironment } from "./subagentRelayState";
 const PLACEHOLDER = "Message the subagent through its parent";
 const noop = () => {};
 
-export function SubagentRelayBar(
-  props: ComponentProps<typeof ProviderSubagentBar> & {
-    readonly environmentId: EnvironmentId;
-    readonly threadId: ThreadId;
-  },
-) {
+type SubagentBarProps = ComponentProps<typeof ProviderSubagentBar> & {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+};
+
+export function SubagentRelayBar(props: SubagentBarProps) {
+  const projection = useQuietThreadProjection(scopeThreadRef(props.environmentId, props.threadId));
+  const cloudUrl = claudeCloudThreadUrl(
+    props.threadId,
+    projection?.projection.turnItems.map((item) => item.id),
+  );
+  return cloudUrl === null ? (
+    <LocalSubagentRelayBar {...props} />
+  ) : (
+    <ClaudeCloudSessionBar {...props} url={cloudUrl} />
+  );
+}
+
+function LocalSubagentRelayBar(props: SubagentBarProps) {
   const gt = useGT();
   const { environmentId, threadId, provider, modelLabel, effortLabel, status, onOpenParent } =
     props;
