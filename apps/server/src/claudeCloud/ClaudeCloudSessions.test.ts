@@ -2,7 +2,7 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import {
-  isOrchestrationV2WorkActive,
+  isClaudeCloudThread,
   isProviderNativeSubagentThread,
   NodeId,
   type OrchestrationV2TurnItem,
@@ -118,6 +118,8 @@ const withMirror = <A, E, R>(
     readonly setEnabled: (on: boolean) => Effect.Effect<void>;
     readonly record: (item: OrchestrationV2TurnItem) => Effect.Effect<void>;
     readonly read: (threadId: string) => Effect.Effect<any>;
+    /** Every mirrored session with the thread it shows under. */
+    readonly mirrors: Effect.Effect<ReadonlyArray<ReadonlyArray<string | null>>>;
   }) => Effect.Effect<A, E, R>,
 ) =>
   Effect.gen(function* () {
@@ -149,6 +151,14 @@ const withMirror = <A, E, R>(
           .pipe(Effect.asVoid, Effect.orDie),
       read: (threadId) =>
         projections.getThreadProjection(ThreadId.make(threadId)).pipe(Effect.orDie),
+      mirrors: projections.getShellSnapshot().pipe(
+        Effect.map((shell) =>
+          shell.threads
+            .filter((thread) => isClaudeCloudThread(thread.id))
+            .map((thread) => [thread.id, thread.lineage.parentThreadId]),
+        ),
+        Effect.orDie,
+      ),
     });
   }).pipe(
     Effect.provide(
@@ -197,10 +207,10 @@ describe("ClaudeCloudSessions", () => {
             child.nodes.map((node: any) => [node.kind, node.runId, node.status]),
             [["root_turn", null, "running"]],
           );
-          // The parent lists the session, but never as work of its own.
+          assert.isNull(child.thread.settledOverride);
+          // Clients list it by its lineage; the parent holds no work or subagent for it.
           const parent = yield* read(PARENT);
-          assert.equal(parent.subagents[0].childThreadId, "claude-cloud:cse_aaaaaaaa1");
-          assert.isFalse(isOrchestrationV2WorkActive(parent.subagents[0].status));
+          assert.lengthOf(parent.subagents, 0);
           assert.equal(DateTime.formatIso(parent.thread.updatedAt), START);
 
           // The API leaves the session's `last_event_at` as it is while the session works.
@@ -233,7 +243,7 @@ describe("ClaudeCloudSessions", () => {
             ],
           );
           assert.equal(after.nodes[0].status, "completed");
-          assert.equal((yield* read(PARENT)).subagents[0].status, "completed");
+          assert.equal(after.thread.settledOverride, "settled");
           assert.include(cloud.requests, "events:cse_aaaaaaaa1:5");
 
           // A long background task ends and the session goes on by itself.
@@ -245,6 +255,7 @@ describe("ClaudeCloudSessions", () => {
           yield* tick;
           const resumed = yield* read("claude-cloud:cse_aaaaaaaa1");
           assert.equal(resumed.nodes[0].status, "running");
+          assert.isNull(resumed.thread.settledOverride);
           assert.equal(resumed.turnItems.at(-1).text, "Rendered");
 
           // Quiet for hours: done, no more requests.
@@ -268,7 +279,7 @@ describe("ClaudeCloudSessions", () => {
       session("cse_old000001", { created_at: "2026-12-20T00:00:00.000Z" }),
       session("cse_ran000001", { created_at: at(5) }),
     ]);
-    return withMirror(cloud, ({ tick, setEnabled, record, read }) =>
+    return withMirror(cloud, ({ tick, setEnabled, record, mirrors }) =>
       Effect.gen(function* () {
         const other = ThreadId.make("thread-other");
         for (const action of ["list", "get", "list_runs", "get_run_log", "update"]) {
@@ -294,11 +305,7 @@ describe("ClaudeCloudSessions", () => {
         assert.deepEqual(cloud.requests, []);
         yield* record(triggerCall(PARENT, "run", run, {}));
         yield* tick;
-        assert.deepEqual(
-          (yield* read(PARENT)).subagents.map((subagent: any) => subagent.childThreadId),
-          ["claude-cloud:cse_ran000001"],
-        );
-        assert.lengthOf((yield* read(other)).subagents, 0);
+        assert.deepEqual(yield* mirrors, [["claude-cloud:cse_ran000001", PARENT]]);
       }),
     );
   });
@@ -315,7 +322,7 @@ describe("ClaudeCloudSessions", () => {
           last_event_at: at(seconds),
         });
       cloud.runs.set("trig_mine", [empty("cse_empty00001", 5)]);
-      return withMirror(cloud, ({ tick, setEnabled, record, read }) =>
+      return withMirror(cloud, ({ tick, setEnabled, record, mirrors }) =>
         Effect.gen(function* () {
           const sink = yield* EventSinkV2;
           const helper = ThreadId.make("thread-helper");
@@ -353,7 +360,7 @@ describe("ClaudeCloudSessions", () => {
           );
           yield* setEnabled(true);
           yield* tick;
-          assert.lengthOf((yield* read(PARENT)).subagents, 0);
+          assert.deepEqual(yield* mirrors, []);
 
           // Past the give-up time of the first try, but not of the last one.
           yield* TestClock.adjust(Duration.minutes(40));
@@ -366,11 +373,7 @@ describe("ClaudeCloudSessions", () => {
             empty("cse_empty00001", 5),
           ]);
           yield* tick;
-          assert.deepEqual(
-            (yield* read(PARENT)).subagents.map((subagent: any) => subagent.childThreadId),
-            ["claude-cloud:cse_began00001"],
-          );
-          assert.lengthOf((yield* read(helper)).subagents, 0);
+          assert.deepEqual(yield* mirrors, [["claude-cloud:cse_began00001", PARENT]]);
         }),
       );
     },

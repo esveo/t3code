@@ -1,9 +1,9 @@
 /**
  * Fork: which coordinator each thread reports to and its decisions, as the web
  * app reads them. A delegated child belongs to the thread that started it; the
- * server's coordinator links override that. See `coordinatorThreadIdOf`.
+ * server's coordinator links override that. See `listedUnderThreadIdOf`.
  */
-import { useAtomValue } from "@effect/atom-react";
+import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
   createEnvironmentRpcCommand,
@@ -17,7 +17,7 @@ import {
   type ThreadDecision,
   type ThreadId,
 } from "@t3tools/contracts";
-import { coordinatorThreadIdOf } from "@t3tools/shared/threadOrchestration";
+import { listedUnderThreadIdOf } from "@t3tools/shared/threadOrchestration";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useCallback, useMemo } from "react";
@@ -25,6 +25,7 @@ import { useCallback, useMemo } from "react";
 import { connectionAtomRuntime } from "../../connection/runtime";
 import { useServerConfigs } from "../../state/entities";
 import { useEnvironmentQuery } from "../../state/query";
+import { threadFamilies } from "../../state/threads";
 
 export const coordinatorEnvironment = {
   links: createEnvironmentRpcSubscriptionAtomFamily(connectionAtomRuntime, {
@@ -86,7 +87,7 @@ export function useCoordinatorOf(
   const overrides = useAtomValue(overridesByEnvironmentAtom(key));
   return useCallback(
     (thread) =>
-      coordinatorThreadIdOf(thread.source, overrides.get(thread.environmentId) ?? NO_OVERRIDES),
+      listedUnderThreadIdOf(thread.source, overrides.get(thread.environmentId) ?? NO_OVERRIDES),
     [overrides],
   );
 }
@@ -97,6 +98,10 @@ export function useCoordinatedThreads(
   threads: ReadonlyArray<EnvironmentThreadShell>,
 ): ReadonlyArray<EnvironmentThreadShell> {
   const coordinatorOf = useCoordinatorOf(threads);
+  // The server sends finished children only on request.
+  useAtomMount(
+    threadFamilies.mountAtom(coordinatorRef.environmentId, coordinatorRef.threadId, "badge"),
+  );
   return useMemo(
     () =>
       threads.filter(

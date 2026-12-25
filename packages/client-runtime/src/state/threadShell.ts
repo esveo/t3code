@@ -524,6 +524,8 @@ export function createEnvironmentThreadShellAtoms(input: {
   ) => Atom.Atom<ReadonlyArray<string> | null>;
   /** The environment's Thread groups setting. While off, its threads read as having no group. */
   readonly threadGroupsEnabledAtom: (environmentId: EnvironmentId) => Atom.Atom<boolean>;
+  /** Fork: children the client lists as threads, so not among the subagents. */
+  readonly listsAsThread?: (threadId: ThreadId) => boolean;
 }) {
   // Point reads and aggregate lists share values without keeping an atom alive
   // for every listed thread. Replaced source objects can be collected.
@@ -1356,6 +1358,7 @@ export function createEnvironmentThreadShellAtoms(input: {
       for (const thread of get(quietThreads)) {
         if (thread.lineage.relationshipToParent !== "subagent") continue;
         if (thread.lineage.sideChat === true) continue;
+        if (input.listsAsThread?.(thread.id) === true) continue; // Fork
         const parentId = thread.lineage.parentThreadId;
         if (parentId === null || parentId === thread.id) continue;
         const existing = next.get(parentId);

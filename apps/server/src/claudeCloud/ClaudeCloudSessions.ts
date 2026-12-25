@@ -3,10 +3,10 @@
  *
  * Launches are found in the recorded tool calls of the threads, so sessions from before the setting
  * was on, or from before a restart, show too; the account's other sessions are never listed. A
- * mirror is a provider-native subagent thread: every client already nests it under its parent,
- * keeps it read-only and leaves it out of settling. Its parent's record of it never counts as
- * active work, so a cloud session neither holds the parent's run open nor wakes its agent; the
- * mirror's own root turn carries the live state.
+ * mirror is a provider-native subagent thread, which every client keeps read-only. The parent holds
+ * no record of it, so a cloud session neither keeps the parent's run open nor wakes its agent;
+ * clients list it with the parent's threads (`listedUnderThreadIdOf`), not with its subagents. The
+ * mirror's own root turn carries the live state, and the mirror settles once its session ends well.
  *
  * The mirroring approach is derived from RenanCode
  * (https://github.com/renanrmsantos14/RenanCode, 2d58271a6 and 04b2be7), MIT License,
@@ -22,11 +22,9 @@ import {
   OrchestrationV2AppThreadJson,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2ExecutionNode,
-  type OrchestrationV2Subagent,
   type OrchestrationV2TurnItem,
   OrchestrationV2TurnItemJson,
   ProviderDriverKind,
-  RunId,
   type ServerSettings,
   ThreadId,
 } from "@t3tools/contracts";
@@ -526,94 +524,6 @@ export const make = Effect.gen(function* () {
     },
   });
 
-  /** The mirror's events on its parent, dated so that they do not reorder or freshen the parent. */
-  const parentEvents = Effect.fn("ClaudeCloudSessions.parentEvents")(function* (input: {
-    readonly parent: OrchestrationV2AppThread;
-    readonly row: SessionRow;
-    readonly state: CloudSessionState;
-    readonly title: string;
-    readonly model: string;
-    readonly startedAt: DateTime.Utc;
-    readonly at: DateTime.Utc;
-  }) {
-    const { subagentNodeId } = mirrorIds(input.row.session_id);
-    const status = isOrchestrationV2WorkActive(input.state) ? "idle" : input.state;
-    const stored = yield* sql<{ readonly status: string }>`
-      SELECT status FROM orchestration_v2_projection_subagents WHERE subagent_id = ${subagentNodeId}
-    `;
-    if (stored[0]?.status === status) return [];
-    const launch = yield* sql<{
-      readonly run_id: string | null;
-      readonly node_id: string | null;
-      readonly root_node_id: string | null;
-    }>`
-      SELECT item.run_id, item.node_id, node.root_node_id
-      FROM orchestration_v2_projection_turn_items AS item
-      LEFT JOIN orchestration_v2_projection_nodes AS node ON node.node_id = item.node_id
-      WHERE item.turn_item_id = ${input.row.turn_item_id}
-    `;
-    const rootNodeId = launch[0]?.root_node_id;
-    const parentNodeId =
-      rootNodeId == null ? subagentNodeId : NodeId.make(launch[0]?.node_id ?? rootNodeId);
-    const runId = launch[0]?.run_id == null ? null : RunId.make(launch[0].run_id);
-    const completedAt = status === "idle" ? null : input.at;
-    const scope = {
-      threadId: input.parent.id,
-      ...(runId === null ? {} : { runId }),
-      nodeId: subagentNodeId,
-      providerInstanceId: input.parent.providerInstanceId,
-      driver: DRIVER,
-      occurredAt: input.parent.updatedAt,
-    };
-    const subagent: OrchestrationV2Subagent = {
-      id: subagentNodeId,
-      threadId: input.parent.id,
-      runId,
-      parentNodeId,
-      origin: "provider_native",
-      createdBy: "agent",
-      driver: DRIVER,
-      providerInstanceId: input.parent.providerInstanceId,
-      providerThreadId: null,
-      childThreadId: ThreadId.make(input.row.child_thread_id),
-      // No native task: the provider process on this machine can neither stop nor report it.
-      nativeTaskRef: null,
-      prompt: "",
-      title: input.title,
-      model: input.model,
-      status,
-      result: null,
-      startedAt: input.startedAt,
-      completedAt,
-      updatedAt: input.at,
-    };
-    return [
-      {
-        ...scope,
-        id: yield* eventId,
-        type: "node.updated",
-        payload: {
-          id: subagentNodeId,
-          threadId: input.parent.id,
-          runId,
-          parentNodeId: parentNodeId === subagentNodeId ? null : parentNodeId,
-          rootNodeId: rootNodeId == null ? subagentNodeId : NodeId.make(rootNodeId),
-          kind: "subagent",
-          status,
-          countsForRun: false,
-          providerThreadId: null,
-          providerTurnId: null,
-          nativeItemRef: null,
-          runtimeRequestId: null,
-          checkpointScopeId: null,
-          startedAt: input.startedAt,
-          completedAt,
-        },
-      },
-      { ...scope, id: yield* eventId, type: "subagent.updated", payload: subagent },
-    ] satisfies ReadonlyArray<OrchestrationV2DomainEvent>;
-  });
-
   const readOpenTools = Effect.fn("ClaudeCloudSessions.readOpenTools")(function* (
     row: SessionRow,
     statuses: ReadonlyArray<string>,
@@ -716,6 +626,13 @@ export const make = Effect.gen(function* () {
       ordinal: 1,
     });
     const model = session.config?.model?.trim() || parent.modelSelection.model;
+    // Nobody settles a cloud session by hand, and a finished one would stay on the list for good.
+    // Only a change of state writes it, so what the user settles or reopens stays.
+    const settles = state === "completed" || state === "interrupted";
+    const settlement =
+      row.adopted === 0 && rootStatus !== state
+        ? { settledOverride: settles ? ("settled" as const) : null, settledAt: settles ? at : null }
+        : {};
     const events: Array<OrchestrationV2DomainEvent> = [];
     if (child === null) {
       const thread: OrchestrationV2AppThread = {
@@ -735,6 +652,7 @@ export const make = Effect.gen(function* () {
         branch: null,
         worktreePath: null,
         updatedAt: at,
+        ...settlement,
       };
       events.push({
         id: yield* eventId,
@@ -745,13 +663,23 @@ export const make = Effect.gen(function* () {
         occurredAt: at,
         payload: thread,
       });
-    } else if (row.adopted === 0 && child.title !== title && child.titleRenamed !== true) {
+    } else if (
+      row.adopted === 0 &&
+      ((child.title !== title && child.titleRenamed !== true) ||
+        (settlement.settledOverride !== undefined &&
+          settlement.settledOverride !== child.settledOverride))
+    ) {
       events.push({
         id: yield* eventId,
         type: "thread.metadata-updated",
         threadId: childThreadId,
         occurredAt: at,
-        payload: { ...child, title, updatedAt: at },
+        payload: {
+          ...child,
+          title: child.titleRenamed === true ? child.title : title,
+          updatedAt: at,
+          ...settlement,
+        },
       });
     }
     for (const message of update.messages) {
@@ -780,9 +708,6 @@ export const make = Effect.gen(function* () {
     // Compared with the stored row, so a restart that cancelled it is put right as well.
     if (rootStatus !== state) {
       events.push(rootEvent({ id: yield* eventId, row, status: state, startedAt, at }));
-    }
-    if (row.adopted === 0) {
-      events.push(...(yield* parentEvents({ parent, row, state, title, model, startedAt, at })));
     }
     if (events.length > 0) yield* eventSink.write({ events });
     const lastSequence = Math.max(

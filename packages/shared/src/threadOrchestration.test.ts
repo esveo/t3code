@@ -7,6 +7,7 @@ import {
   type ChildThreadShell,
   coordinatorThreadIdOf,
   describeChildThread,
+  listedUnderThreadIdOf,
   parseTaggedThreadMessage,
   parseThreadLinkHref,
   parseThreadUpdates,
@@ -121,6 +122,31 @@ describe("coordinatorThreadIdOf", () => {
     expect(coordinatorThreadIdOf(thread(null, "web") as never, new Map([[child, other]]))).toBe(
       other,
     );
+  });
+});
+
+describe("Claude cloud sessions", () => {
+  const cloud = {
+    id: ThreadId.make("claude-cloud:cse_abc123"),
+    creationSource: "provider",
+    lineage: {
+      parentThreadId: ThreadId.make("starter"),
+      relationshipToParent: "subagent",
+      rootThreadId: ThreadId.make("starter"),
+    },
+  } as const;
+
+  it("lists one under the thread that started it, which it never reports to", () => {
+    expect(listedUnderThreadIdOf(cloud, new Map())).toBe("starter");
+    expect(coordinatorThreadIdOf(cloud, new Map())).toBeNull();
+    const local = { ...cloud, id: ThreadId.make("subagent-1") };
+    expect(listedUnderThreadIdOf(local, new Map())).toBeNull();
+  });
+
+  it("waits on the user when it asks on claude.ai", () => {
+    const asking = { activityRunStatus: "waiting" } as const;
+    expect(resolveChildThreadState(shell({ ...asking, id: cloud.id }))).toBe("waiting");
+    expect(resolveChildThreadState(shell(asking))).toBe("working");
   });
 });
 

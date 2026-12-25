@@ -20,6 +20,11 @@ function sessionIdOf(mirrorId: string | null | undefined): string | null {
   return API_SESSION_ID.test(sessionId) ? sessionId : null;
 }
 
+/** Whether the thread is the mirror's own, not one an adapter made for a remote Agent. */
+export function isClaudeCloudThread(threadId: string): boolean {
+  return sessionIdOf(threadId) !== null;
+}
+
 /**
  * The claude.ai page of the cloud session a thread mirrors, or null for any other thread. A
  * session a remote Agent or Workflow started writes into the thread its adapter made, which only

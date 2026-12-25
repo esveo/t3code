@@ -3,7 +3,13 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { ContextMenuItem, ContextMenuSource, LocalApi, ThreadId } from "@t3tools/contracts";
+import {
+  type ContextMenuItem,
+  type ContextMenuSource,
+  isClaudeCloudThread,
+  type LocalApi,
+  type ThreadId,
+} from "@t3tools/contracts";
 import { MessageSquareIcon, NetworkIcon } from "lucide-react";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { useEffect, useState } from "react";
@@ -149,14 +155,17 @@ export function useThreadParentActions() {
         options?: Parameters<LocalApi["contextMenu"]["show"]>[3],
       ) =>
         api.contextMenu.show<Id | ThreadParentMenuId>(
-          withThreadParentMenuItems(
-            items,
-            {
-              hasParent: coordinatorOf(thread) !== null,
-              hasChildren: hasChildThreads(threads, thread, coordinatorOf),
-            },
-            messages,
-          ),
+          // A cloud session stays with the thread that started it.
+          isClaudeCloudThread(thread.id)
+            ? items
+            : withThreadParentMenuItems(
+                items,
+                {
+                  hasParent: coordinatorOf(thread) !== null,
+                  hasChildren: hasChildThreads(threads, thread, coordinatorOf),
+                },
+                messages,
+              ),
           position,
           source,
           options,
