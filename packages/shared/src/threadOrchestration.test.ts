@@ -143,10 +143,12 @@ describe("Claude cloud sessions", () => {
     expect(listedUnderThreadIdOf(local, new Map())).toBeNull();
   });
 
-  it("waits on the user when it asks on claude.ai", () => {
+  it("waits on the user when it asks on claude.ai, until it is settled", () => {
     const asking = { activityRunStatus: "waiting" } as const;
     expect(resolveChildThreadState(shell({ ...asking, id: cloud.id }))).toBe("waiting");
     expect(resolveChildThreadState(shell(asking))).toBe("working");
+    const settled = shell({ ...asking, id: cloud.id, settledOverride: "settled" });
+    expect(resolveChildThreadState(settled)).toBe("done");
   });
 });
 

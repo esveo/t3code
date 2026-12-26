@@ -19,7 +19,7 @@ export type ChildThreadShell = Pick<
   OrchestrationV2ThreadShell,
   "status" | "activityRunStatus" | "pendingRuntimeRequest" | "lastError" | "pullRequests"
 > &
-  Partial<Pick<OrchestrationV2ThreadShell, "id" | "pendingBackgroundTasks">>;
+  Partial<Pick<OrchestrationV2ThreadShell, "id" | "pendingBackgroundTasks" | "settledOverride">>;
 
 /**
  * The coordinator a thread reports to. The user or a coordinator can put a
@@ -139,10 +139,13 @@ function waitsOnClaudeAi(thread: ChildThreadShell): boolean {
  * Waiting beats everything: a question or approval blocks the thread. A thread
  * whose turn ended while its subagents, background commands or monitors still
  * run is working: the provider wakes the agent when they report back. A thread
- * with an open pull request and nothing running is ready for review.
+ * with an open pull request and nothing running is ready for review. A cloud
+ * session whose report ends in a question keeps waiting on claude.ai for good,
+ * so settling it is what ends the wait here.
  */
 export function resolveChildThreadState(thread: ChildThreadShell): ChildThreadState {
-  if (thread.pendingRuntimeRequest !== null || waitsOnClaudeAi(thread)) return "waiting";
+  if (thread.pendingRuntimeRequest !== null) return "waiting";
+  if (waitsOnClaudeAi(thread)) return thread.settledOverride === "settled" ? "done" : "waiting";
   if (thread.status === "failed") return "failed";
   if (isRunning(thread) || (thread.pendingBackgroundTasks?.length ?? 0) > 0) return "working";
   if (openPullRequests(thread).length > 0) return "review";
